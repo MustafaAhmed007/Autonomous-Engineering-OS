@@ -50,7 +50,7 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Validate specification persistence and CLI integration on Windows and CI: user-reported Windows acceptance on `4677107` (69 tests; compileall, Ruff lint/format, all specification CLI help commands; clean tree) and GitHub Actions run `50491935390` (8/8 Windows/Linux × Python 3.11–3.14 jobs passed).
 - [x] Execute planning tests on Windows: user-reported `7f3735f` acceptance passed compileall, 59 pytest tests, Ruff lint, Ruff format check (22 files formatted), and clean git status.
 - [x] Validate planning code in CI: run `50488592464` passed all 8 Windows/Linux × Python 3.11–3.14 jobs.
-- [ ] Integrate specification tasks into the task ledger with explicit traceability and lifecycle semantics.
+- [ ] Integrate specification tasks into the task ledger with explicit traceability and lifecycle semantics (implementation added: `aeo spec enqueue`, idempotent materialization and dependency execution gate; Windows/CI acceptance pending).
 - [ ] Git branch/worktree isolation.
 - [ ] Build, lint, typecheck, test and independent review runners.
 
