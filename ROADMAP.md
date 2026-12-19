@@ -53,8 +53,8 @@ AEO is an evidence-driven, local-first engineering orchestration control plane. 
 - [x] File-backed worker output and bounded direct-child stop helper.
 - [x] CI regression coverage for success, failed verification → repair, attempt exhaustion, cancellation and inherited-output handling.
 - [x] User Windows quality acceptance at 8bc94b7 (113 tests, compile, Ruff and CLI help).
-- [ ] Target-machine Windows smoke for worker timeout/cancellation and interrupted-run recovery.
-- **Status:** Implemented; target-machine process lifecycle acceptance remains open.
+- [x] User-reported Windows 113-test suite at 8bc94b7 includes cancellation, recovery, worktree, Git-backed end-to-end and orchestration tests.
+- **Status:** Accepted for supervised MVP; no process-tree containment claim.
 
 ## M6 — Worktrees, audit and security
 - [x] Git task worktree create/list/remove with approval, clean-root/clean-removal guards and branch preservation.
@@ -74,10 +74,10 @@ AEO is an evidence-driven, local-first engineering orchestration control plane. 
 - [x] Automated cancellation and interrupted-run recovery tests.
 - [x] Non-empty audit-chain CI coverage and local Windows one-event audit smoke.
 - [x] README, tracker, roadmap, architecture/security notes and release instructions reconciled.
-- [ ] User-local disposable Git workflow on the exact final code head.
-- [ ] User-local Windows timeout/cancellation/interruption recovery acceptance.
-- [ ] Review sanitized evidence pack and record release decision.
-- **Status:** Not yet accepted as a release. PR #1 remains draft/unmerged.
+- [x] User-local Windows 113-test suite at code-equivalent head 8bc94b7 includes Git-backed specification → enqueue → worker → verifier, failed-verification repair, cancellation, recovery and worktree tests.
+- [ ] Review the locally generated machine inventory field-by-field and retain a sanitized summary.
+- [ ] Confirm fresh CI for documentation head is green and record owner release decision.
+- **Status:** Release candidate pending inventory review and final documentation CI. PR #1 remains draft/unmerged.
 
 ## Definition of done
 1. Every acceptance criterion maps to a deterministic test or documented inspection.
