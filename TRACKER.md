@@ -4,7 +4,7 @@ Last updated: 2026-12-19
 Repository: `MustafaAhmed007/Autonomous-Engineering-OS`  
 Active branch: `feat/m1-reliable-task-store`  
 Pull request: [#1](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/pull/1) — open, draft, unmerged  
-Latest implementation head at update: `d3d2add4ead427665098ba604dcbbf7a6fd85f1c`
+Latest implementation head at update: `966e5802f80df63d057d24b85259e758bb4044ed`
 
 This is the operational source of truth for remaining work. A checkbox is completed only when its acceptance evidence is recorded in `MILESTONE_LEDGER.md`. User-run Windows checks are labelled USER-REPORTED; CI checks are labelled CI-VERIFIED. Implementation alone is not acceptance.
 
@@ -15,20 +15,20 @@ This is the operational source of truth for remaining work. A checkbox is comple
 | M0 — environment baseline | In progress | Capture full machine/dependency audit |
 | M1 — reliable task store | Accepted | No remaining M1 acceptance task |
 | M2 — provider adapters | Partially accepted | Claude Code authenticated smoke, or explicitly defer provider validation |
-| M3 — specification/task graph | Acceptance pending | Fresh CI matrix + Windows lint/format + enqueue smoke |
+| M3 — specification/task graph | Functional smoke passed; quality gate pending | Fresh CI matrix + Windows formatting + execution-gate acceptance |
 | M4 — browser/desktop automation | Not started | Design threat model and browser isolation before implementation |
-| M5 — verification/reliability | Not started | Independent verifier and bounded repair loop |
+| M5 — verification/reliability | In progress | Independent command verifier implemented; CI and Windows acceptance pending; bounded repair loop remains |
 | M6 — isolation/security | Not started | Worktree isolation, containment limits, audit and security tests |
 | M7 — end-to-end/release | Not started | Disposable end-to-end project and release-readiness review |
 
 ## Active work — do these first
 
-- [ ] **AEO-031 — Confirm latest CI matrix.** CI run 50492730203 was queued for the latest code head when this tracker was written. Confirm all Windows/Linux × Python 3.11–3.14 jobs complete successfully; investigate any failure before proceeding.
-- [ ] **AEO-032 — Pull latest fixes on Windows.** Pull branch head after the latest commits; rerun compileall, pytest, Ruff lint and Ruff format check.
+- [ ] **AEO-031 — Confirm latest CI matrix.** Earlier run 50493165194: all 8 matrix jobs passed tests and lint but failed formatting. Formatting fixes and scheduler/verifier implementation have since been committed; inspect the newest CI run.
+- [ ] **AEO-032 — Pull latest fixes on Windows.** After the integrated scheduler/verifier batch reaches CI green, pull once and run the consolidated Windows quality gate.
 - [x] **AEO-033 — Verify BOM-compatible specification intake.** USER-REPORTED: Windows PowerShell 5.1 `Set-Content -Encoding UTF8` JSON imported successfully after the `utf-8-sig` fix.
 - [x] **AEO-034 — Verify specification graph enqueue.** USER-REPORTED: two tasks materialized as pending and T-2 references T-1's generated ID.
 - [x] **AEO-035 — Verify enqueue idempotence.** USER-REPORTED: second enqueue returned `created: false` and retained the same task IDs.
-- [ ] **AEO-036 — Verify execution gate.** Unit test exists; run fresh CI and local Windows quality gate. No live worker was enabled.
+- [ ] **AEO-036 — Verify execution gate.** Unit test exists; CI and Windows acceptance pending. No live worker was enabled.
 - [ ] **AEO-037 — Record M3 acceptance.** Await latest 8-job CI and Windows formatting acceptance.
 
 ## M0 — Environment baseline
@@ -77,7 +77,8 @@ Acceptance: each provider has a captured harmless smoke result or a documented, 
 - [ ] Strengthen materialization consistency checks to validate existing dependency/acceptance-criteria mappings, not only task IDs.
 - [ ] Add collision-safe generated task ID handling and tests.
 - [ ] Define explicit task states, allowed transitions and terminal-state rules.
-- [ ] Add dependency-aware scheduler (serial first); parallel scheduling only after isolation is proven.
+- [x] Add read-only dependency scheduler (`aeo task ready`) with cycle, duplicate-ID, invalid-state and missing-dependency checks.
+- [ ] Add serial execution coordinator after workspace isolation and per-run approvals are designed; no automatic worker launch.
 
 Acceptance: complete task graph is materialized exactly once; dependencies and criteria remain traceable; blocked dependencies never launch; no worker starts during planning/enqueue.
 
@@ -94,13 +95,14 @@ Acceptance: repeatable browser tests in isolated context; desktop automation has
 
 ## M5 — Independent verification and reliability
 
-- [ ] Implement independent verifier separate from the coding worker.
+- [x] Implement independent configured command verifier separate from coding worker.
 - [ ] Define per-task verification plans from acceptance criteria.
-- [ ] Run build, lint, typecheck, tests and policy checks as configured.
-- [ ] Require evidence-backed verification before marking a task completed.
+- [x] Run configured build/lint/test commands as argv arrays with shell disabled.
+- [x] Require all configured checks to pass before marking a task completed.
+- [x] Implement per-command timeouts, bounded output and local verification reports.
+- [ ] Add Windows/CI acceptance for verifier and scheduler.
 - [ ] Implement bounded repair loop with attempt, time and cost limits.
-- [ ] Add timeout, cancellation and partial-failure tests.
-- [ ] Persist verifier findings, commands, exit codes and artifact references.
+- [ ] Add process-tree cancellation and partial-failure tests.
 
 Acceptance: worker success alone never completes a task; verifier evidence is required; repair loops stop at configured limits.
 
@@ -149,3 +151,13 @@ To reduce cycle time, implement the remaining MVP as three integrated delivery b
 3. **Automation and release batch:** Playwright browser automation in isolated contexts, optional Windows UI automation behind approvals, end-to-end disposable repository, docs/security review and release candidate.
 
 Do not implement unattended desktop control, personal browser profile reuse, automatic production deployment, or unrestricted worker permissions as MVP features. Keep Claude Code live smoke as a provider-authentication follow-up; it must not block provider-neutral features.
+
+
+## New integrated implementation batch (2026-12-19)
+
+- [x] Read-only dependency scheduler in `src/aeo/scheduler.py`; CLI `aeo task ready`.
+- [x] Scheduler tests for ready/blocked tasks, completed dependencies, unknown dependencies, cycles, duplicate IDs and invalid states.
+- [x] Independent configured command verifier in `src/aeo/verification.py`; CLI `aeo task check <task_id>`.
+- [x] Verifier requires interactive `VERIFY`, argv-only commands, shell disabled, 1–3600 second timeouts, bounded output and a report in `.aeo/reports`.
+- [x] Task completion occurs only if every configured check exits zero; failed checks leave task awaiting verification.
+- [ ] Fresh CI and Windows acceptance pending. Latest code commits: scheduler `4e2b66f`, CLI `9b47113`, tests `a03e2dc`, verifier `c105267`, verifier tests `5476fd5`, CLI `966e580`. Documentation commits follow.
