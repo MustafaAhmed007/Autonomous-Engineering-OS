@@ -245,6 +245,7 @@ def test_antigravity_adapter_is_used_by_run_task(
         output_format="json",
     )
     monkeypatch.setattr(antigravity, "build_invocation", lambda *args, **kwargs: invocation)
+    monkeypatch.setattr(antigravity, "get_version", lambda command: "1.5.9")
     captured = {}
 
     class FakeProcess:
@@ -269,6 +270,73 @@ def test_antigravity_adapter_is_used_by_run_task(
     assert result["status"] == "awaiting_verification"
     assert result["normalized_result"]["response"] == "planned"
     assert result["normalized_result"]["conversation_id"] == "test-conv"
+    assert result["worker_version"] == "1.5.9"
+    assert result["worker_capabilities"]["provider"] == "antigravity"
     assert captured["command"] == ["agy-test", *invocation.args]
     assert captured["cwd"] == str(tmp_path.resolve())
     assert captured["shell"] is False
+
+
+
+@pytest.mark.parametrize(
+    ("worker_name", "module_name", "stdout"),
+    [
+        (
+            "claude_code",
+            "claude_code",
+            '{"subtype":"success","result":"claude plan","session_id":"claude-1"}',
+        ),
+        (
+            "codex",
+            "codex",
+            '{"type":"thread.started","thread_id":"codex-1"}\\n'
+            '{"type":"item.completed","item":{"type":"agent_message","text":"codex plan"}}\\n'
+            '{"type":"turn.completed","usage":{"input_tokens":2,"output_tokens":1}}',
+        ),
+    ],
+)
+def test_provider_adapters_integrate_with_orchestrator(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    worker_name: str,
+    module_name: str,
+    stdout: str,
+) -> None:
+    from aeo import core
+    from aeo.workers import claude_code, codex
+
+    modules = {"claude_code": claude_code, "codex": codex}
+    adapter = modules[module_name]
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, f"{worker_name} integration", "inspect safely")
+    config_path = tmp_path / ".aeo" / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["execution"]["enabled"] = True
+    config["workers"][worker_name]["enabled"] = True
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    invocation = type(
+        "Invocation",
+        (),
+        {
+            "executable": f"{worker_name}-test",
+            "args": ("--print", "inspect safely"),
+            "cwd": tmp_path.resolve(),
+        },
+    )()
+    monkeypatch.setattr(adapter, "build_invocation", lambda *args, **kwargs: invocation)
+    monkeypatch.setattr(adapter, "get_version", lambda command: "9.9.9")
+
+    class FakeProcess:
+        pid = 424243
+        returncode = 0
+
+        def communicate(self, timeout: int) -> tuple[str, str]:
+            return stdout, ""
+
+    monkeypatch.setattr(core.subprocess, "Popen", lambda command, **kwargs: FakeProcess())
+    result = run_task(tmp_path, task["id"], worker_name, approved=True)
+
+    assert result["status"] == "awaiting_verification"
+    assert result["worker_version"] == "9.9.9"
+    assert result["worker_capabilities"]["provider"] == worker_name
+    assert result["normalized_result"]["status"] == "success"
