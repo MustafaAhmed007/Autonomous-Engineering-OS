@@ -55,3 +55,39 @@ def test_cancel_request_stops_owned_worker_and_records_audit(tmp_path: Path):
     assert load_tasks(tmp_path)[0]["status"] == "cancelled"
     events = list_audit_events(tmp_path)
     assert any(event["event_type"] == "worker.cancel.requested" for event in events)
+
+
+def test_worker_exit_does_not_wait_for_descendant_inheriting_output_handles(tmp_path: Path):
+    import os
+    import signal
+    import subprocess
+
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, "Worker with descendant", "Return without waiting for child.")
+    config_path = tmp_path / ".aeo" / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["execution"]["enabled"] = True
+    config["workers"]["test"] = {
+        "command": sys.executable,
+        "args": [
+            "-c",
+            "import subprocess,sys; p=subprocess.Popen([sys.executable,'-c',"
+            "'import time; time.sleep(30)']); print(p.pid, flush=True)",
+        ],
+        "enabled": True,
+        "timeout_seconds": 10,
+    }
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+
+    started = time.monotonic()
+    result = run_task(tmp_path, task["id"], "test", approved=True)
+    elapsed = time.monotonic() - started
+    child_pid = int(result["stdout"].strip().splitlines()[-1])
+    try:
+        assert result["status"] == "awaiting_verification"
+        assert elapsed < 5, "worker completion waited on a descendant's inherited output handle"
+    finally:
+        try:
+            os.kill(child_pid, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
