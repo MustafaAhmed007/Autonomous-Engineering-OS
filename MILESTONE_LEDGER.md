@@ -40,3 +40,12 @@
 - User-reported on local branch head `fbd742d`: compileall passed; pytest reported 75 passed; Ruff lint passed; Ruff format check failed only on formatting in `src/aeo/specifications.py` and `tests/test_core.py`.
 - User successfully ran the disposable Windows PowerShell 5.1 workflow: BOM JSON `spec add`, dependency-ordered `spec plan`, first `spec enqueue`, second idempotent enqueue (`created: false`), and `task list`. The task ledger showed two pending tasks, with T-2 linked to T-1. The CLI explicitly reported `execution_started: false`; no worker launched. This is user-reported functional acceptance of the current enqueue workflow, not full quality-gate acceptance.
 - Follow-up code changes format the affected files, strengthen idempotence checks to reject altered task dependencies/acceptance-criteria mappings, and guard generated task IDs against collisions with existing ledger IDs. Added regression tests for corrupted graph links. Latest head: `7df18ba67bc3eaadb88059b6a2d0fa9b237c2d39`. CI run `50493099834` is in progress; no pass is claimed yet.
+
+
+## 2026-12-19 — accelerated scheduler and independent verifier batch
+
+- User-reported Windows result on `1620295`: compileall passed; pytest reported 77 passed; Ruff lint passed; Ruff format check failed on two remaining formatting differences. This is not a full quality-gate pass.
+- CI run `50493165194` on `1620295`: all 8 matrix jobs passed tests and Ruff lint; all 8 failed only at Ruff formatting. Formatting fixes were committed in `b322d67` and `046fc45`; their fresh CI acceptance is pending.
+- Added read-only dependency scheduler `src/aeo/scheduler.py` and `aeo task ready`. It validates duplicate IDs, states, dependency references and cycles; reports runnable, blocked, active and completed tasks without executing workers.
+- Added independent command verifier `src/aeo/verification.py` and interactive `aeo task check <task_id>`. Configured argv-only checks run without a shell, require explicit VERIFY approval, enforce bounded timeouts/output and persist reports. A task is completed only when every configured check exits zero; failed checks leave it awaiting verification.
+- Added scheduler and verifier tests and updated README, architecture, security and tracker documentation. Latest implementation head before docs: `966e5802f80df63d057d24b85259e758bb4044ed`. Fresh CI and user Windows acceptance are pending; no pass is claimed.
