@@ -4,7 +4,7 @@ Last updated: 2026-12-19
 Repository: `MustafaAhmed007/Autonomous-Engineering-OS`  
 Active branch: `feat/m1-reliable-task-store`  
 Pull request: [#1](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/pull/1) — open, draft, unmerged  
-Latest implementation head at update: `966e5802f80df63d057d24b85259e758bb4044ed`
+Latest implementation head at update: `b574946b751f3d9b2c600973215f61f38f7856c0`
 
 This is the operational source of truth for remaining work. A checkbox is completed only when its acceptance evidence is recorded in `MILESTONE_LEDGER.md`. User-run Windows checks are labelled USER-REPORTED; CI checks are labelled CI-VERIFIED. Implementation alone is not acceptance.
 
@@ -18,7 +18,7 @@ This is the operational source of truth for remaining work. A checkbox is comple
 | M3 — specification/task graph | Functional smoke passed; quality gate pending | Fresh CI matrix + Windows formatting + execution-gate acceptance |
 | M4 — browser/desktop automation | Not started | Design threat model and browser isolation before implementation |
 | M5 — verification/reliability | In progress | Independent command verifier implemented; CI and Windows acceptance pending; bounded repair loop remains |
-| M6 — isolation/security | Not started | Worktree isolation, containment limits, audit and security tests |
+| M6 — isolation/security | In progress | Git worktree lifecycle implemented; CI/Windows acceptance pending; OS-level containment and audit remain |
 | M7 — end-to-end/release | Not started | Disposable end-to-end project and release-readiness review |
 
 ## Active work — do these first
@@ -108,8 +108,9 @@ Acceptance: worker success alone never completes a task; verifier evidence is re
 
 ## M6 — Isolation, audit and security
 
-- [ ] Implement Git worktree isolation without overwriting user changes.
-- [ ] Define safe workspace cleanup and rollback; preserve untracked/modified user files.
+- [x] Implement conservative Git worktree create/list/remove; dirty root and dirty worktree are refused, removal is non-forced and preserves branch.
+- [ ] Define safe workspace cleanup and rollback beyond clean worktree removal; preserve untracked/modified user files.
+- [ ] Run worktree integration tests on Windows and Linux; CI pending.
 - [ ] Add process-tree tracking and document Windows containment limits.
 - [ ] Add explicit path allowlists and denylist for dangerous commands/targets.
 - [ ] Add secret redaction and ensure credentials are never written to task prompts/logs.
@@ -161,3 +162,12 @@ Do not implement unattended desktop control, personal browser profile reuse, aut
 - [x] Verifier requires interactive `VERIFY`, argv-only commands, shell disabled, 1–3600 second timeouts, bounded output and a report in `.aeo/reports`.
 - [x] Task completion occurs only if every configured check exits zero; failed checks leave task awaiting verification.
 - [ ] Fresh CI and Windows acceptance pending. Latest code commits: scheduler `4e2b66f`, CLI `9b47113`, tests `a03e2dc`, verifier `c105267`, verifier tests `5476fd5`, CLI `966e580`. Documentation commits follow.
+
+
+## Second integrated batch (2026-12-19)
+
+- [x] Git task worktree lifecycle in `src/aeo/worktrees.py`: requires explicit approval, repository-root workspace, clean root, safe task ID and absent destination; removes only clean managed worktrees without force and preserves branch.
+- [x] CLI `aeo worktree create|list|remove`; create requires existing task and interactive WORKTREE confirmation; remove requires REMOVE confirmation.
+- [x] Tests cover create/list/remove, branch preservation, dirty-root refusal, dirty-worktree preservation, approval and path-safe task IDs.
+- [ ] Validate worktree tests and full 8-job CI matrix; latest run `50494043745` is in progress.
+- [ ] User Windows acceptance for scheduler, verifier and worktree batch remains required.
