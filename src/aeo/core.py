@@ -410,8 +410,6 @@ def resolve_interrupted_task(workspace: Path, task_id: str, rationale: str) -> d
     raise AEOError(f"Task not found: {task_id}")
 
 
-
-
 def request_task_cancel(workspace: Path, task_id: str) -> dict[str, Any]:
     """Request cancellation for the currently owned worker; the owning process performs it."""
     root = workspace.resolve()
