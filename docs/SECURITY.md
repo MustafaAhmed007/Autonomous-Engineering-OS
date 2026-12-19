@@ -34,3 +34,8 @@ This is not a sandbox: verification commands run with the current user's operati
 ## Git worktree boundary
 
 AEO's task worktrees provide source-tree separation, not a security boundary. Workers and verifier commands still run as the current OS user. Creation refuses a dirty repository; removal refuses dirty worktrees and does not use force. Review untracked files and branch contents before any cleanup. Use a disposable VM or low-privilege account for untrusted code.
+
+
+## Local audit log
+
+AEO's `.aeo/audit.jsonl` stores bounded metadata events with a SHA-256 hash chain. The verifier detects changed, reordered or removed entries when the chain is checked against its current contents. It does not provide remote anchoring, signatures, immutable storage or protection against an actor who can rewrite the complete log and recompute hashes. Treat it as local tamper evidence, not a security boundary. Event payloads must not contain prompts, tokens, credentials or raw worker output.
