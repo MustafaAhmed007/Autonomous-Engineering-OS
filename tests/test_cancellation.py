@@ -53,4 +53,5 @@ def test_cancel_request_stops_owned_worker_and_records_audit(tmp_path: Path):
     assert request["requested"] is True
     assert results[0]["status"] == "cancelled"
     assert load_tasks(tmp_path)[0]["status"] == "cancelled"
-    assert any(event["event_type"] == "worker.cancel.requested" for event in list_audit_events(tmp_path))
+    events = list_audit_events(tmp_path)
+    assert any(event["event_type"] == "worker.cancel.requested" for event in events)
