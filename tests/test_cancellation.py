@@ -6,7 +6,7 @@ import threading
 import time
 from pathlib import Path
 
-from aeo.audit import list_audit_events
+import aeo.core as core\nfrom aeo.audit import list_audit_events
 from aeo.core import add_task, init_workspace, load_tasks, request_task_cancel, run_task
 
 
@@ -90,3 +90,47 @@ def test_worker_exit_does_not_wait_for_descendant_inheriting_output_handles(tmp_
             os.kill(child_pid, signal.SIGTERM)
         except (ProcessLookupError, PermissionError, OSError):
             pass
+
+
+def test_cancel_request_racing_with_worker_exit_is_recorded_as_too_late(
+    tmp_path: Path, monkeypatch
+):
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, "Fast worker", "Finish immediately.")
+    config_path = tmp_path / ".aeo" / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["execution"]["enabled"] = True
+    config["workers"]["test"] = {
+        "command": sys.executable,
+        "args": ["-c", "print('finished')"],
+        "enabled": True,
+        "timeout_seconds": 10,
+    }
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+
+    output_read_started = threading.Event()
+    allow_output_read = threading.Event()
+    original_read = core._read_output_tail
+
+    def paused_read(stream, limit=core.MAX_OUTPUT_CHARS):
+        output_read_started.set()
+        assert allow_output_read.wait(timeout=5)
+        return original_read(stream, limit)
+
+    monkeypatch.setattr(core, "_read_output_tail", paused_read)
+    results: list[dict] = []
+    thread = threading.Thread(
+        target=lambda: results.append(run_task(tmp_path, task["id"], "test", approved=True))
+    )
+    thread.start()
+    assert output_read_started.wait(timeout=5)
+    request = request_task_cancel(tmp_path, task["id"])
+    allow_output_read.set()
+    thread.join(timeout=5)
+
+    assert not thread.is_alive()
+    assert request["requested"] is True
+    assert results[0]["status"] == "awaiting_verification"
+    assert "arrived after the worker exited" in results[0]["stderr"]
+    events = [item["event_type"] for item in list_audit_events(tmp_path)]
+    assert "worker.cancel.too_late" in events
