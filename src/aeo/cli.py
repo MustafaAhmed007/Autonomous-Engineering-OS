@@ -110,9 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     worktree_remove.add_argument("task_id")
 
-    browser_parser = commands.add_parser(
-        "browser", help="Inspect public pages with Playwright."
-    )
+    browser_parser = commands.add_parser("browser", help="Inspect public pages with Playwright.")
     browser_commands = browser_parser.add_subparsers(dest="browser_command", required=True)
     browser_inspect = browser_commands.add_parser(
         "inspect", help="Open a public URL in an ephemeral read-only context."
