@@ -252,7 +252,11 @@ def test_antigravity_adapter_is_used_by_run_task(
         returncode = 0
 
         def communicate(self, timeout: int) -> tuple[str, str]:
-            return ('{"status":"SUCCESS","response":"planned","conversation_id":"test-conv","duration_seconds":1.2,"num_turns":1}', "")
+            return (
+                '{"status":"SUCCESS","response":"planned","conversation_id":"test-conv",'
+                '"duration_seconds":1.2,"num_turns":1}',
+                "",
+            )
 
     def fake_popen(command: list[str], **kwargs: object) -> FakeProcess:
         captured["command"] = command
