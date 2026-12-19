@@ -1,5 +1,6 @@
 import json
 import sys
+from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -221,3 +222,48 @@ def test_interrupted_task_retry_requires_human_rationale_and_records_decision(
     )
     assert run_file["retry_requires_review"] is False
     assert run_file["human_resolution"]["rationale"].startswith("Reviewed workspace")
+
+
+def test_antigravity_adapter_is_used_by_run_task(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aeo import core
+    from aeo.workers import antigravity
+
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, "Adapter integration", "inspect safely")
+    config_path = tmp_path / ".aeo" / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["execution"]["enabled"] = True
+    config["workers"]["antigravity"]["enabled"] = True
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+
+    invocation = antigravity.AntigravityInvocation(
+        executable="agy-test",
+        args=("--print", "inspect safely", "--output-format", "json", "--mode", "plan"),
+        cwd=tmp_path.resolve(),
+        mode="plan",
+        output_format="json",
+    )
+    monkeypatch.setattr(antigravity, "build_invocation", lambda *args, **kwargs: invocation)
+    captured = {}
+
+    class FakeProcess:
+        pid = 424242
+        returncode = 0
+
+        def communicate(self, timeout: int) -> tuple[str, str]:
+            return ("planned", "")
+
+    def fake_popen(command: list[str], **kwargs: object) -> FakeProcess:
+        captured["command"] = command
+        captured.update(kwargs)
+        return FakeProcess()
+
+    monkeypatch.setattr(core.subprocess, "Popen", fake_popen)
+    result = run_task(tmp_path, task["id"], "antigravity", approved=True)
+
+    assert result["status"] == "awaiting_verification"
+    assert captured["command"] == ["agy-test", *invocation.args]
+    assert captured["cwd"] == str(tmp_path.resolve())
+    assert captured["shell"] is False
