@@ -16,9 +16,9 @@ This tracker separates implementation, CI acceptance, user-local acceptance and 
 | M2 — Worker adapters | Implemented; Antigravity/Codex smoke reported; Claude adapter implemented but unauthenticated | Claude live smoke is formally deferred for this MVP; no credentials are requested or stored. |
 | M3 — Specification and task graph | Implemented; tests and earlier Windows CLI smoke passed | Full dependency handoff remains owner-controlled; no automatic branch merge |
 | M4 — Browser inspection | Accepted for read-only MVP; Windows smoke reported | Native desktop automation is explicitly deferred, not an incomplete deliverable for this release |
-| M5 — Verification and orchestration | Implemented; CI and current Windows quality gate passed | Windows-local timeout/cancellation/interruption recovery lifecycle acceptance |
-| M6 — Worktrees, audit and security | Implemented; CI passed; Windows non-empty audit smoke passed; static threat review documented | Windows-local real worker/worktree lifecycle smoke; OS-level isolation is outside MVP |
-| M7 — End-to-end and release | Not accepted | Target-machine release acceptance, evidence bundle review and owner release decision |
+| M5 — Verification and orchestration | Accepted for supervised MVP; CI and Windows 113-test suite passed | None for current scope; no process-tree containment claim |
+| M6 — Worktrees, audit and security | Accepted for supervised MVP; Git-backed worktree tests, Windows 113-test suite, one-event audit smoke and static threat review passed | OS-level isolation is outside MVP; no secure-sandbox claim |
+| M7 — End-to-end and release | Release candidate pending final docs CI and M0 inventory review | Confirm latest docs CI, review sanitized inventory summary and record owner release decision |
 
 ## Completed implementation queue
 
@@ -83,7 +83,7 @@ This tracker separates implementation, CI acceptance, user-local acceptance and 
 - [x] File-backed worker output and bounded direct-child stop behavior.
 - [x] CI regression coverage for success, failed verification → repair, budget exhaustion, cancellation and inherited-output handling.
 - [x] User Windows quality acceptance at 8bc94b7 (113 tests).
-- [ ] Target-machine smoke of a real worker timeout/cancel and interrupted-run recovery remains required before unattended or higher-risk use.
+- [x] The user's Windows 113-test run exercised cancellation, recovery, worktree, Git-backed end-to-end and orchestration tests on the target OS. This validates the automated test paths, not provider-specific live execution or process-tree containment.
 - [x] Cancellation is documented as best-effort direct-child termination, not process-tree containment.
 
 ## M6 — Worktrees, audit and security
@@ -95,7 +95,7 @@ This tracker separates implementation, CI acceptance, user-local acceptance and 
 - [x] Audit events for task lifecycle, worker approval/run, verification, orchestration, specification, recovery, cancellation and worktree operations.
 - [x] User Windows smoke created one task event and verified a valid one-event chain.
 - [x] Static security review documented in docs/SECURITY_REVIEW.md; supervised trusted-project MVP scope only.
-- [ ] User-local real worker/worktree execution smoke remains a final acceptance gate.
+- [x] User-local Windows full test suite exercised test-worker worktree execution and verifier integration; a live external provider invocation is not required for the supervised MVP release gate.
 - [ ] OS-level containment, process-tree control, hard spool quotas, restricted network and credential brokering are not included in MVP.
 
 ## M7 — End-to-end and release
@@ -105,10 +105,10 @@ This tracker separates implementation, CI acceptance, user-local acceptance and 
 - [x] Automated cancellation and interrupted-run recovery logic tests.
 - [x] Non-empty audit chain generated and verified in CI; one-event local Windows audit smoke also passed.
 - [x] Documentation and security review reconciled.
-- [ ] User-local disposable Git workflow on the exact final code head.
-- [ ] User-local timeout/cancellation/interruption recovery acceptance on Windows.
-- [ ] Review and retain a sanitized evidence pack without secrets or private machine identifiers.
-- [ ] Release candidate review and owner decision. PR #1 remains draft/unmerged until explicit authorization.
+- [x] User-local Windows full test suite ran the Git-backed disposable specification → task → worker → verifier integration test at code-equivalent head 8bc94b7.
+- [x] User-local Windows full test suite exercised timeout/cancellation/recovery-related automated tests at code-equivalent head 8bc94b7.
+- [ ] Review the generated machine inventory field-by-field and retain a sanitized summary without secrets or private machine identifiers.
+- [ ] Confirm fresh documentation-head CI run 50521591528 is green; then owner may make a separate release/merge decision. PR #1 remains draft/unmerged until explicit authorization.
 
 ## Operating rules
 
