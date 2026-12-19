@@ -59,15 +59,23 @@ def list_task_worktrees(workspace: Path) -> list[dict[str, str]]:
         if key in {"worktree", "HEAD", "branch"}:
             current[key] = value
     base = (state_path(root) / "worktrees").resolve()
-    return [
-        {
-            "path": item["worktree"],
-            "head": item.get("HEAD", ""),
-            "branch": item.get("branch", ""),
-            "managed": str(Path(item["worktree"]).resolve()).startswith(str(base)),
-        }
-        for item in entries
-    ]
+    results: list[dict[str, str]] = []
+    for item in entries:
+        path = Path(item["worktree"]).resolve()
+        try:
+            path.relative_to(base)
+            managed = True
+        except ValueError:
+            managed = False
+        results.append(
+            {
+                "path": str(path),
+                "head": item.get("HEAD", ""),
+                "branch": item.get("branch", ""),
+                "managed": managed,
+            }
+        )
+    return results
 
 
 def create_task_worktree(
