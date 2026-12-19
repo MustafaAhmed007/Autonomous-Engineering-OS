@@ -30,7 +30,9 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Route AEO Antigravity runs through the dedicated adapter; retain generic worker support.
 - [x] Validate harmless print-mode invocation on Windows; CLI authenticated and returned exact expected response in JSON mode (user-reported smoke test).
 - [x] Run Windows quality gate after lock-file race fix: compileall, Ruff format, Ruff lint, and pytest (20 passed; user-reported on branch HEAD `771251a`).
-- [ ] Parse and validate the actual Antigravity JSON response contract; current smoke test confirms command/transport, not a normalized response parser.
+- [x] Add provider-neutral WorkerResult schema v1 and strict Antigravity JSON parser with bounded payload size and field validation.
+- [x] Persist normalized Antigravity results; malformed JSON and provider FAILED status fail the run safely.
+- [x] Fix adapter executable resolution bug exposed by GitHub Actions test; rerun current-HEAD CI pending.
 - [ ] Claude Code and Codex adapters.
 - [ ] Worker capability and health contracts.
 - [ ] Structured output parsing and per-worker policies.
