@@ -19,6 +19,7 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Add concurrent task-creation and run-evidence tests.
 - [x] Verify baseline checks on Windows and supported Python versions (user-reported d7d2edf; 8 tests).
 - [x] Add conservative interrupted-run recovery and explicit `aeo recover` command.
+- [x] Add interactive human-reviewed retry with rationale and a separate execution approval.
 - [ ] Validate recovery tests and full quality gate on Windows.
 - [ ] Confirm complete CI matrix on recovery commit.
 - [ ] Review PID reuse and child-process limitations; interrupted work remains review-required.
