@@ -112,7 +112,6 @@ def test_parse_result_preserves_provider_failure() -> None:
     assert result.status == "failed"
 
 
-
 def test_get_capabilities_declares_observed_cli_features() -> None:
     capabilities = antigravity.get_capabilities()
     assert capabilities.provider == "antigravity"
