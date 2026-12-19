@@ -179,10 +179,8 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
                     not isinstance(stored.get("id"), str)
                     or stored["id"] not in existing_task_ids
                     or stored.get("title") != item.title
-                    or stored.get("depends_on") != [
-                        existing_by_spec_id[dependency]["id"]
-                        for dependency in item.depends_on
-                    ]
+                    or stored.get("depends_on")
+                    != [existing_by_spec_id[dependency]["id"] for dependency in item.depends_on]
                     or stored.get("acceptance_criteria") != list(item.acceptance_criteria)
                 ):
                     raise AEOError(
