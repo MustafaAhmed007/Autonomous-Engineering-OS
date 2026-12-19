@@ -114,6 +114,8 @@ def get_task_worktree(workspace: Path, task_id: str) -> Path:
         raise AEOError("Task id is not safe for a worktree name.")
     root = _repository_root(workspace)
     expected = (state_path(root) / "worktrees" / task_id).resolve()
+    if not expected.is_dir():
+        raise AEOError(f"Managed task worktree not found on disk: {task_id}")
     for item in list_task_worktrees(root):
         if item["managed"] and Path(item["path"]).resolve() == expected:
             return expected
