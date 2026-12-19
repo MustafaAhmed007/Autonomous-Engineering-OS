@@ -19,7 +19,12 @@ def init_git_workspace(workspace: Path) -> None:
         ["git", "config", "user.email", "aeo-tests@example.invalid"], cwd=workspace, check=True
     )
     subprocess.run(["git", "add", ".gitignore", "README.md"], cwd=workspace, check=True)
-    subprocess.run(["git", "commit", "-m", "fixture"], cwd=workspace, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "commit", "-m", "fixture"],
+        cwd=workspace,
+        check=True,
+        capture_output=True,
+    )
     init_workspace(workspace)
 
 
