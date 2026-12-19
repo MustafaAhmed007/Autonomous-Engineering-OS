@@ -1,0 +1,53 @@
+# Roadmap
+
+Milestones are evidence-driven. Files existing or an agent reporting success do not prove completion.
+
+## M0 — Environment and repository baseline
+- [x] Create public GitHub repository.
+- [x] Add Apache-2.0 license and governance baseline.
+- [ ] Audit Windows, PowerShell, CPU, RAM, GPU/VRAM, storage, Git, Python, Node, Antigravity, browser, WSL and Docker.
+- [ ] Clone repository into the designated local project directory.
+- [ ] Run tests and CI on the target Windows environment.
+
+## M1 — Local control-plane foundation
+- [x] Python package and CLI foundation.
+- [x] Workspace initialization.
+- [x] JSON task ledger and explicit verification lifecycle.
+- [x] Worker execution disabled by default.
+- [x] Interactive approval, shell-free subprocess invocation and timeout.
+- [ ] Verify on Windows and supported Python versions.
+- [ ] Add crash recovery and concurrency-safe ledger updates.
+
+## M2 — Worker adapters
+- [ ] Antigravity adapter verified against installed CLI help/version.
+- [ ] Claude Code and Codex adapters.
+- [ ] Worker capability and health contracts.
+- [ ] Structured output parsing and per-worker policies.
+
+## M3 — Engineering workflow
+- [ ] Specification ingestion and traceability.
+- [ ] Task dependency graph and bounded retries.
+- [ ] Git branch/worktree isolation.
+- [ ] Build, lint, typecheck, test and independent review runners.
+
+## M4 — Browser and desktop
+- [ ] Playwright MCP integration and browser smoke tests.
+- [ ] Windows UI Automation integration.
+- [ ] Optional visual desktop adapter after benchmark and threat review.
+- [ ] Browser profile and credential isolation.
+
+## M5 — Reliability and release
+- [ ] Checkpointing, recovery and rollback.
+- [ ] Audit log and evidence report.
+- [ ] Cost, token and runtime budgets.
+- [ ] Security and dependency audit.
+- [ ] End-to-end acceptance project in a disposable repository.
+- [ ] Release candidate and documented limitations.
+
+## Definition of done
+1. Every acceptance criterion maps to a test or explicit inspection.
+2. Tests are executed in the target environment and results captured.
+3. No unresolved critical/high security findings.
+4. Documentation and configuration are updated.
+5. Rollback/recovery is documented for state-changing capabilities.
+6. Evidence is recorded in MILESTONE_LEDGER.md.
