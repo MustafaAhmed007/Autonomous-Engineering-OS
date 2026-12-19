@@ -13,7 +13,13 @@ from aeo.core import AEOError, load_config, state_path, utc_now, verify_task
 MAX_OUTPUT_CHARS = 8_000
 
 
-def run_verification(workspace: Path, task_id: str, *, approved: bool = False) -> dict[str, Any]:
+def run_verification(
+    workspace: Path,
+    task_id: str,
+    *,
+    approved: bool = False,
+    timeout_budget_seconds: int | None = None,
+) -> dict[str, Any]:
     """Run configured argv-only checks; task completion requires every check to pass."""
     if approved is not True:
         raise AEOError("Explicit interactive approval is required before verification.")
@@ -28,6 +34,17 @@ def run_verification(workspace: Path, task_id: str, *, approved: bool = False) -
     if not isinstance(checks, list) or not checks:
         raise AEOError("No verification.commands are configured in .aeo/config.json.")
 
+    if timeout_budget_seconds is not None and (
+        isinstance(timeout_budget_seconds, bool)
+        or not isinstance(timeout_budget_seconds, int)
+        or timeout_budget_seconds < 1
+    ):
+        raise AEOError("Verification timeout budget must be a positive integer.")
+    verification_deadline = (
+        __import__("time").monotonic() + timeout_budget_seconds
+        if timeout_budget_seconds is not None
+        else None
+    )
     results: list[dict[str, Any]] = []
     for index, check in enumerate(checks):
         if not isinstance(check, dict):
@@ -45,6 +62,21 @@ def run_verification(workspace: Path, task_id: str, *, approved: bool = False) -
             raise AEOError(f"Verification command {name} must be a non-empty argv string list.")
         if isinstance(timeout, bool) or not isinstance(timeout, int) or not 1 <= timeout <= 3600:
             raise AEOError(f"Verification command {name} timeout must be 1-3600 seconds.")
+        if verification_deadline is not None:
+            remaining = verification_deadline - __import__("time").monotonic()
+            if remaining < 1:
+                results.append(
+                    {
+                        "name": name,
+                        "command": command,
+                        "return_code": None,
+                        "status": "timeout",
+                        "stdout": "",
+                        "stderr": "Overall verification time budget exhausted.",
+                    }
+                )
+                continue
+            timeout = min(timeout, max(1, int(remaining)))
         try:
             completed = subprocess.run(
                 command,
