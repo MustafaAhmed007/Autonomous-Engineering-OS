@@ -123,3 +123,13 @@
 - CI on intermediate commits exposed outdated FakeProcess mocks after switching from `communicate()` to `poll()/wait()`, and Ruff import/line-length findings. Those were corrected in subsequent commits. Earlier failures are not acceptance evidence.
 - Latest implementation commits at this ledger update include process I/O hardening, browser adapter/CLI/tests, audit coverage, and documentation reconciliation. Current-head CI and user-local Windows acceptance are pending; no passing result is claimed for this batch.
 - Native Windows desktop control remains deferred from the MVP until an allowlisted, action-level approval and rollback contract can be tested on the target Windows environment.
+
+
+## 2026-12-19 — current-head cross-platform acceptance: browser and end-to-end additions
+
+- GitHub Actions run **50505307306** on code commit `469b0b87ca63fdc3ff4766a27d9af544a1b5acc2` passed all eight jobs: Windows and Ubuntu × Python 3.11, 3.12, 3.13 and 3.14.
+- Each matrix job ran **111 tests** and passed Ruff lint, Ruff format check and compilation.
+- The passing batch includes file-backed worker output, direct-child bounded cancellation, late-cancellation race handling, the descendant-inherited-output regression, browser URL policy and ephemeral-context adapter tests, expanded audit coverage, and specification → worker → independent-verifier integration.
+- Browser adapter runtime test uses a fake Playwright API to validate lifecycle/route behavior. A real Playwright + Chromium runtime smoke on the user's Windows environment is not yet claimed.
+- User Windows acceptance remains verified only at older commit `3a86801` (97 tests). The latest code requires a new user-local Windows quality gate.
+- PR #1 remains open, draft and unmerged. Native desktop control is explicitly deferred from this MVP; Claude live smoke remains blocked by local unauthenticated CLI state.
