@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from aeo.core import AEOError
@@ -136,9 +137,7 @@ def check_health(command: str = "agy") -> WorkerHealth:
         return WorkerHealth(
             provider="antigravity",
             status="missing_executable",
-            checked_at=__import__("datetime").datetime.now(
-                __import__("datetime").UTC
-            ).isoformat(),
+            checked_at=datetime.now(UTC).isoformat(),
             detail=str(exc)[:2_000],
         )
     try:
@@ -153,8 +152,6 @@ def check_health(command: str = "agy") -> WorkerHealth:
             executable=executable,
             detail=str(exc)[:2_000],
         )
-    from datetime import UTC, datetime
-
     return WorkerHealth(
         provider="antigravity",
         status="ready",
