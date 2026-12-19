@@ -1,7 +1,7 @@
 # Autonomous Engineering OS — Implementation Plan
 
 **Document status:** Living implementation baseline  
-**Project status:** M1 foundation accepted; M2 adapters and contracts implemented; current head `a26fd50` passed user-reported Windows quality checks and all 8 CI matrix jobs; Antigravity and Codex harmless smoke tests passed; Claude Code live smoke is blocked by missing authentication; project is not production-ready  
+**Project status (2026-12-19):** M1–M6 supervised-MVP implementation is present on `feat/m1-reliable-task-store`. User-reported Windows acceptance at `7d348a8341f0793b7705bda48def498f3fa7e74f` passed editable install, compileall, 113 tests, Ruff lint and formatting. The root-level `aeo doctor` invocation failed because that directory was not initialized; the separately initialized disposable workspace passed doctor/status. PR CI run `50521852728` passed 8/8 jobs. M0 inventory review and owner release decision remain open; this project is not production-ready.  
 **Primary target:** Windows 11 local workstation, with portable core where practical  
 **Initial worker:** Google Antigravity CLI, behind a worker adapter  
 **Future workers:** Claude Code, Codex CLI and other compatible coding agents  
@@ -158,7 +158,7 @@ Container or VM isolation must be verified against actual filesystem, process, n
 
 ### M2 — Worker adapter framework
 
-**Implementation status:** Antigravity 1.5.9, Claude Code and Codex adapters are implemented with provider-neutral contracts and normalized result parsing. Antigravity and Codex have user-confirmed harmless live smoke tests. At current head `a26fd50`, user-reported Windows acceptance passed compileall, 53 pytest tests, Ruff lint, Ruff format (20 files), and clean working tree. GitHub Actions run `50488124393` passed all 8 Windows/Linux × Python 3.11–3.14 jobs. Claude Code 2.1.346 is installed, but the user-reported auth probe returned `loggedIn: false` and the harmless plan-only smoke returned `no_credential`; Claude remains unavailable until normal login. The project is not production-ready.
+**Implementation status:** Antigravity 1.5.9, Claude Code and Codex adapters are implemented with provider-neutral contracts and normalized result parsing. Antigravity and Codex have user-confirmed harmless live smoke tests. Earlier milestone evidence is retained below as historical evidence; the later integrated 113-test Windows run and current PR CI evidence supersede these counts for current acceptance. Claude Code 2.1.346 is installed, but the user-reported auth probe returned `loggedIn: false` and the harmless plan-only smoke returned `no_credential`; Claude remains unavailable until normal login. The project is not production-ready.
 
 **Deliverables**
 - Formal worker protocol and capability model.
