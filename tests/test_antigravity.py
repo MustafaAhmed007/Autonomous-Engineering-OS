@@ -71,3 +71,42 @@ def test_version_parser_uses_actual_cli_version_output(
     monkeypatch.setattr(antigravity, "resolve_executable", lambda command: "agy")
     monkeypatch.setattr(antigravity.subprocess, "run", lambda *args, **kwargs: Completed())
     assert antigravity.get_version() == "1.5.9"
+
+
+def test_parse_result_normalizes_actual_cli_json() -> None:
+    result = antigravity.parse_result(
+        '{"conversation_id":"abc","status":"SUCCESS","response":"AEO_OK",'
+        '"duration_seconds":8.89,"num_turns":1,"usage":{"input_tokens":10,'
+        '"output_tokens":2,"total_tokens":12}}'
+    )
+    assert result.provider == "antigravity"
+    assert result.status == "success"
+    assert result.response == "AEO_OK"
+    assert result.conversation_id == "abc"
+    assert result.num_turns == 1
+    assert result.usage == {"input_tokens": 10, "output_tokens": 2, "total_tokens": 12}
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        "",
+        "not json",
+        "[]",
+        '{"response":"missing status"}',
+        '{"status":"SUCCESS"}',
+        '{"status":"SUCCESS","response":7}',
+        '{"status":"UNKNOWN","response":"x"}',
+        '{"status":"SUCCESS","response":"x","duration_seconds":-1}',
+        '{"status":"SUCCESS","response":"x","num_turns":true}',
+        '{"status":"SUCCESS","response":"x","usage":{"input_tokens":-1}}',
+    ],
+)
+def test_parse_result_rejects_malformed_or_invalid_json(output: str) -> None:
+    with pytest.raises(AEOError):
+        antigravity.parse_result(output)
+
+
+def test_parse_result_preserves_provider_failure() -> None:
+    result = antigravity.parse_result('{"status":"FAILED","response":"worker failed"}')
+    assert result.status == "failed"
