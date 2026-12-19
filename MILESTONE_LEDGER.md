@@ -91,3 +91,11 @@
 - Cancelled runs transition to `cancelled`; bounded orchestration stops rather than attempting repair. Added a threaded cancellation test and metadata audit assertion.
 - Limitation: descendants, detached processes and external side effects are not contained or guaranteed to stop. This is cooperative best-effort cancellation, not a Windows Job Object or OS sandbox.
 - CI acceptance pending.
+
+
+## 2026-12-19 — user-local Windows acceptance for integrated orchestration
+
+- User executed the consolidated acceptance suite on Windows 11 at commit `74bd233`.
+- Verified from supplied PowerShell output: `compileall` passed; `pytest` reported 95 passed in 11.79s; Ruff lint passed; 35 files already formatted; CLI version and execute/check/ready/worktree help succeeded; Git working tree was clean.
+- `aeo audit verify` returned `valid: true`, `events: 0`. This confirms the empty log is valid, not that real audit events have been exercised in that workspace.
+- This is user-reported local execution evidence; the current cancellation work is newer and requires its own CI and Windows acceptance.
