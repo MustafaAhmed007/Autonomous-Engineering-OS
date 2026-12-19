@@ -1,0 +1,94 @@
+# AEO Supervised MVP — Final Acceptance Procedure
+
+Last updated: 2026-12-19  
+Target branch: `feat/m1-reliable-task-store`  
+Current accepted local code baseline: `8bc94b7b603ea22fcca6a7ec5db09a3b0da5d3f9`
+
+This document is the remaining target-machine acceptance procedure. It deliberately separates tests that can run in CI from checks that require the user's Windows host, local CLI authentication or a human release decision.
+
+## 1. What is already evidenced
+
+- Windows 11 local acceptance at `8bc94b7`: editable install, compileall, 113 pytest tests, Ruff lint, Ruff format, CLI help checks and clean Git status passed (user-provided terminal output).
+- The same acceptance session created a non-empty local audit chain with one event and verified `valid=true`, `events=1`.
+- GitHub Actions run [50520509413](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/runs/50520509413) passed all eight Windows/Ubuntu × Python 3.11–3.14 jobs on code commit `76e34ab3d6d8629ae61d39b455c4cae3963356ec`; 113 tests/job, Ruff lint, formatting and compilation.
+- Later changes through `8bc94b7` were documentation updates; the code baseline tested by CI is unchanged.
+- Playwright/Chromium read-only Windows smoke was previously reported successful.
+- Automated tests cover Git-backed worktree execution, independent verification, bounded repair, cancellation requests, output-handle behavior, and audit integrity.
+
+## 2. Pull and verify the final documentation head
+
+Run from the repository checkout in Windows PowerShell 5.1:
+
+```powershell
+Set-Location "C:\AI-Engineering\Autonomous-Engineering-OS"
+git status --short
+git fetch origin
+git pull --ff-only origin feat/m1-reliable-task-store
+git rev-parse HEAD
+git status --short
+```
+
+Expected commit is the latest branch head shown on GitHub after the documentation reconciliation commits. Do not proceed if the working tree contains user changes; preserve and review them first. Do not use reset, clean, force-pull or destructive cleanup.
+
+## 3. Run Windows process/worktree acceptance
+
+The following tests use temporary disposable Git repositories and test workers; they do not call Antigravity, Claude, Codex, external websites or production systems.
+
+```powershell
+python -m pytest tests/test_cancellation.py tests/test_worktrees.py tests/test_end_to_end.py tests/test_orchestration.py -q
+```
+
+Then run the complete quality gate:
+
+```powershell
+python -m compileall -q src tests
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+```
+
+Acceptance requires zero exit codes. Capture the terminal output and test summary in a local evidence folder under `.aeo\acceptance\`; do not commit raw logs automatically.
+
+These tests validate the implementation on the target OS. They do not prove process-tree containment, sandboxing or safe execution of untrusted code.
+
+## 4. Review the local machine inventory
+
+The Windows acceptance run generated:
+
+```text
+.aeo\acceptance-20261219-233202\environment.json
+```
+
+Review it locally. Confirm it contains only the intended system/dependency facts. Before sharing or archiving a summary, remove usernames, serial numbers, machine IDs, private full paths, IP addresses if not needed, tokens, credential state details and other identifiers. Do not commit the raw machine inventory to this public repository.
+
+M0 can be marked accepted only after this field-level review and a sanitized summary are recorded.
+
+## 5. Provider authentication boundary
+
+- Antigravity and Codex harmless smoke tests are already user-reported.
+- Claude Code adapter tests and auth-status probing are implemented.
+- Claude's live plan smoke is **deferred for this MVP** because the local CLI did not confirm an authenticated session. Do not paste API keys, OAuth tokens, credential files or raw auth output into GitHub or this chat.
+- Claude live smoke is not a blocker for the worker-neutral MVP because the Antigravity and Codex adapters are available; it must remain explicitly deferred in release notes.
+
+## 6. Security boundary and permitted operating mode
+
+The accepted scope is supervised use on trusted projects only. Do not use this release for:
+- untrusted repositories, prompts, dependencies or generated code under the normal user account;
+- unattended or background execution;
+- production credentials, customer data, production migrations or deployments;
+- any workflow requiring guaranteed process-tree termination or OS-level filesystem/network isolation.
+
+Use a disposable VM or dedicated low-privilege account, minimal credentials, restricted network and tested snapshots before any separate higher-risk evaluation. Git worktrees are not a sandbox.
+
+Native Windows desktop automation and automatic prerequisite branch integration are deferred from this MVP. The owner must review and explicitly integrate prerequisite branches.
+
+## 7. Release decision
+
+The maintainer may call this a **supervised MVP release candidate** only after:
+1. the Windows process/worktree tests above pass on the final branch head;
+2. the complete local quality gate passes;
+3. the machine inventory is reviewed and summarized without sensitive identifiers;
+4. the sanitized evidence pack is retained;
+5. the documented security limitations are accepted.
+
+PR #1 must remain draft/unmerged until the repository owner explicitly authorizes merge. Deployment, unattended execution and any production operation require separate approval.
