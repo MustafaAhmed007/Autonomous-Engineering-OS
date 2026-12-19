@@ -82,8 +82,10 @@ def build_parser() -> argparse.ArgumentParser:
     worktree_commands = worktree_parser.add_subparsers(dest="worktree_command", required=True)
     worktree_create = worktree_commands.add_parser("create", help="Create a clean task worktree.")
     worktree_create.add_argument("task_id")
-    worktree_list = worktree_commands.add_parser("list", help="List Git worktrees.")
-    worktree_remove = worktree_commands.add_parser("remove", help="Remove a clean managed task worktree.")
+    worktree_commands.add_parser("list", help="List Git worktrees.")
+    worktree_remove = worktree_commands.add_parser(
+        "remove", help="Remove a clean managed task worktree."
+    )
     worktree_remove.add_argument("task_id")
 
     spec_parser = commands.add_parser("spec", help="Manage validated engineering specifications.")
