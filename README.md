@@ -334,7 +334,7 @@ Contributions are welcome, especially focused changes with:
 4. Updated documentation and milestone evidence.
 5. No committed credentials, personal data, or generated secrets.
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security-sensitive findings, follow [SECURITY.md](SECURITY.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security-sensitive findings, follow [the security policy](docs/SECURITY.md).
 
 ## License
 
