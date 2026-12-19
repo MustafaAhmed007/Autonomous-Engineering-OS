@@ -6,8 +6,8 @@ import hashlib
 import json
 import os
 import time
-from contextlib import contextmanager
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -59,7 +59,9 @@ def _event_hash(event: dict[str, Any]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def record_audit_event(workspace: Path, event_type: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
+def record_audit_event(
+    workspace: Path, event_type: str, details: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Append a bounded metadata-only event; callers must not pass prompts or secrets."""
     if not event_type or len(event_type) > 80:
         raise AEOError("Audit event type must contain 1-80 characters.")
@@ -101,7 +103,11 @@ def list_audit_events(workspace: Path, limit: int = 100) -> list[dict[str, Any]]
     if not path.exists():
         return []
     try:
-        events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+        events = [
+            json.loads(line)
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line
+        ]
     except (OSError, json.JSONDecodeError) as exc:
         raise AEOError(f"Cannot read audit log: {exc}") from exc
     return events[-limit:]
@@ -119,10 +125,18 @@ def verify_audit_log(workspace: Path) -> dict[str, Any]:
             event = json.loads(line)
             claimed_hash = event.pop("event_hash")
             if event.get("sequence") != expected_sequence or event.get("previous_hash") != previous:
-                return {"valid": False, "events": count, "error": f"Chain mismatch at event {expected_sequence}."}
+                return {
+                    "valid": False,
+                    "events": count,
+                    "error": f"Chain mismatch at event {expected_sequence}.",
+                }
             calculated = _event_hash(event)
             if claimed_hash != calculated:
-                return {"valid": False, "events": count, "error": f"Hash mismatch at event {expected_sequence}."}
+                return {
+                    "valid": False,
+                    "events": count,
+                    "error": f"Hash mismatch at event {expected_sequence}.",
+                }
             previous = claimed_hash
             count += 1
     except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
