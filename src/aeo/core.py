@@ -463,8 +463,8 @@ def run_task(
             stdout, stderr = process.communicate(timeout=timeout)
             return_code = process.returncode
             status = "awaiting_verification" if return_code == 0 else "failed"
-            stdout = (stdout or "")[-MAX_OUTPUT_CHARS:]
-            stderr = (stderr or "")[-MAX_OUTPUT_CHARS:]
+            stdout = stdout or ""
+            stderr = stderr or ""
             if worker.get("adapter") == "antigravity" and return_code == 0:
                 from aeo.workers.antigravity import parse_result
 
@@ -473,10 +473,12 @@ def run_task(
                     record["normalized_result"] = normalized.to_dict()
                     if normalized.status != "success":
                         status = "failed"
-                        stderr = (stderr + "\nAntigravity reported FAILED status.")[-MAX_OUTPUT_CHARS:]
+                        stderr += "\\nAntigravity reported FAILED status."
                 except AEOError as exc:
                     status = "failed"
-                    stderr = (stderr + f"\nResult validation failed: {exc}")[-MAX_OUTPUT_CHARS:]
+                    stderr += f"\\nResult validation failed: {exc}"
+            stdout = stdout[-MAX_OUTPUT_CHARS:]
+            stderr = stderr[-MAX_OUTPUT_CHARS:]
         except subprocess.TimeoutExpired:
             process.kill()
             stdout, stderr = process.communicate()
