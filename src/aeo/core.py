@@ -387,6 +387,8 @@ def run_task(
         raise AEOError(f"Worker is missing or disabled: {worker_name}")
     command = str(worker.get("command", "")).strip()
     executable: str | None = None
+    worker_version: str | None = None
+    worker_capabilities: dict[str, Any] | None = None
 
     with _state_lock(root):
         tasks = load_tasks(root)
@@ -415,7 +417,12 @@ def run_task(
                     sandbox=worker.get("sandbox", False) is True,
                 )
             else:
-                invocation = adapter.build_invocation(task["prompt"], root, command=command)
+                invocation = adapter.build_invocation(
+                    task["prompt"], root, command=command,
+                    **({"mode": worker.get("mode", "plan")} if adapter_name == "claude_code" else {}),
+                )
+            worker_version = adapter.get_version(command)
+            worker_capabilities = adapter.get_capabilities(command).to_dict()
             executable = invocation.executable
             args = list(invocation.args)
         else:
@@ -449,6 +456,8 @@ def run_task(
             "worker_pid": None,
             "retry_requires_review": False,
             "normalized_result": None,
+            "worker_version": worker_version,
+            "worker_capabilities": worker_capabilities,
         }
         task["status"], task["updated_at"] = "running", started
         task["active_run_id"] = run_id
