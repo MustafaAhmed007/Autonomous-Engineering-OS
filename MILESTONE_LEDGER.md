@@ -81,4 +81,4 @@
 - The integrated flow runs a worker, independent configured verification, and bounded repair attempts. Failed verification transitions the task to `failed`; the next attempt receives only failed check names/status/return codes, not raw command output. A task completes only when all configured checks pass.
 - Worker and verification subprocess timeouts are capped by remaining orchestration budget. Existing subprocess and process-tree limitations remain; AEO does not claim secure isolation or guaranteed descendant termination.
 - Added audit events for verification outcomes and orchestration lifecycle. Added tests for success, failed verification followed by successful repair, attempt exhaustion and approval rejection.
-- GitHub Actions acceptance for this batch is pending. No CI or local Windows pass is claimed until observed.
+- GitHub Actions run `50502097549` on head `a2dc08316776a37defbebade4f47714091926e1a` passed all 8 Windows/Linux × Python 3.11–3.14 jobs; each matrix job ran 95 tests and passed Ruff lint, Ruff formatting and compilation. User-local Windows acceptance on the current head remains pending.
