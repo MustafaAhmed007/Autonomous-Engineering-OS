@@ -443,3 +443,17 @@ aeo worktree remove <task_id>
 ```
 
 Creation and removal require an interactive confirmation. Creation refuses a dirty repository and an existing target path. Removal refuses a dirty task worktree and never force-removes files; the task branch is preserved. Worktrees are stored under the ignored `.aeo/worktrees/` directory. This provides Git working-tree separation, **not** an OS security sandbox: processes retain the user's permissions.
+
+
+## Workspace audit trail
+
+AEO records metadata-only task lifecycle events in `.aeo/audit.jsonl`. The log is append-only through the CLI workflow and each event includes a sequence number, timestamp, previous-event hash and SHA-256 event hash.
+
+Inspect and verify it:
+
+```powershell
+aeo audit list --limit 50
+aeo audit verify
+```
+
+The hash chain detects accidental or unauthorized edits to existing entries, but it is not a tamper-proof security boundary: a party able to rewrite the entire local log can recompute the chain. Prompts, credentials and worker output are intentionally excluded from emitted task events. Keep the local audit log private.
