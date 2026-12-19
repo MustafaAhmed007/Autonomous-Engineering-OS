@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -137,6 +138,9 @@ def ensure_task_worktree(
     worker = config.get("workers", {}).get(worker_name)
     if not worker or worker.get("enabled") is not True:
         raise AEOError(f"Worker is missing or disabled: {worker_name}")
+    command = str(worker.get("command", "")).strip()
+    if not command or not shutil.which(command):
+        raise AEOError(f"Worker executable not found on PATH: {command or '(empty)'}")
     task = get_task(root, task_id)
     if task.get("status") not in {"pending", "failed"}:
         raise AEOError(f"Task cannot run from status: {task.get('status')}")
