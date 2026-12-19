@@ -146,9 +146,7 @@ def check_health(command: str = "agy") -> WorkerHealth:
         return WorkerHealth(
             provider="antigravity",
             status="unavailable",
-            checked_at=__import__("datetime").datetime.now(
-                __import__("datetime").UTC
-            ).isoformat(),
+            checked_at=datetime.now(UTC).isoformat(),
             executable=executable,
             detail=str(exc)[:2_000],
         )
