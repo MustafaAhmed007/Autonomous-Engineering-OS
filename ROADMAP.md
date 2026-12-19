@@ -17,8 +17,11 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Interactive approval, shell-free subprocess invocation and timeout.
 - [x] Add atomic JSON writes and cross-process ledger locking.
 - [x] Add concurrent task-creation and run-evidence tests.
-- [ ] Verify all checks on Windows and supported Python versions.
-- [ ] Add crash recovery for interrupted worker runs.
+- [x] Verify baseline checks on Windows and supported Python versions (user-reported d7d2edf; 8 tests).
+- [x] Add conservative interrupted-run recovery and explicit `aeo recover` command.
+- [ ] Validate recovery tests and full quality gate on Windows.
+- [ ] Confirm complete CI matrix on recovery commit.
+- [ ] Review PID reuse and child-process limitations; interrupted work remains review-required.
 
 ## M2 — Worker adapters
 - [ ] Antigravity adapter verified against installed CLI help/version.
