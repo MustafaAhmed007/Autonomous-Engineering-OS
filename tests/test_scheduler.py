@@ -56,8 +56,6 @@ def test_schedule_rejects_duplicate_ids_and_invalid_states():
         build_schedule([task("bad", "unknown")])
 
 
-
-
 def test_task_ready_cli_reports_without_executing(tmp_path: Path, capsys):
     init_workspace(tmp_path)
     save_tasks(
