@@ -20,6 +20,7 @@ from aeo.core import (
     run_task,
     verify_task,
 )
+from aeo.scheduler import build_schedule
 from aeo.specifications import (
     build_plan,
     list_specifications,
@@ -53,6 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser.add_argument("--title", required=True)
     add_parser.add_argument("--prompt", required=True)
     task_commands.add_parser("list", help="List tasks.")
+    task_commands.add_parser("ready", help="Show runnable and dependency-blocked tasks; does not execute.")
 
     run_parser = task_commands.add_parser("run", help="Run a task with an enabled worker.")
     run_parser.add_argument("task_id")
@@ -189,6 +191,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.task_command == "list":
                 print(json.dumps(load_tasks(workspace), indent=2))
+                return 0
+            if args.task_command == "ready":
+                print(json.dumps(build_schedule(load_tasks(workspace)), indent=2))
                 return 0
             if args.task_command == "retry":
                 if not sys.stdin.isatty():
