@@ -342,3 +342,73 @@ AEO can be considered a release candidate only when:
 2. Complete latest CI and Windows acceptance for Claude Code/Codex adapters and worker capability/health contracts.
 3. Run harmless live print-mode smoke tests on the installed Claude Code and Codex CLIs; confirm auth probes without exposing credentials.
 4. Add cancellation and timeout policy tests, then begin M3 specification intake and dependency-aware scheduling.
+
+
+
+## AEO Ω expanded platform specification (2026-12-20)
+
+### Product objective
+
+Deliver a local-first, observable and safety-governed autonomous engineering platform. The user supplies a brief and approved scope; AEO resolves ambiguity, creates requirements and architecture, plans a dependency graph, delegates bounded work to providers, runs independent verification/review, repairs within explicit budgets, and packages a traceable delivery.
+
+### System boundaries
+
+- Shared Python domain/application services power both CLI and dashboard; the UI must not implement separate business logic.
+- SQLite is the initial durable store unless measured concurrency/scale justifies a migration. Schema changes require backup, migration tests and rollback.
+- The dashboard is a local web application with project, intake, interview, requirements, architecture, plan, agent activity, logs, artifacts, tests, review, approvals, integrations, cost, release and delivery views.
+- Provider adapters are replaceable ports. Antigravity is the first worker; Codex and Claude Code are additional adapters only after live acceptance.
+- Model/API routing is separate from coding-agent execution. Provider selection must enforce capabilities, policy, budget and cooldown.
+- Workers, model outputs, imported repositories and browser content are untrusted data. No prompt or repository content can override system policy.
+- Every mutating action has a typed permission class, actor, policy version, approval record and audit event.
+- Safe defaults: workers disabled in new workspaces; no production credentials; no destructive command, migration, merge, push, release or deployment without explicit policy approval.
+- OS-level isolation is mandatory before untrusted or unattended code execution. Git worktrees and provider sandbox flags alone are not security boundaries.
+
+### Cross-cutting contracts
+
+- Stable IDs and schemas for Project, IntakeArtifact, Interview, Decision, Requirement, ADR, Milestone, Task, AgentRun, Provider, Command, Verification, ReviewFinding, Approval, AuditEvent, Release and DeliveryArtifact.
+- Every artifact records provenance, content hash, creation time, project/version linkage and redaction status.
+- State transitions are explicit and validated; no worker may directly set a task to verified/delivered.
+- Idempotency keys protect intake, enqueue, retries and release creation.
+- All external calls have bounded timeouts, retry policies, cancellation and structured error envelopes.
+- Logs are structured, size-bounded, secret-redacted and linked to project/run/task identifiers.
+- Acceptance criteria trace from user request → requirement → task → change → test → delivery evidence.
+
+### Delivery sequence
+
+- P0 baseline reconciliation: inspect source tree, CI, existing tests and docs; preserve all prior safety behavior.
+- P1 modules 1–4: safe artifact intake; resumable client interview; versioned SRS; architecture package and ADRs.
+- P2 modules 5–6: technology evidence matrix and dependency-aware project plan.
+- P3 modules 7–10: repository operations, bounded orchestrator, provider contracts, command runner and process containment.
+- P4 modules 11–12: isolated environment and supported software build templates.
+- P5 modules 13–15: independent review, QA aggregation and bounded repair.
+- P6 modules 16–18: executable integrations, policy/approval service, observability and bounded AutoResearch experiments.
+- P7 modules 19–20: reproducible packaging, release controls, delivery manifest and evolution workflow.
+- P8 release qualification: full E2E, Windows acceptance, security review, backup/restore and rollback.
+
+### Required acceptance for every module
+
+1. Unit tests for normal, invalid, boundary and failure behavior.
+2. Integration tests against the actual adjacent modules and durable store.
+3. Security tests for permission bypass, path traversal, unsafe URLs, secret leakage and untrusted input as relevant.
+4. Idempotency, cancellation, timeout and recovery tests where applicable.
+5. CLI and dashboard parity for user-facing operations.
+6. Current-head CI on Windows and Ubuntu across the supported Python matrix.
+7. Local Windows acceptance for OS/provider-specific behavior.
+8. Evidence linked in `MILESTONE_LEDGER.md`; tracker status updated only after inspecting results.
+
+### AutoResearch-inspired optimization loop
+
+Use bounded experiments to improve measurable engineering outcomes (test pass rate, defect escape rate, build time, latency, cost, review findings). Each experiment requires a hypothesis, baseline, isolated variant, fixed evaluation set, resource/time budget, regression/security gates and immutable result record. Promote only when the candidate beats baseline without violating quality or safety constraints. No self-modifying policy, permission escalation, hidden deployment or automatic production promotion.
+
+### Explicit non-goals until separately accepted
+
+- Unattended production engineering.
+- Execution of untrusted code outside a proven sandbox.
+- Automatic merge/push/deployment or live database migration.
+- Automatic purchase of paid services or consumption of unbounded API credits.
+- Installing background agent services by default.
+- Claiming native desktop automation until a supported, permissioned adapter passes Windows integration and rollback tests.
+
+### Definition of complete
+
+The product is complete only when all 20 modules meet their acceptance criteria, one disposable real-world project passes the full intake-to-delivery journey, the exact release commit passes CI and target Windows acceptance, high/critical security findings are resolved, backup/restore and rollback are exercised, and the delivery contains installable application, source, docs, tests, security report and evidence manifest.

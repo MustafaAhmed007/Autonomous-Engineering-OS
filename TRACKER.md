@@ -120,3 +120,78 @@ This tracker separates implementation, CI acceptance, user-local acceptance and 
 5. Keep workers disabled by default and preserve per-run approval.
 6. Update this tracker and `MILESTONE_LEDGER.md` when evidence changes.
 7. Treat Git worktrees as source-tree separation only; never call AEO a secure sandbox.
+
+
+
+## AEO Ω — expanded platform delivery tracker (2026-12-20)
+
+**Build branch:** `feat/aeo-omega-platform-build`  
+**Source baseline:** `feat/m1-reliable-task-store` (remote, verified)  
+**Product target:** local-first autonomous software engineering and delivery platform.  
+**Rule:** a module marked *partial* or *planned* is not complete; registry metadata alone is not implementation.
+
+### Module acceptance matrix
+
+| # | Module | Baseline status | Required completion evidence |
+|---:|---|---|---|
+| 1 | Project Intake | Partial | Markdown/PDF/image/URL/repository/file intake; safe parsing; provenance; size/type limits; tests |
+| 2 | Client Interview Engine | Planned | Persisted interview state, ambiguity/contradiction handling, resume, decision log, tests |
+| 3 | Requirements & SRS | Partial | Versioned SRS, user stories, NFRs, traceability, acceptance criteria, export and tests |
+| 4 | Architecture Engine | Partial | Validated architecture package, ADRs, security/data/deployment views, schema and tests |
+| 5 | Technology Selection | Planned | Evidence-backed compatibility/license/security/cost scoring; source timestamps; deterministic tests |
+| 6 | Project Planning | Partial | Milestones, DAG, estimates/risks, dependency validation, rescheduling and tests |
+| 7 | Repository Manager | Partial | Branch/worktree lifecycle, clean/dirty guards, diff/status, rollback and Git integration tests |
+| 8 | Agent Orchestrator | Partial | Bounded DAG execution, concurrency, retries, cancellation, recovery, conflict and deadlock tests |
+| 9 | Provider Adapters | Partial | Antigravity live acceptance; Codex/Claude capability/auth/version checks; normalized results and safe fallbacks |
+| 10 | Command Execution | Partial | Allowlisted argv, process-tree containment, resource/time/output limits, redaction, audit and Windows tests |
+| 11 | Environment & Sandbox | Planned / critical gap | Disposable isolated runner, filesystem/network/credential restrictions, resource limits, escape tests |
+| 12 | Software Construction | Partial | End-to-end supported project templates and generated app builds with independent tests |
+| 13 | Independent Code Review | Partial | Separate reviewer identity/process, structured findings, severity gates, self-approval prevention |
+| 14 | QA Engine | Partial | Unit/integration/API/UI/E2E/security/regression suites and test evidence aggregation |
+| 15 | Debug & Repair | Partial | Root-cause artifacts, bounded repair, regression prevention, rollback and escalation |
+| 16 | Integration Hub | Partial | Executable adapters, health/auth/capability contracts, permission scopes, contract tests |
+| 17 | Security & Permission Engine | Partial / critical gap | Versioned policies, approvals, secret handling/redaction, revocation and adversarial tests |
+| 18 | Monitoring & Intelligence | Partial | Event stream, progress/logs/cost/health metrics, notifications, bounded AutoResearch experiments |
+| 19 | Release & Deployment | Planned / gated | Reproducible build/package, SBOM, backups, migrations/rollback, staging and production gates |
+| 20 | Delivery & Evolution | Partial | Source/ZIP/installer/docs/reports, evidence manifest, change requests and versioned upgrades |
+
+### Execution phases
+
+- [ ] P0 — Baseline reconciliation: inspect all source files and current branch CI; reconcile existing capabilities against this matrix.
+- [ ] P1 — Intake, interview, SRS and architecture: modules 1–4.
+- [ ] P2 — Technology intelligence and planning: modules 5–6.
+- [ ] P3 — Git, orchestration, providers and command runtime: modules 7–10.
+- [ ] P4 — Secure environment and construction: modules 11–12.
+- [ ] P5 — Independent review, QA and repair: modules 13–15.
+- [ ] P6 — Integration, policy, observability and bounded research loop: modules 16–18.
+- [ ] P7 — Packaging, release, delivery and evolution: modules 19–20.
+- [ ] P8 — Full cross-module E2E, Windows acceptance, security review and release-candidate evidence.
+
+### Immediate engineering queue
+
+- [ ] Reconcile actual source files and current-head CI before adding duplicate subsystems.
+- [ ] Add typed domain contracts and stable project/run/artifact/approval identifiers.
+- [ ] Implement durable project lifecycle and intake artifact provenance.
+- [ ] Implement interview/decision persistence and SRS traceability.
+- [ ] Build one vertical slice end-to-end before expanding breadth.
+- [ ] Add current-head CI and failure-path tests with each integrated phase.
+- [ ] Maintain security boundaries: no untrusted code execution until OS isolation is proven; no production credentials, destructive actions, merges or deployments without their existing approval gates.
+
+### Blockers / external acceptance
+
+- Local Windows runtime cannot be executed by the GitHub connector; owner-local PowerShell acceptance remains a release gate.
+- Live Antigravity/Claude/Codex execution and auth cannot be inferred from adapter unit tests.
+- AEO currently has no demonstrated OS-level filesystem/network/credential sandbox; this is a release-blocking gap for untrusted projects or unattended execution.
+- Do not report all 20 modules complete until every row has implementation and evidence linked in the ledger.
+
+
+### P1 progress — local artifact intake slice
+
+- [x] Implement local file intake service with suffix and size allowlists.
+- [x] Store artifacts content-addressed and record SHA-256 provenance metadata.
+- [x] Deduplicate identical content and verify hash on read.
+- [x] Add tests for round-trip, duplicate, invalid type, size, tampering and symlink behavior.
+- [ ] Execute new tests and full current-head CI on Windows/Ubuntu matrix.
+- [ ] Add CLI commands and dashboard upload workflow.
+- [ ] Add PDF/image extraction, URL/repository intake with SSRF and archive-bomb defenses.
+- **Status:** Module 1 partial; implementation authored, test execution pending.

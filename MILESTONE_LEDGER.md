@@ -195,3 +195,23 @@
 
 - Clarification for M5/M6/M7: the user's **113-test full Windows run at 8bc94b7** included the repository's cancellation, worktree, Git-backed end-to-end and orchestration test modules. Those tests exercise disposable Git repositories and test workers on Windows, including independent verification, failed-check repair and cancellation/recovery logic. All commits after the Windows-tested code-equivalent head are documentation-only; therefore the code exercised by the local suite is unchanged.
 - The targeted subset in `docs/RELEASE_ACCEPTANCE.md` is retained as a reproducible command, not an additional unperformed acceptance gate. A live external provider invocation is deliberately not required for this supervised MVP.
+
+
+
+## 2026-12-20 — AEO Ω platform expansion baseline and delivery governance
+
+- Decision: the unpublished local Mission Turbo branch is not available through the connected GitHub repository. To avoid asking the owner to perform a handoff and to avoid claiming access to unpublished commits, this build uses the verified remote branch `feat/m1-reliable-task-store` as its source baseline.
+- Created isolated remote branch `feat/aeo-omega-platform-build` from that branch. `main` and PR #1 are not modified; no merge, deployment, local execution, provider invocation, or safety-gate relaxation is authorized by this entry.
+- Existing remote baseline includes a supervised local-first Python control plane: task/specification storage, dependency planning/scheduling, Antigravity/Claude Code/Codex adapters, managed Git worktrees, independent command verification, bounded repair orchestration, cooperative cancellation/recovery, metadata audit, and read-only browser inspection. These capabilities are not equivalent to a complete autonomous software delivery platform.
+- The 20-module AEO Ω scope is now the governing target. Module-level status and acceptance criteria are tracked in `TRACKER.md`; phase sequencing and release criteria are in `ROADMAP.md` and `docs/IMPLEMENTATION_PLAN.md`.
+- Evidence boundary: previous CI and Windows results belong to their recorded historical commits. They do not automatically validate this new branch head. All new code requires fresh current-head CI; local Windows, Antigravity, provider authentication, Docker/WSL sandbox, and desktop acceptance require actual target-environment evidence.
+- Completion is not declared by documentation or module registration. A module is complete only when implementation, deterministic tests, integration tests, failure-path tests, security review and relevant runtime acceptance are recorded. The full product is not release-ready until all applicable modules pass and the owner-local Windows acceptance pack is completed.
+
+
+## 2026-12-20 — P1 intake foundation implementation
+
+- Added `src/aeo/intake.py` with local-file intake, allowlisted file suffixes, configurable bounded file size, symlink refusal, SHA-256 content addressing, duplicate-content idempotency, metadata-only provenance, and integrity-checked reads.
+- Added `tests/test_intake.py` for round-trip, deduplication, unsupported types, size/empty-file rejection, tamper detection and symlink refusal where supported.
+- This is a bounded local-file intake slice only. PDF/image extraction, URL fetching, archive extraction, repository cloning, dashboard upload and malware scanning are not implemented by this slice.
+- Commit: `5e8835380a599c1ccad0741a7fd1f2d49b3f06c2` (implementation); `b1ea125a1777444ed43bd7d68c7f4da749f06829` (tests).
+- Acceptance: tests have been authored but not executed in this environment. A GitHub Actions run was not yet returned for the test commit. Status remains **implemented, unverified**; do not mark M1/Module 1 complete.
