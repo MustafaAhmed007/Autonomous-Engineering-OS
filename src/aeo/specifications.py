@@ -5,10 +5,21 @@ from __future__ import annotations
 import re
 from dataclasses import asdict
 from datetime import UTC, datetime
+import uuid
 from pathlib import Path
 from typing import Any
 
-from aeo.core import AEOError, _read_json, _state_lock, _write_json, load_config, state_path
+from aeo.core import (
+    AEOError,
+    _read_json,
+    _state_lock,
+    _write_json,
+    load_config,
+    load_tasks,
+    save_tasks,
+    state_path,
+    utc_now,
+)
 from aeo.planning import PlanningError, Specification, ingest_specification, topological_order
 
 SPEC_SCHEMA_VERSION = 1
@@ -137,4 +148,107 @@ def build_plan(workspace: Path, spec_id: str) -> dict[str, Any]:
         ],
         "execution_started": False,
         "note": "Planning only. No worker was launched and no project files were changed.",
+    }
+
+
+
+def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, Any]:
+    """Create traceable pending ledger tasks for a specification; never execute them."""
+    spec = load_specification(workspace, spec_id)
+    task_by_id = {task.id: task for task in spec.tasks}
+    criteria_by_id = {item.id: item for item in spec.acceptance_criteria}
+    order = topological_order(spec)
+
+    with _state_lock(workspace.resolve()):
+        tasks = load_tasks(workspace)
+        existing = [
+            task for task in tasks if task.get("specification_id") == spec.id
+        ]
+        expected_ids = set(task_by_id)
+        if existing:
+            existing_by_spec_id = {
+                task.get("specification_task_id"): task for task in existing
+            }
+            if (
+                len(existing_by_spec_id) != len(existing)
+                or set(existing_by_spec_id) != expected_ids
+            ):
+                raise AEOError(
+                    f"Specification task materialization is incomplete or inconsistent: {spec.id}"
+                )
+            return {
+                "specification_id": spec.id,
+                "created": False,
+                "tasks": [
+                    {
+                        "specification_task_id": key,
+                        "task_id": existing_by_spec_id[key]["id"],
+                        "status": existing_by_spec_id[key].get("status", "unknown"),
+                    }
+                    for key in order
+                ],
+                "execution_started": False,
+            }
+
+        task_ids = {task_id: uuid.uuid4().hex[:10] for task_id in order}
+        now = utc_now()
+        created: list[dict[str, Any]] = []
+        for specification_task_id in order:
+            item = task_by_id[specification_task_id]
+            linked_criteria = [
+                criteria_by_id[criterion_id]
+                for criterion_id in item.acceptance_criteria
+            ]
+            prompt_lines = [
+                f"Specification: {spec.title} ({spec.id})",
+                f"Objective: {spec.objective}",
+                f"Task: {item.title}",
+                f"Description: {item.description}",
+                "",
+                "Constraints:",
+                *(f"- {constraint}" for constraint in spec.constraints),
+                "",
+                "Acceptance criteria:",
+                *(
+                    f"- [{criterion.id}] {criterion.description} "
+                    f"(verification: {criterion.verification})"
+                    for criterion in linked_criteria
+                ),
+                "",
+                "Do not claim completion without independently reviewable evidence.",
+            ]
+            created.append(
+                {
+                    "id": task_ids[specification_task_id],
+                    "title": item.title,
+                    "prompt": "\n".join(prompt_lines),
+                    "status": "pending",
+                    "created_at": now,
+                    "updated_at": now,
+                    "runs": [],
+                    "verification_evidence": None,
+                    "specification_id": spec.id,
+                    "specification_task_id": specification_task_id,
+                    "depends_on": [
+                        task_ids[dependency] for dependency in item.depends_on
+                    ],
+                    "acceptance_criteria": list(item.acceptance_criteria),
+                }
+            )
+        tasks.extend(created)
+        save_tasks(workspace, tasks)
+
+    return {
+        "specification_id": spec.id,
+        "created": True,
+        "tasks": [
+            {
+                "specification_task_id": item["specification_task_id"],
+                "task_id": item["id"],
+                "status": item["status"],
+            }
+            for item in created
+        ],
+        "execution_started": False,
+        "note": "Tasks added to the ledger. No worker was launched and no project files were changed.",
     }
