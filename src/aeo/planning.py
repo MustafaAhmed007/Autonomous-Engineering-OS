@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Any
-import re
 
 
 class PlanningError(ValueError):
@@ -85,8 +84,12 @@ def ingest_specification(payload: dict[str, Any]) -> Specification:
             raise PlanningError("Each acceptance criterion must be an object.")
         criterion = AcceptanceCriterion(
             id=_required_text(item.get("id"), "acceptance_criteria.id"),
-            description=_required_text(item.get("description"), "acceptance_criteria.description"),
-            verification=_required_text(item.get("verification"), "acceptance_criteria.verification"),
+            description=_required_text(
+                item.get("description"), "acceptance_criteria.description"
+            ),
+            verification=_required_text(
+                item.get("verification"), "acceptance_criteria.verification"
+            ),
         )
         if criterion.id in criterion_ids:
             raise PlanningError(f"Duplicate acceptance criterion id: {criterion.id}")
@@ -98,12 +101,16 @@ def ingest_specification(payload: dict[str, Any]) -> Specification:
     for item in tasks_raw:
         if not isinstance(item, dict):
             raise PlanningError("Each task must be an object.")
+        dependencies = item.get("depends_on", [])
+        task_criteria = item.get("acceptance_criteria", [])
+        if not isinstance(dependencies, list) or not isinstance(task_criteria, list):
+            raise PlanningError(f"Task {item.get('id', '(unknown)')} has invalid dependency or criteria lists.")
         task = TaskSpec(
             id=_required_text(item.get("id"), "tasks.id"),
             title=_required_text(item.get("title"), "tasks.title"),
             description=_required_text(item.get("description"), "tasks.description"),
-            depends_on=tuple(item.get("depends_on", [])),
-            acceptance_criteria=tuple(item.get("acceptance_criteria", [])),
+            depends_on=tuple(dependencies),
+            acceptance_criteria=tuple(task_criteria),
         )
         if task.id in task_ids:
             raise PlanningError(f"Duplicate task id: {task.id}")
@@ -126,6 +133,9 @@ def ingest_specification(payload: dict[str, Any]) -> Specification:
         if task.id in task.depends_on:
             raise PlanningError(f"Task {task.id} cannot depend on itself.")
 
+    metadata = payload.get("metadata", {})
+    if not isinstance(metadata, dict):
+        raise PlanningError("metadata must be an object.")
     spec = Specification(
         id=spec_id,
         title=title,
@@ -133,7 +143,7 @@ def ingest_specification(payload: dict[str, Any]) -> Specification:
         constraints=tuple(item.strip() for item in constraints_raw),
         acceptance_criteria=tuple(criteria),
         tasks=tuple(tasks),
-        metadata=payload.get("metadata", {}) if isinstance(payload.get("metadata", {}), dict) else {},
+        metadata=metadata,
     )
     topological_order(spec)
     return spec
