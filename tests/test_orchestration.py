@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from aeo.core import AEOError, add_task, init_workspace, load_tasks
+from aeo.core import AEOError, add_task, init_workspace, load_tasks, save_tasks
 from aeo.orchestration import execute_task
 from aeo.planning import RetryPolicy
 
@@ -103,6 +103,30 @@ def test_execute_task_stops_at_attempt_budget(tmp_path: Path):
     assert len(result["attempts"]) == 2
     assert load_tasks(tmp_path)[0]["status"] == "failed"
 
+
+
+def test_execute_task_does_not_create_worktree_when_execution_is_disabled(tmp_path: Path):
+    init_git_workspace(tmp_path)
+    task = add_task(tmp_path, "Disabled execution", "must not start")
+
+    with pytest.raises(AEOError, match="Execution is disabled"):
+        execute_task(tmp_path, task["id"], "test", approved=True)
+
+    assert not (tmp_path / ".aeo" / "worktrees" / task["id"]).exists()
+
+
+def test_execute_task_does_not_create_worktree_for_blocked_dependency(tmp_path: Path):
+    init_git_workspace(tmp_path)
+    task_id = configure_worker_and_verifier(tmp_path, [sys.executable, "-c", "print('ok')"])
+    dependency = add_task(tmp_path, "Prerequisite", "not completed")
+    tasks = load_tasks(tmp_path)
+    next(item for item in tasks if item["id"] == task_id)["depends_on"] = [dependency["id"]]
+    save_tasks(tmp_path, tasks)
+
+    with pytest.raises(AEOError, match="dependencies must be completed"):
+        execute_task(tmp_path, task_id, "test", approved=True)
+
+    assert not (tmp_path / ".aeo" / "worktrees" / task_id).exists()
 
 def test_execute_task_requires_explicit_approval(tmp_path: Path):
     init_git_workspace(tmp_path)
