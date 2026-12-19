@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from aeo.core import AEOError, add_task, init_workspace
+from aeo.audit import list_audit_events\nfrom aeo.core import AEOError, add_task, init_workspace
 from aeo.worktrees import create_task_worktree, list_task_worktrees, remove_task_worktree
 
 
@@ -45,7 +45,7 @@ def test_worktree_create_list_and_remove_preserves_branch(tmp_path: Path):
     removed = remove_task_worktree(tmp_path, "task-1", approved=True)
 
     assert removed["removed"] is True
-    assert git(tmp_path, "branch", "--list", "aeo/task/task-1") == "aeo/task/task-1"
+    assert git(tmp_path, "branch", "--list", "aeo/task/task-1") == "aeo/task/task-1"\n    events = [item["event_type"] for item in list_audit_events(tmp_path)]\n    assert "worktree.created" in events\n    assert "worktree.removed" in events
 
 
 def test_worktree_refuses_dirty_root_and_dirty_worktree(tmp_path: Path):
