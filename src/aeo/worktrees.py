@@ -97,6 +97,9 @@ def create_task_worktree(
         raise AEOError(f"Task worktree path already exists: {target}")
     branch = f"aeo/task/{task_id}"
     _git(root, "worktree", "add", "-b", branch, str(target), "HEAD", timeout=120)
+    from aeo.audit import record_audit_event
+
+    record_audit_event(root, "worktree.created", {"task_id": task_id, "branch": branch})
     return {
         "task_id": task_id,
         "path": str(target.resolve()),
@@ -123,6 +126,9 @@ def remove_task_worktree(
     if status:
         raise AEOError("Task worktree contains uncommitted changes; refusing removal.")
     _git(root, "worktree", "remove", str(target), timeout=120)
+    from aeo.audit import record_audit_event
+
+    record_audit_event(root, "worktree.removed", {"task_id": task_id})
     return {
         "task_id": task_id,
         "path": str(target),
