@@ -636,6 +636,7 @@ def run_task(
             cancel_path = state_path(root) / "cancel" / f"{run_id}.json"
             cancelled = False
             stop_confirmed = True
+            status = "running"
             while process.poll() is None:
                 if cancel_path.exists():
                     cancelled = True
