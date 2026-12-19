@@ -200,7 +200,7 @@ A successful worker process does **not** automatically complete the task. The ta
 
 ## Specification workflow (planning only)
 
-AEO can store and inspect validated JSON specifications. This workflow is deliberately read-only: it does not create task-ledger entries, launch workers, or modify project files.
+AEO can store and inspect validated JSON specifications, then explicitly materialize their task graph into the task ledger. Enqueueing creates pending records only: it never launches workers or modifies project source files.
 
 Create `specification.json` with an ID, objective, acceptance criteria and tasks. Tasks can declare `depends_on` and acceptance-criterion references.
 
@@ -237,9 +237,10 @@ aeo spec add .\specification.json
 aeo spec list
 aeo spec show sample-feature
 aeo spec plan sample-feature
+aeo spec enqueue sample-feature
 ```
 
-Specifications are stored under `.aeo\specifications\` as schema-versioned JSON. Existing specifications are never silently overwritten. Planning prints a deterministic dependency order; it does not execute tasks or start workers.
+Specifications are stored under `.aeo\specifications\` as schema-versioned JSON. Existing specifications are never silently overwritten. Planning prints a deterministic dependency order. `enqueue` creates traceable task-ledger entries with specification/task IDs, acceptance-criterion references and dependency links. Repeating `enqueue` is idempotent; a partially materialized graph is rejected rather than silently repaired. A dependent task cannot be launched until every referenced dependency is marked `completed`. The normal execution-disabled setting and interactive `RUN` approval still apply. Enqueueing itself does not execute tasks or start workers.
 
 ### Record verification evidence
 
