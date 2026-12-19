@@ -84,9 +84,7 @@ def ingest_specification(payload: dict[str, Any]) -> Specification:
             raise PlanningError("Each acceptance criterion must be an object.")
         criterion = AcceptanceCriterion(
             id=_required_text(item.get("id"), "acceptance_criteria.id"),
-            description=_required_text(
-                item.get("description"), "acceptance_criteria.description"
-            ),
+            description=_required_text(item.get("description"), "acceptance_criteria.description"),
             verification=_required_text(
                 item.get("verification"), "acceptance_criteria.verification"
             ),
@@ -105,9 +103,7 @@ def ingest_specification(payload: dict[str, Any]) -> Specification:
         task_criteria = item.get("acceptance_criteria", [])
         if not isinstance(dependencies, list) or not isinstance(task_criteria, list):
             task_id = item.get("id", "(unknown)")
-            raise PlanningError(
-                f"Task {task_id} has invalid dependency or criteria lists."
-            )
+            raise PlanningError(f"Task {task_id} has invalid dependency or criteria lists.")
         task = TaskSpec(
             id=_required_text(item.get("id"), "tasks.id"),
             title=_required_text(item.get("title"), "tasks.title"),
