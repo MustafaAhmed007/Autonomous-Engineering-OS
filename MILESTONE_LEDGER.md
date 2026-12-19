@@ -133,3 +133,15 @@
 - Browser adapter runtime test uses a fake Playwright API to validate lifecycle/route behavior. A real Playwright + Chromium runtime smoke on the user's Windows environment is not yet claimed.
 - User Windows acceptance remains verified only at older commit `3a86801` (97 tests). The latest code requires a new user-local Windows quality gate.
 - PR #1 remains open, draft and unmerged. Native desktop control is explicitly deferred from this MVP; Claude live smoke remains blocked by local unauthenticated CLI state.
+
+
+## 2026-12-19 — user Windows acceptance of current head and real Playwright smoke
+
+- User pulled branch head `539067d` and confirmed clean working tree.
+- Windows 11 / Python 3.13: `python -m compileall -q src tests` passed; `python -m pytest` passed **111 tests** in 10.27s; `ruff check` passed; `ruff format --check` passed (39 files).
+- Editable development install succeeded; CLI version and task execute/cancel/ready, browser inspect and worktree help commands rendered successfully.
+- `aeo audit verify` returned valid but **0 events**. This confirms an empty chain is valid; it does not prove real events were emitted. A non-empty event exercise remains open.
+- User installed optional Playwright 1.66.1 and Chromium 161.0.8219.4 on Windows.
+- User ran `aeo browser inspect https://example.com`, explicitly typed `BROWSER`, and received HTTP 200, title `Example Domain`, extracted page text, `headless: true`, and `persistent_profile: false`. Real Windows browser runtime acceptance is therefore passed for headless read-only inspection.
+- Scope remains limited: no authenticated browser profile, clicking, form submission, downloads or other interaction APIs were validated.
+- Current-head Windows quality gate and browser smoke are user-reported and independently recorded here. Remaining release gates include a non-empty audit exercise, disposable Git end-to-end run (including repair/cancellation/recovery), final security review, environment inventory, and Claude adapter smoke or explicit deferral.
