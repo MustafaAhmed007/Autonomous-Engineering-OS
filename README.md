@@ -192,7 +192,7 @@ aeo doctor
 
 Worker execution is disabled in a newly initialized workspace. Review `.aeo\config.json` and the worker's CLI documentation before changing any configuration.
 
-When execution is enabled, AEO requires an interactive confirmation. The command below is illustrative; replace `<task-id>` with an actual task ID and select a worker configured in your workspace:
+When execution is enabled, AEO requires an interactive confirmation. After you approve, it creates or reuses `.aeo/worktrees/<task-id>` and launches the worker there. The worktree branch is retained for review; AEO does not merge or delete it. The command below is illustrative; replace `<task-id>` with an actual task ID and select a worker configured in your workspace:
 
 ```powershell
 aeo task run <task-id> --worker antigravity
