@@ -281,18 +281,22 @@ This section is a snapshot and must be updated as new evidence is collected.
 - Cross-process workspace state lock.
 - Concurrent task-creation test.
 - Per-run evidence persistence test.
+- Active run metadata persisted before worker launch, including orchestrator PID and worker PID once started.
+- Explicit `aeo recover` command marks inactive running tasks `interrupted`; it never retries or completes them.
+- Recovery preserves run evidence and requires human review before any retry. Unknown worker PID at the launch boundary is explicitly recorded as uncertain.
 
 ### Evidence currently available
 
 - User-reported local Windows run on the feature branch: editable install succeeded.
 - User-reported local Windows run: `python -m compileall -q src` completed without reported errors.
 - User-reported local Windows run: `python -m pytest` — 8 passed.
-- User-reported local Windows run: Ruff reported two lint findings and formatting differences. Import ordering, exception chaining and formatting corrections are now committed to the feature branch; local revalidation is still required.
-- An earlier CI run failed at the lint step on those same pre-correction findings. A fresh CI run for the corrected head must pass before M1 is accepted.
+- User-reported local Windows quality gate on commit `d7d2edf`: Ruff format passed (12 files), Ruff lint passed, pytest passed (8 tests), and compileall completed without reported errors.
+- GitHub Actions run `50483454426` for commit `d7d2edf`: 7 of 8 matrix jobs were confirmed successful; Ubuntu/Python 3.12 was still in progress at last inspection.
+- Interrupted-run recovery implementation and three failure/recovery tests have since been committed; the new head requires fresh local Windows validation and a complete CI matrix before M1 acceptance.
 
 ### Not yet implemented or accepted
 
-- Crash recovery for interrupted worker runs.
+- Recovery currently uses process liveness and a conservative review-required state; process-tree containment and PID-reuse-resistant process identity are not yet guaranteed.
 - Fully verified Antigravity adapter contract.
 - Claude Code and Codex adapters.
 - Specification ingestion and task dependency graph.
@@ -329,8 +333,8 @@ AEO can be considered a release candidate only when:
 
 ## 11. Immediate next actions
 
-1. Finish M1 quality corrections and rerun the local Windows quality gate.
-2. Inspect the PR CI matrix and resolve any platform-specific failures.
-3. Add interrupted-run recovery and its failure-injection tests.
+1. Run the expanded recovery tests and quality gate on Windows.
+2. Inspect the fresh CI matrix on the recovery commit and resolve platform-specific failures.
+3. Review the process-liveness recovery limitations before treating interrupted runs as safe to retry.
 4. Close M1 only after Windows and CI evidence is green.
 5. Begin M2 by verifying the exact installed Antigravity CLI contract; do not guess flags or behavior.
