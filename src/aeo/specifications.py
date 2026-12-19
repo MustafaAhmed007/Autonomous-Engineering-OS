@@ -52,6 +52,8 @@ def save_specification(workspace: Path, payload: dict[str, Any]) -> Specificatio
         load_config(workspace)
     except AEOError:
         raise
+    if isinstance(payload, dict) and isinstance(payload.get("id"), str):
+        _spec_path(workspace, payload["id"])
     try:
         spec = ingest_specification(payload)
     except PlanningError as exc:
