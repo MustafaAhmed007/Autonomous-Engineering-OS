@@ -36,9 +36,7 @@ def test_schedule_separates_runnable_and_dependency_blocked_tasks():
 
 
 def test_schedule_unblocks_child_after_dependency_completed():
-    result = build_schedule(
-        [task("design", "completed"), task("build", depends_on=["design"])]
-    )
+    result = build_schedule([task("design", "completed"), task("build", depends_on=["design"])])
 
     assert [item["task_id"] for item in result["runnable"]] == ["build"]
     assert result["blocked"] == []
