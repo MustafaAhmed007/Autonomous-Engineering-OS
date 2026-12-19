@@ -7,7 +7,11 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import uuid
+from contextlib import contextmanager
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -16,6 +20,7 @@ STATE_DIR = ".aeo"
 CONFIG_FILE = "config.json"
 TASKS_FILE = "tasks.json"
 MAX_OUTPUT_CHARS = 20_000
+LOCK_TIMEOUT_SECONDS = 10
 
 
 class AEOError(Exception):
@@ -36,10 +41,61 @@ def _read_json(path: Path, default: Any) -> Any:
 
 
 def _write_json(path: Path, data: Any) -> None:
+    """Atomically replace a JSON file without exposing partial writes."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    payload = json.dumps(data, indent=2) + "\n"
+    temporary_name: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n",
+            dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        ) as stream:
+            temporary_name = stream.name
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_name, path)
+    finally:
+        if temporary_name and os.path.exists(temporary_name):
+            os.unlink(temporary_name)
+
+
+@contextmanager
+def _state_lock(workspace: Path, timeout: float = LOCK_TIMEOUT_SECONDS) -> Iterator[None]:
+    """Acquire a cross-process workspace lock with a bounded wait."""
+    lock_path = state_path(workspace) / ".lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+b") as stream:
+        stream.seek(0, os.SEEK_END)
+        if stream.tell() == 0:
+            stream.write(b"0")
+            stream.flush()
+        deadline = time.monotonic() + timeout
+        acquired = False
+        while not acquired:
+            try:
+                stream.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired = True
+            except (BlockingIOError, OSError):
+                if time.monotonic() >= deadline:
+                    raise AEOError("Timed out waiting for the workspace state lock.")
+                time.sleep(0.05)
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def state_path(workspace: Path) -> Path:
@@ -139,21 +195,22 @@ def doctor(workspace: Path) -> list[dict[str, str]]:
 def add_task(workspace: Path, title: str, prompt: str) -> dict[str, Any]:
     if not title.strip() or not prompt.strip():
         raise AEOError("Task title and prompt must not be empty.")
-    tasks = load_tasks(workspace)
-    now = utc_now()
-    task = {
-        "id": uuid.uuid4().hex[:10],
-        "title": title.strip(),
-        "prompt": prompt.strip(),
-        "status": "pending",
-        "created_at": now,
-        "updated_at": now,
-        "runs": [],
-        "verification_evidence": None,
-    }
-    tasks.append(task)
-    save_tasks(workspace, tasks)
-    return task
+    with _state_lock(workspace):
+        tasks = load_tasks(workspace)
+        now = utc_now()
+        task = {
+            "id": uuid.uuid4().hex[:10],
+            "title": title.strip(),
+            "prompt": prompt.strip(),
+            "status": "pending",
+            "created_at": now,
+            "updated_at": now,
+            "runs": [],
+            "verification_evidence": None,
+        }
+        tasks.append(task)
+        save_tasks(workspace, tasks)
+        return task
 
 
 def get_task(workspace: Path, task_id: str) -> dict[str, Any]:
@@ -166,16 +223,17 @@ def get_task(workspace: Path, task_id: str) -> dict[str, Any]:
 def verify_task(workspace: Path, task_id: str, evidence: str) -> dict[str, Any]:
     if not evidence.strip():
         raise AEOError("Verification evidence must not be empty.")
-    tasks = load_tasks(workspace)
-    for task in tasks:
-        if task.get("id") == task_id:
-            if task.get("status") != "awaiting_verification":
-                raise AEOError("Only tasks awaiting verification can be marked complete.")
-            task["status"] = "completed"
-            task["verification_evidence"] = evidence.strip()
-            task["updated_at"] = utc_now()
-            save_tasks(workspace, tasks)
-            return task
+    with _state_lock(workspace):
+        tasks = load_tasks(workspace)
+        for task in tasks:
+            if task.get("id") == task_id:
+                if task.get("status") != "awaiting_verification":
+                    raise AEOError("Only tasks awaiting verification can be marked complete.")
+                task["status"] = "completed"
+                task["verification_evidence"] = evidence.strip()
+                task["updated_at"] = utc_now()
+                save_tasks(workspace, tasks)
+                return task
     raise AEOError(f"Task not found: {task_id}")
 
 
@@ -199,28 +257,29 @@ def run_task(
     executable = shutil.which(command) if command else None
     if not executable:
         raise AEOError(f"Worker executable not found on PATH: {command or '(empty)'}")
-    tasks = load_tasks(root)
-    task = next((item for item in tasks if item.get("id") == task_id), None)
-    if task is None:
-        raise AEOError(f"Task not found: {task_id}")
-    if task.get("status") not in {"pending", "failed"}:
-        raise AEOError(f"Task cannot run from status: {task.get('status')}")
-    raw_args = worker.get("args", [])
-    if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
-        raise AEOError("Worker args must be a list of strings.")
-    values = {
-        "{prompt}": task["prompt"],
-        "{task_id}": task["id"],
-        "{workspace}": str(root),
-    }
-    args = [values.get(arg, arg) for arg in raw_args]
-    default_timeout = config["execution"].get("default_timeout_seconds", 1800)
-    timeout = int(worker.get("timeout_seconds", default_timeout))
-    if not 1 <= timeout <= 86400:
-        raise AEOError("Worker timeout must be between 1 and 86400 seconds.")
-    run_id, started = uuid.uuid4().hex[:12], utc_now()
-    task["status"], task["updated_at"] = "running", started
-    save_tasks(root, tasks)
+    with _state_lock(root):
+        tasks = load_tasks(root)
+        task = next((item for item in tasks if item.get("id") == task_id), None)
+        if task is None:
+            raise AEOError(f"Task not found: {task_id}")
+        if task.get("status") not in {"pending", "failed"}:
+            raise AEOError(f"Task cannot run from status: {task.get('status')}")
+        raw_args = worker.get("args", [])
+        if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
+            raise AEOError("Worker args must be a list of strings.")
+        values = {
+            "{prompt}": task["prompt"],
+            "{task_id}": task["id"],
+            "{workspace}": str(root),
+        }
+        args = [values.get(arg, arg) for arg in raw_args]
+        default_timeout = config["execution"].get("default_timeout_seconds", 1800)
+        timeout = int(worker.get("timeout_seconds", default_timeout))
+        if not 1 <= timeout <= 86400:
+            raise AEOError("Worker timeout must be between 1 and 86400 seconds.")
+        run_id, started = uuid.uuid4().hex[:12], utc_now()
+        task["status"], task["updated_at"] = "running", started
+        save_tasks(root, tasks)
     try:
         result = subprocess.run(
             [executable, *args],
@@ -255,8 +314,13 @@ def run_task(
         "stdout": stdout,
         "stderr": stderr,
     }
-    task["runs"].append(record)
-    task["status"], task["updated_at"] = status, utc_now()
-    save_tasks(root, tasks)
-    _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
+    with _state_lock(root):
+        tasks = load_tasks(root)
+        task = next((item for item in tasks if item.get("id") == task_id), None)
+        if task is None:
+            raise AEOError(f"Task disappeared while worker was running: {task_id}")
+        task["runs"].append(record)
+        task["status"], task["updated_at"] = status, utc_now()
+        save_tasks(root, tasks)
+        _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
     return record
