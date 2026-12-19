@@ -385,3 +385,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security-sensitive findings, 
 ## License
 
 AEO is distributed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution notices.
+
+
+## Live delivery tracker
+
+Use [TRACKER.md](TRACKER.md) as the operational checklist for all remaining work, blockers and acceptance gates. The tracker is updated at each meaningful milestone checkpoint; `MILESTONE_LEDGER.md` remains the evidence record.
