@@ -31,7 +31,10 @@ def test_specification_to_worker_to_independent_verification(tmp_path: Path):
                 "command": [
                     sys.executable,
                     "-c",
-                    "from pathlib import Path; assert Path('result.txt').read_text() == 'verified artifact'",
+                    (
+                        "from pathlib import Path; "
+                        "assert Path('result.txt').read_text() == 'verified artifact'"
+                    ),
                 ],
                 "timeout_seconds": 10,
             }
