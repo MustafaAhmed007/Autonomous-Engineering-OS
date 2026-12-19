@@ -36,7 +36,7 @@ def execute_task(
 
     from aeo.worktrees import ensure_task_worktree
 
-    execution_root = ensure_task_worktree(root, task_id, approved=True)
+    execution_root = ensure_task_worktree(root, task_id, worker_name, approved=True)
     started = time.monotonic()
     deadline = started + retry_policy.max_elapsed_seconds
     original_prompt = task["prompt"]
