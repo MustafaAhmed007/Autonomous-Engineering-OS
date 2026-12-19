@@ -85,9 +85,9 @@ Native Windows desktop automation and automatic prerequisite branch integration 
 ## 7. Release decision
 
 The maintainer may call this a **supervised MVP release candidate** only after:
-1. fresh CI for the documentation-only branch head is green;
+1. GitHub Actions run 50521591528 is green on documentation baseline 2e521a; subsequent branch commits are documentation-only and the code is unchanged;
 2. the user-generated machine inventory is reviewed and summarized without sensitive identifiers;
-3. the sanitized evidence pack is retained;
+3. the evidence pack is reviewed and retained without exposing raw identifiers or credentials;
 4. the documented security limitations are accepted by the owner.
 
 PR #1 must remain draft/unmerged until the repository owner explicitly authorizes merge. Deployment, unattended execution and any production operation require separate approval.
