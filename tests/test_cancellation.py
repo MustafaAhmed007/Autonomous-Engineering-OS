@@ -60,7 +60,6 @@ def test_cancel_request_stops_owned_worker_and_records_audit(tmp_path: Path):
 def test_worker_exit_does_not_wait_for_descendant_inheriting_output_handles(tmp_path: Path):
     import os
     import signal
-    import subprocess
 
     init_workspace(tmp_path)
     task = add_task(tmp_path, "Worker with descendant", "Return without waiting for child.")
