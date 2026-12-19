@@ -76,8 +76,9 @@ AEO is an evidence-driven, local-first engineering orchestration control plane. 
 - [x] README, tracker, roadmap, architecture/security notes and release instructions reconciled.
 - [x] User-local Windows 113-test suite at code-equivalent head 8bc94b7 includes Git-backed specification → enqueue → worker → verifier, failed-verification repair, cancellation, recovery and worktree tests.
 - [ ] Review the locally generated machine inventory field-by-field and retain a sanitized summary.
-- [ ] Confirm fresh CI for documentation head is green and record owner release decision.
-- **Status:** Release candidate pending inventory review and final documentation CI. PR #1 remains draft/unmerged.
+- [x] Documentation CI run 50521591528 passed all 8 jobs on baseline 2e521a; subsequent commits are documentation-only.
+- [ ] Review the sanitized machine inventory and record the owner release/merge decision.
+- **Status:** Release candidate pending M0 inventory review and owner decision. PR #1 remains draft/unmerged.
 
 ## Definition of done
 1. Every acceptance criterion maps to a deterministic test or documented inspection.
