@@ -111,13 +111,13 @@ def check_authentication(command: str = "claude", *, timeout_seconds: int = 15) 
         payload = json.loads(result.stdout or "{}")
     except json.JSONDecodeError:
         payload = {}
-    logged_in = payload.get("loggedIn") is True
+    logged_in = result.returncode == 0 and payload.get("authMethod", "unknown") != "none"
     return WorkerHealth(
         provider="claude_code",
-        status="ready" if result.returncode == 0 and logged_in else "unauthenticated",
+        status="ready" if logged_in else "unauthenticated",
         checked_at=checked_at,
         executable=executable,
-        detail="Authentication confirmed by CLI." if result.returncode == 0 and logged_in
+        detail="Authentication confirmed by CLI." if logged_in
         else "CLI did not confirm an authenticated session; response details omitted.",
     )
 
