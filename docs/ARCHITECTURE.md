@@ -12,14 +12,14 @@
 - CLI: commands and interactive approval.
 - Workspace store: versioned config, task ledger, run records and reports.
 - Worker adapters: command construction, health checks, timeout and result normalization.
-- Orchestrator: dependencies, retries, budgets and state transitions (planned).
+- Orchestrator: dependency-aware launch guard and state transitions (partial); scheduling, retries and budgets remain planned.
 - Verifier: build/test/security/browser evidence (planned).
 - Integrations: Git, Playwright MCP and Windows UI Automation (planned).
 
 ## Task lifecycle
-pending -> running -> awaiting_verification -> completed
+pending (dependencies satisfied) -> running -> awaiting_verification -> completed
 
-A non-zero exit or timeout transitions to failed. A zero exit does not complete a task. Verification evidence is required.
+A task with dependencies cannot start until every referenced task is completed. A non-zero exit or timeout transitions to failed. A zero exit does not complete a task. Verification evidence is required.
 
 ## Worker command boundary
 The initial adapter uses an executable plus argument array and never invokes a shell. Prompt placeholders are expanded as individual arguments. Worker processes inherit the current user's OS permissions; this is not a sandbox.
