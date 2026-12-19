@@ -289,8 +289,8 @@ def test_antigravity_adapter_is_used_by_run_task(
         (
             "codex",
             "codex",
-            '{"type":"thread.started","thread_id":"codex-1"}\\n'
-            '{"type":"item.completed","item":{"type":"agent_message","text":"codex plan"}}\\n'
+            '{"type":"thread.started","thread_id":"codex-1"}\n'
+            '{"type":"item.completed","item":{"type":"agent_message","text":"codex plan"}}\n'
             '{"type":"turn.completed","usage":{"input_tokens":2,"output_tokens":1}}',
         ),
     ],
