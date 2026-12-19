@@ -16,8 +16,8 @@ from aeo.core import (
     init_workspace,
     load_tasks,
     recover_interrupted_runs,
-    run_task,
     resolve_interrupted_task,
+    run_task,
     verify_task,
 )
 
