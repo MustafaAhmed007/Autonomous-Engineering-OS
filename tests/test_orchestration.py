@@ -88,9 +88,7 @@ def test_execute_task_stops_at_attempt_budget(tmp_path: Path):
 
 def test_execute_task_requires_explicit_approval(tmp_path: Path):
     init_workspace(tmp_path)
-    task_id = configure_worker_and_verifier(
-        tmp_path, [sys.executable, "-c", "print('ok')"]
-    )
+    task_id = configure_worker_and_verifier(tmp_path, [sys.executable, "-c", "print('ok')"])
 
     with pytest.raises(AEOError, match="Explicit approval"):
         execute_task(tmp_path, task_id, "test", approved=False)
