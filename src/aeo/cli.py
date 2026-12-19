@@ -357,8 +357,9 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 print(
                     "This runs an external coding agent and configured verification commands "
-                    "with your current OS permissions. One approval covers the disclosed "
-                    "bounded sequence; each attempt is recorded."
+                    "with your current OS permissions inside a per-task Git worktree. "
+                    "One approval covers worktree creation/reuse and the disclosed bounded "
+                    "sequence; changes are retained for review."
                 )
                 if not sys.stdin.isatty():
                     raise AEOError("Interactive terminal required; bounded execution is blocked.")
@@ -379,7 +380,8 @@ def main(argv: list[str] | None = None) -> int:
                 task = get_task(workspace, args.task_id)
                 print(f"Task: {task['title']} | Worker: {args.worker}")
                 print(
-                    "This starts an external coding agent with the current user's OS permissions."
+                    "This starts an external coding agent with the current user's OS permissions "
+                    "inside a per-task Git worktree. Changes are retained for review."
                 )
                 if not sys.stdin.isatty():
                     raise AEOError(
