@@ -277,7 +277,6 @@ def test_antigravity_adapter_is_used_by_run_task(
     assert captured["shell"] is False
 
 
-
 @pytest.mark.parametrize(
     ("worker_name", "module_name", "stdout"),
     [
