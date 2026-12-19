@@ -40,8 +40,15 @@ def build_invocation(prompt: str, workspace: Path, *, command: str = "codex") ->
     return CodexInvocation(
         executable=executable,
         args=(
-            "exec", "--json", "--sandbox", "read-only",
-            "--ask-for-approval", "on-request", "--cd", str(root), prompt,
+            "exec",
+            "--json",
+            "--sandbox",
+            "read-only",
+            "--ask-for-approval",
+            "on-request",
+            "--cd",
+            str(root),
+            prompt,
         ),
         cwd=root,
     )
@@ -51,8 +58,14 @@ def get_version(command: str = "codex", *, timeout_seconds: int = 10) -> str:
     executable = resolve_executable(command)
     try:
         result = subprocess.run(
-            [executable, "--version"], capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout_seconds, check=False, shell=False,
+            [executable, "--version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_seconds,
+            check=False,
+            shell=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise AEOError(f"Unable to inspect Codex CLI version: {exc}") from exc
@@ -85,8 +98,11 @@ def check_health(command: str = "codex") -> WorkerHealth:
             provider="codex", status=status, checked_at=checked_at, detail=str(exc)[:2000]
         )
     return WorkerHealth(
-        provider="codex", status="ready", checked_at=checked_at,
-        executable=executable, version=version,
+        provider="codex",
+        status="ready",
+        checked_at=checked_at,
+        executable=executable,
+        version=version,
         detail="Executable and version probe succeeded; authentication was not checked.",
     )
 
