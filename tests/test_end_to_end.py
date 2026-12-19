@@ -1,16 +1,26 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 from aeo.audit import list_audit_events, verify_audit_log
-from aeo.core import init_workspace, load_tasks, run_task
+from aeo.core import init_workspace, load_tasks
+from aeo.orchestration import execute_task
 from aeo.specifications import materialize_specification_tasks, save_specification
-from aeo.verification import run_verification
 
 
-def test_specification_to_worker_to_independent_verification(tmp_path: Path):
+def test_specification_to_isolated_worker_to_independent_verification(tmp_path: Path):
+    (tmp_path / ".gitignore").write_text(".aeo/\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text("fixture\n", encoding="utf-8")
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "AEO Tests"], cwd=tmp_path, check=True)
+    subprocess.run(
+        ["git", "config", "user.email", "aeo-tests@example.invalid"], cwd=tmp_path, check=True
+    )
+    subprocess.run(["git", "add", ".gitignore", "README.md"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-m", "fixture"], cwd=tmp_path, check=True, capture_output=True)
     init_workspace(tmp_path)
     config_path = tmp_path / ".aeo" / "config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -70,18 +80,18 @@ def test_specification_to_worker_to_independent_verification(tmp_path: Path):
     enqueued = materialize_specification_tasks(tmp_path, spec.id)
     task_id = enqueued["tasks"][0]["task_id"]
 
-    worker_result = run_task(tmp_path, task_id, "test", approved=True)
-    assert worker_result["status"] == "awaiting_verification"
-    assert (tmp_path / "result.txt").read_text(encoding="utf-8") == "verified artifact"
-
-    report = run_verification(tmp_path, task_id, approved=True)
-    assert report["status"] == "passed"
-    assert report["task_completed"] is True
+    result = execute_task(tmp_path, task_id, "test", approved=True)
+    worktree = tmp_path / ".aeo" / "worktrees" / task_id
+    assert result["status"] == "completed"
+    assert Path(result["worktree_path"]) == worktree.resolve()
+    assert (worktree / "result.txt").read_text(encoding="utf-8") == "verified artifact"
+    assert not (tmp_path / "result.txt").exists()
     assert load_tasks(tmp_path)[0]["status"] == "completed"
 
     event_types = [event["event_type"] for event in list_audit_events(tmp_path, 100)]
     assert "specification.saved" in event_types
     assert "specification.tasks.enqueued" in event_types
+    assert "worktree.created" in event_types
     assert "worker.run.approved" in event_types
     assert "worker.run.finished" in event_types
     assert "verification.completed" in event_types
