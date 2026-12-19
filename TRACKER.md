@@ -110,7 +110,7 @@ Acceptance: worker success alone never completes a task; verifier evidence is re
 
 - [x] Implement conservative Git worktree create/list/remove; dirty root and dirty worktree are refused, removal is non-forced and preserves branch.
 - [ ] Define safe workspace cleanup and rollback beyond clean worktree removal; preserve untracked/modified user files.
-- [ ] Run worktree integration tests on Windows and Linux; CI run `50494134962` is in progress after correcting the pytest fixture to reuse its existing `tmp_path`.
+- [ ] Run worktree integration tests on Windows and Linux; CI run `50494208377` passed all 8 Windows/Linux × Python 3.11–3.14 jobs (tests, lint, formatting and compilation).
 - [ ] Add process-tree tracking and document Windows containment limits.
 - [ ] Add explicit path allowlists and denylist for dangerous commands/targets.
 - [ ] Add secret redaction and ensure credentials are never written to task prompts/logs.
@@ -178,5 +178,10 @@ Do not implement unattended desktop control, personal browser profile reuse, aut
 - Scheduler: `aeo task ready` reports runnable/blocked/active/completed tasks without execution.
 - Verifier: `aeo task check <task_id>` runs configured checks after interactive approval; pass-only completion and local reports.
 - Worktrees: `aeo worktree create|list|remove` with clean-root/clean-removal safeguards and preserved branches.
-- CI run `50494043745` exposed a test fixture issue (pytest already creates `tmp_path`); fixed by using `mkdir(..., exist_ok=True)` in `cb7b528`. Latest full matrix run: `50494134962`, currently in progress.
+- CI run `50494043745` exposed a pytest fixture issue and `50494134962` exposed two CLI lint findings; both were fixed. Latest full matrix run `50494208377` passed 8/8 jobs on head `671bec1`.
 - No CI or Windows acceptance is claimed for the latest integrated batch until the full matrix is green.
+
+
+## CI acceptance checkpoint — 2026-12-19
+
+<badge>CI VERIFIED</badge> GitHub Actions run `50494208377` passed all 8 jobs: Windows and Ubuntu, Python 3.11, 3.12, 3.13 and 3.14. The run includes 85 tests plus lint, formatting and compile steps for the integrated scheduler/verifier/worktree batch. The user must still run the consolidated local Windows acceptance because CI does not validate the user's actual machine or CLI environment.
