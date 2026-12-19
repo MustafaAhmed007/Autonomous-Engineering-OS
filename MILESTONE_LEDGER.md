@@ -163,3 +163,11 @@
 - Each task worktree starts from the control repository's current `HEAD`. Dependency status gating is implemented, but AEO does not automatically commit or merge prerequisite worktree changes into dependent branches.
 - Documented the required owner-controlled handoff: review and explicitly integrate the prerequisite branch into the control branch before creating/running a dependent task that needs those changes.
 - This remains a known M7 limitation; no automatic branch integration, commit, merge or deployment is claimed.
+
+
+## 2026-12-19 — managed worktree integration CI acceptance
+
+- GitHub Actions run **50520509413** on exact branch head **76e34ab3d6d8629ae61d39b455c4cae3963356ec** passed all 8 matrix jobs: Windows and Ubuntu × Python 3.11, 3.12, 3.13 and 3.14.
+- Every job passed **113 tests**, Ruff lint, Ruff format check and compilation.
+- The passing tests include automatic managed worktree creation/reuse, worker and verifier execution in the same task worktree, no artifact leakage into the control checkout, disabled-execution preflight and dependency-block preflight.
+- This is GitHub-hosted Windows/Linux CI evidence. It does not replace acceptance on the user's own Windows machine. Non-empty local audit exercise, current-head local install/CLI validation and final threat-model review remain open.
