@@ -29,9 +29,7 @@ def configure_worker_and_verifier(workspace: Path, verifier: list[str]) -> str:
 
 def test_execute_task_completes_only_after_independent_verification(tmp_path: Path):
     init_workspace(tmp_path)
-    task_id = configure_worker_and_verifier(
-        tmp_path, [sys.executable, "-c", "print('verified')"]
-    )
+    task_id = configure_worker_and_verifier(tmp_path, [sys.executable, "-c", "print('verified')"])
 
     result = execute_task(tmp_path, task_id, "test", approved=True)
 
@@ -73,9 +71,7 @@ def test_execute_task_retries_failed_verification_within_attempt_budget(tmp_path
 
 def test_execute_task_stops_at_attempt_budget(tmp_path: Path):
     init_workspace(tmp_path)
-    task_id = configure_worker_and_verifier(
-        tmp_path, [sys.executable, "-c", "raise SystemExit(7)"]
-    )
+    task_id = configure_worker_and_verifier(tmp_path, [sys.executable, "-c", "raise SystemExit(7)"])
 
     result = execute_task(
         tmp_path,
