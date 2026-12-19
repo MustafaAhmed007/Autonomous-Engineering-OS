@@ -104,6 +104,18 @@ def run_verification(workspace: Path, task_id: str, *, approved: bool = False) -
     report_path = report_dir / f"verification-{report['report_id']}.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     report["report_path"] = str(report_path)
+    from aeo.audit import record_audit_event
+
+    record_audit_event(
+        root,
+        "verification.completed",
+        {
+            "task_id": task_id,
+            "report_id": report["report_id"],
+            "status": report["status"],
+            "check_count": len(results),
+        },
+    )
     if passed:
         evidence = (
             f"Independent command verification passed. Report: {report_path.relative_to(root)}"
