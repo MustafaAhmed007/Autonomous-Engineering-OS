@@ -1,7 +1,7 @@
 # Autonomous Engineering OS — Implementation Plan
 
 **Document status:** Living implementation baseline  
-**Project status:** M1 foundation accepted; M2 Antigravity adapter implementation in progress; project remains under active development and is not production-ready  
+**Project status:** M1 foundation accepted; Antigravity invocation smoke-tested and Windows quality gate passed; M2 remains in progress pending response parsing, CI confirmation and additional adapters; project is not production-ready  
 **Primary target:** Windows 11 local workstation, with portable core where practical  
 **Initial worker:** Google Antigravity CLI, behind a worker adapter  
 **Future workers:** Claude Code, Codex CLI and other compatible coding agents  
@@ -158,7 +158,7 @@ Container or VM isolation must be verified against actual filesystem, process, n
 
 ### M2 — Worker adapter framework
 
-**Implementation started:** the Antigravity 1.5.9 adapter now builds print-mode commands, defaults to plan mode and JSON output, supports an explicit optional sandbox flag, and is wired into the orchestrator. It never injects the permission-bypass flag. A live Windows smoke test and response-schema validation are still required.
+**Implementation status:** the Antigravity 1.5.9 adapter builds print-mode commands, defaults to plan mode and JSON output, supports an explicit optional sandbox flag, and is wired into the orchestrator. It never injects the permission-bypass flag. A harmless live Windows print-mode smoke test returned the exact expected response. The Windows quality gate passed with 20 tests after a concurrent lock-file initialization race was fixed. Response normalization/schema validation and current-HEAD CI confirmation remain outstanding.
 
 **Deliverables**
 - Formal worker protocol and capability model.
@@ -171,6 +171,7 @@ Container or VM isolation must be verified against actual filesystem, process, n
 
 **Acceptance**
 - Each adapter has command-construction unit tests and a harmless smoke test.
+- Antigravity JSON responses are parsed into a versioned normalized result contract; malformed, truncated and unexpected payloads fail safely.
 - Worker version and capabilities are recorded.
 - Missing credentials, missing executable, unsupported flags and non-zero exits fail safely.
 - No adapter bypasses approval or execution policy.
