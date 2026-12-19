@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from aeo.cli import main
-from aeo.core import AEOError, init_workspace, load_tasks, save_tasks
+from aeo.core import AEOError, init_workspace, load_tasks
 from aeo.specifications import (
     build_plan,
     list_specifications,
@@ -112,6 +112,16 @@ def test_cli_spec_add_list_show_and_plan(tmp_path: Path, capsys):
     assert planned["execution_started"] is False
 
 
+def test_cli_accepts_utf8_bom_specification_file(tmp_path: Path, capsys):
+    init_workspace(tmp_path)
+    source = tmp_path / "input-spec-bom.json"
+    source.write_text("\ufeff" + json.dumps(sample_payload()), encoding="utf-8")
+
+    assert main(["--workspace", str(tmp_path), "spec", "add", str(source)]) == 0
+    added = json.loads(capsys.readouterr().out)
+    assert added["id"] == "spec-demo"
+
+
 def test_cli_rejects_invalid_json_file(tmp_path: Path, capsys):
     init_workspace(tmp_path)
     source = tmp_path / "broken.json"
@@ -119,7 +129,6 @@ def test_cli_rejects_invalid_json_file(tmp_path: Path, capsys):
 
     assert main(["--workspace", str(tmp_path), "spec", "add", str(source)]) == 2
     assert "not valid JSON" in capsys.readouterr().err
-
 
 
 def test_materialize_specification_tasks_preserves_traceability_and_dependencies(
