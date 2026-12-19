@@ -163,9 +163,7 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
         existing = [task for task in tasks if task.get("specification_id") == spec.id]
         expected_ids = set(task_by_id)
         if existing:
-            existing_by_spec_id = {
-                task.get("specification_task_id"): task for task in existing
-            }
+            existing_by_spec_id = {task.get("specification_task_id"): task for task in existing}
             if (
                 len(existing_by_spec_id) != len(existing)
                 or set(existing_by_spec_id) != expected_ids
@@ -177,10 +175,6 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
             for specification_task_id in order:
                 item = task_by_id[specification_task_id]
                 stored = existing_by_spec_id[specification_task_id]
-                expected_dependencies = {
-                    existing_by_spec_id[dependency]["id"]
-                    for dependency in item.depends_on
-                }
                 if (
                     not isinstance(stored.get("id"), str)
                     or stored["id"] not in existing_task_ids
