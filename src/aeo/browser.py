@@ -81,7 +81,9 @@ def inspect_url(url: str, *, approved: bool = False, timeout_ms: int = 15000) ->
                     response = page.goto(target, wait_until="domcontentloaded", timeout=timeout_ms)
                     title = page.title()
                     body_data = page.locator("body").evaluate(
-                        "(element) => ({text: element.innerText.slice(0, 20000), length: element.innerText.length})"
+                        "(element) => ({\n"
+                        "text: element.innerText.slice(0, 20000), "
+                        "length: element.innerText.length})"
                     )
                     bounded_text = body_data["text"]
                     return {
