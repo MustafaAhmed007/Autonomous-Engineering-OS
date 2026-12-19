@@ -110,3 +110,37 @@ def test_parse_result_rejects_malformed_or_invalid_json(output: str) -> None:
 def test_parse_result_preserves_provider_failure() -> None:
     result = antigravity.parse_result('{"status":"FAILED","response":"worker failed"}')
     assert result.status == "failed"
+
+
+
+def test_get_capabilities_declares_observed_cli_features() -> None:
+    capabilities = antigravity.get_capabilities()
+    assert capabilities.provider == "antigravity"
+    assert capabilities.modes == ("plan", "accept-edits", "auto")
+    assert capabilities.output_formats == ("text", "json", "stream-json")
+    assert capabilities.supports_sandbox is True
+    assert capabilities.supports_cancellation is False
+    assert capabilities.reports_usage is True
+
+
+def test_check_health_reports_missing_executable_without_claiming_auth(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def missing(command: str) -> str:
+        raise AEOError(f"Antigravity CLI executable not found on PATH: {command}")
+
+    monkeypatch.setattr(antigravity, "resolve_executable", missing)
+    health = antigravity.check_health()
+    assert health.status == "missing_executable"
+    assert health.provider == "antigravity"
+
+
+def test_check_health_reports_available_cli_but_not_authentication(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(antigravity, "resolve_executable", lambda command: "C:/tools/agy.exe")
+    monkeypatch.setattr(antigravity, "get_version", lambda command: "1.5.9")
+    health = antigravity.check_health()
+    assert health.status == "ready"
+    assert health.version == "1.5.9"
+    assert "authentication was not checked" in health.detail
