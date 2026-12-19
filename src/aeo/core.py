@@ -107,6 +107,75 @@ def _state_lock(workspace: Path, timeout: float = LOCK_TIMEOUT_SECONDS) -> Itera
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
+def _pid_is_running(pid: int | None) -> bool:
+    """Return conservatively whether a process may still be alive."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return True
+    return True
+
+
+def recover_interrupted_runs(workspace: Path) -> list[dict[str, str]]:
+    """Mark inactive running records interrupted; never retry or complete them."""
+    recovered: list[dict[str, str]] = []
+    root = workspace.resolve()
+    with _state_lock(root):
+        tasks = load_tasks(root)
+        changed = False
+        for task in tasks:
+            if task.get("status") != "running":
+                continue
+            run_id = task.get("active_run_id")
+            run = next(
+                (item for item in task.get("runs", []) if item.get("run_id") == run_id),
+                None,
+            )
+            if run is None:
+                continue
+            owner_alive = _pid_is_running(run.get("orchestrator_pid"))
+            worker_pid = run.get("worker_pid")
+            worker_alive = _pid_is_running(worker_pid)
+            if owner_alive or worker_alive:
+                continue
+            finished = utc_now()
+            reason = (
+                "Orchestrator and recorded worker process are no longer running."
+                if worker_pid is not None
+                else "Orchestrator exited before worker PID was durably recorded; "
+                "worker completion is unknown."
+            )
+            run.update(
+                {
+                    "status": "interrupted",
+                    "finished_at": finished,
+                    "return_code": None,
+                    "recovery_reason": reason,
+                    "retry_requires_review": True,
+                }
+            )
+            task.update(
+                {
+                    "status": "interrupted",
+                    "updated_at": finished,
+                    "active_run_id": None,
+                    "recovery_note": reason,
+                }
+            )
+            _write_json(state_path(root) / "runs" / f"{run_id}.json", run)
+            recovered.append({"task_id": task["id"], "run_id": run_id, "status": "interrupted"})
+            changed = True
+        if changed:
+            save_tasks(root, tasks)
+    return recovered
+
+
 def state_path(workspace: Path) -> Path:
     return workspace.resolve() / STATE_DIR
 
@@ -266,6 +335,7 @@ def run_task(
     executable = shutil.which(command) if command else None
     if not executable:
         raise AEOError(f"Worker executable not found on PATH: {command or '(empty)'}")
+
     with _state_lock(root):
         tasks = load_tasks(root)
         task = next((item for item in tasks if item.get("id") == task_id), None)
@@ -287,49 +357,90 @@ def run_task(
         if not 1 <= timeout <= 86400:
             raise AEOError("Worker timeout must be between 1 and 86400 seconds.")
         run_id, started = uuid.uuid4().hex[:12], utc_now()
+        record: dict[str, Any] = {
+            "run_id": run_id,
+            "worker": worker_name,
+            "started_at": started,
+            "finished_at": None,
+            "status": "running",
+            "return_code": None,
+            "stdout": "",
+            "stderr": "",
+            "orchestrator_pid": os.getpid(),
+            "worker_pid": None,
+            "retry_requires_review": False,
+        }
         task["status"], task["updated_at"] = "running", started
+        task["active_run_id"] = run_id
+        task.setdefault("runs", []).append(record)
         save_tasks(root, tasks)
+        _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
+
     try:
-        result = subprocess.run(
+        process = subprocess.Popen(
             [executable, *args],
             cwd=str(root),
             shell=False,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=timeout,
-            check=False,
             env=os.environ.copy(),
         )
-        status = "awaiting_verification" if result.returncode == 0 else "failed"
-        stdout = (result.stdout or "")[-MAX_OUTPUT_CHARS:]
-        stderr = (result.stderr or "")[-MAX_OUTPUT_CHARS:]
-        return_code = result.returncode
-    except subprocess.TimeoutExpired as exc:
-        status = "failed"
-        stdout = str(exc.stdout or "")[-MAX_OUTPUT_CHARS:]
-        stderr = f"Timed out after {timeout} seconds."
-        return_code = None
+        record["worker_pid"] = process.pid
+        with _state_lock(root):
+            tasks = load_tasks(root)
+            task = next((item for item in tasks if item.get("id") == task_id), None)
+            if task is None or task.get("active_run_id") != run_id:
+                process.terminate()
+                raise AEOError("Task run ownership changed before worker PID was recorded.")
+            for item in task["runs"]:
+                if item.get("run_id") == run_id:
+                    item["worker_pid"] = process.pid
+                    break
+            save_tasks(root, tasks)
+            _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+            return_code = process.returncode
+            status = "awaiting_verification" if return_code == 0 else "failed"
+            stdout = (stdout or "")[-MAX_OUTPUT_CHARS:]
+            stderr = (stderr or "")[-MAX_OUTPUT_CHARS:]
+        except subprocess.TimeoutExpired:
+            process.kill()
+            stdout, stderr = process.communicate()
+            return_code = None
+            status = "failed"
+            stdout = (stdout or "")[-MAX_OUTPUT_CHARS:]
+            stderr = (stderr or "")[-MAX_OUTPUT_CHARS:]
+            stderr = (stderr + f"\nTimed out after {timeout} seconds.")[-MAX_OUTPUT_CHARS:]
     except OSError as exc:
         status, stdout, stderr, return_code = "failed", "", str(exc), None
-    record = {
-        "run_id": run_id,
-        "worker": worker_name,
-        "started_at": started,
-        "finished_at": utc_now(),
-        "status": status,
-        "return_code": return_code,
-        "stdout": stdout,
-        "stderr": stderr,
-    }
+
+    finished = utc_now()
+    record.update(
+        {
+            "finished_at": finished,
+            "status": status,
+            "return_code": return_code,
+            "stdout": stdout,
+            "stderr": stderr,
+        }
+    )
     with _state_lock(root):
         tasks = load_tasks(root)
         task = next((item for item in tasks if item.get("id") == task_id), None)
         if task is None:
             raise AEOError(f"Task disappeared while worker was running: {task_id}")
-        task["runs"].append(record)
-        task["status"], task["updated_at"] = status, utc_now()
+        if task.get("active_run_id") != run_id:
+            raise AEOError(f"Run ownership changed while worker was running: {run_id}")
+        for item in task["runs"]:
+            if item.get("run_id") == run_id:
+                item.update(record)
+                break
+        task["status"], task["updated_at"] = status, finished
+        task["active_run_id"] = None
         save_tasks(root, tasks)
         _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
     return record
