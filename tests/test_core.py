@@ -113,7 +113,9 @@ def test_worker_run_is_persisted_as_individual_evidence(tmp_path: Path) -> None:
 
 
 
-def _mark_task_as_running(tmp_path: Path, task_id: str, *, owner_pid: int, worker_pid: int | None) -> str:
+def _mark_task_as_running(
+    tmp_path: Path, task_id: str, *, owner_pid: int, worker_pid: int | None
+) -> str:
     from aeo.core import _write_json, state_path
 
     tasks = load_tasks(tmp_path)
