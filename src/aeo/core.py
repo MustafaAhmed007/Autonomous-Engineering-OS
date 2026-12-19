@@ -397,6 +397,23 @@ def run_task(
             raise AEOError(f"Task not found: {task_id}")
         if task.get("status") not in {"pending", "failed"}:
             raise AEOError(f"Task cannot run from status: {task.get('status')}")
+        dependency_ids = task.get("depends_on", [])
+        if not isinstance(dependency_ids, list) or not all(
+            isinstance(dependency_id, str) for dependency_id in dependency_ids
+        ):
+            raise AEOError("Task dependency metadata is invalid.")
+        task_by_id = {item.get("id"): item for item in tasks}
+        incomplete_dependencies = [
+            dependency_id
+            for dependency_id in dependency_ids
+            if dependency_id not in task_by_id
+            or task_by_id[dependency_id].get("status") != "completed"
+        ]
+        if incomplete_dependencies:
+            raise AEOError(
+                "Task dependencies must be completed before execution: "
+                + ", ".join(incomplete_dependencies)
+            )
         adapter_name = worker.get("adapter")
         if adapter_name in {"antigravity", "claude_code", "codex"}:
             from aeo.workers import antigravity, claude_code, codex
