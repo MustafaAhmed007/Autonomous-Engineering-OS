@@ -15,8 +15,10 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] JSON task ledger and explicit verification lifecycle.
 - [x] Worker execution disabled by default.
 - [x] Interactive approval, shell-free subprocess invocation and timeout.
-- [ ] Verify on Windows and supported Python versions.
-- [ ] Add crash recovery and concurrency-safe ledger updates.
+- [x] Add atomic JSON writes and cross-process ledger locking.
+- [x] Add concurrent task-creation and run-evidence tests.
+- [ ] Verify all checks on Windows and supported Python versions.
+- [ ] Add crash recovery for interrupted worker runs.
 
 ## M2 — Worker adapters
 - [ ] Antigravity adapter verified against installed CLI help/version.
