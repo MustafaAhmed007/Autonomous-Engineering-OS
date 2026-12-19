@@ -4,7 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from aeo.core import AEOError, add_task, init_workspace, load_config, load_tasks, run_task, verify_task
+from aeo.core import (
+    AEOError,
+    add_task,
+    init_workspace,
+    load_config,
+    load_tasks,
+    run_task,
+    verify_task,
+)
 
 
 def test_init_creates_workspace_with_execution_disabled(tmp_path: Path) -> None:
@@ -42,17 +50,22 @@ def test_worker_execution_requires_enablement_and_approval(tmp_path: Path) -> No
     config = json.loads(config_path.read_text(encoding="utf-8"))
     config["execution"]["enabled"] = True
     config["workers"]["test"] = {
-        "command": sys.executable, "args": ["-c", "print('worker-ok')"],
-        "enabled": True, "timeout_seconds": 10,
+        "command": sys.executable,
+        "args": ["-c", "print('worker-ok')"],
+        "enabled": True,
+        "timeout_seconds": 10,
     }
     config_path.write_text(json.dumps(config), encoding="utf-8")
+
     with pytest.raises(AEOError, match="Interactive approval"):
         run_task(tmp_path, task["id"], "test", approved=False)
+
     result = run_task(tmp_path, task["id"], "test", approved=True)
     assert result["status"] == "awaiting_verification"
     assert result["return_code"] == 0
     assert "worker-ok" in result["stdout"]
     assert load_tasks(tmp_path)[0]["status"] == "awaiting_verification"
+
     completed = verify_task(tmp_path, task["id"], "Unit test run returned 0.")
     assert completed["status"] == "completed"
 
