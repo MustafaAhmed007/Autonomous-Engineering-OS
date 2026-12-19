@@ -74,3 +74,13 @@ def test_task_ready_cli_reports_without_executing(tmp_path: Path, capsys):
     assert '"waiting_for": [' in output
     assert '"execution_started": false' in output
     assert [item["status"] for item in load_tasks(tmp_path)] == ["pending", "pending"]
+
+
+def test_cancelled_task_is_a_supported_terminal_state():
+    result = build_schedule([task("cancelled-work", "cancelled")])
+
+    assert result["runnable"] == []
+    assert result["blocked"] == []
+    assert result["active"] == []
+    assert result["completed"] == 0
+    assert result["total"] == 1
