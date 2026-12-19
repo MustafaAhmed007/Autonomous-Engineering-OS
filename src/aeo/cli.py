@@ -390,7 +390,9 @@ def main(argv: list[str] | None = None) -> int:
                 if input("Type RUN to approve this execution: ").strip() != "RUN":
                     print("Execution cancelled.")
                     return 2
-                execution_root = ensure_task_worktree(workspace, args.task_id, approved=True)
+                execution_root = ensure_task_worktree(
+                    workspace, args.task_id, args.worker, approved=True
+                )
                 result = run_task(
                     workspace,
                     args.task_id,
