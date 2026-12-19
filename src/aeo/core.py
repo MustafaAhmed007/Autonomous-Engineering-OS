@@ -10,8 +10,8 @@ import sys
 import tempfile
 import time
 import uuid
-from contextlib import contextmanager
 from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -47,8 +47,13 @@ def _write_json(path: Path, data: Any) -> None:
     temporary_name: str | None = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\n",
-            dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False,
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
         ) as stream:
             temporary_name = stream.name
             stream.write(payload)
@@ -84,7 +89,7 @@ def _state_lock(workspace: Path, timeout: float = LOCK_TIMEOUT_SECONDS) -> Itera
                 acquired = True
             except (BlockingIOError, OSError):
                 if time.monotonic() >= deadline:
-                    raise AEOError("Timed out waiting for the workspace state lock.")
+                    raise AEOError("Timed out waiting for the workspace state lock.") from None
                 time.sleep(0.05)
         try:
             yield
