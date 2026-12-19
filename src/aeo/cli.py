@@ -55,8 +55,12 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser.add_argument("--title", required=True)
     add_parser.add_argument("--prompt", required=True)
     task_commands.add_parser("list", help="List tasks.")
-    task_commands.add_parser("ready", help="Show runnable and dependency-blocked tasks; does not execute.")
-    check_parser = task_commands.add_parser("check", help="Run configured independent verification checks.")
+    task_commands.add_parser(
+        "ready", help="Show runnable and dependency-blocked tasks; does not execute."
+    )
+    check_parser = task_commands.add_parser(
+        "check", help="Run configured independent verification checks."
+    )
     check_parser.add_argument("task_id")
 
     run_parser = task_commands.add_parser("run", help="Run a task with an enabled worker.")
