@@ -65,7 +65,9 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser.add_argument("--title", required=True)
     add_parser.add_argument("--prompt", required=True)
     task_commands.add_parser("list", help="List tasks.")
-    cancel_parser = task_commands.add_parser("cancel", help="Request cancellation of an active worker.")
+    cancel_parser = task_commands.add_parser(
+        "cancel", help="Request cancellation of an active worker."
+    )
     cancel_parser.add_argument("task_id")
     task_commands.add_parser(
         "ready", help="Show runnable and dependency-blocked tasks; does not execute."
@@ -263,8 +265,12 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.task_command == "cancel":
                 if not sys.stdin.isatty():
-                    raise AEOError("Interactive terminal required; cancellation request is blocked.")
-                print("The AEO run owner will stop its direct worker process. Descendant processes may remain.")
+                    raise AEOError(
+                        "Interactive terminal required; cancellation request is blocked."
+                    )
+                print(
+                    "The AEO run owner stops its direct worker process; descendants may remain."
+                )
                 if input("Type CANCEL to request cancellation: ").strip() != "CANCEL":
                     print("Cancellation request aborted.")
                     return 2
