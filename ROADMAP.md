@@ -75,3 +75,11 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 4. Documentation and configuration are updated.
 5. Rollback/recovery is documented for state-changing capabilities.
 6. Evidence is recorded in MILESTONE_LEDGER.md.
+
+
+## Current acceptance follow-up (2026-12-19)
+- [ ] Fix task-graph CI lint/format failures and confirm fresh matrix (fixes committed; CI run `50492730203` was in progress at last inspection).
+- [ ] Confirm Windows 11 quality gate after BOM compatibility and formatting fixes.
+- [ ] Run the disposable CLI graph smoke: BOM JSON import, dependency mapping, second enqueue idempotence, pending status, and no worker execution.
+- [ ] Complete M3 task graph acceptance and update `MILESTONE_LEDGER.md`.
+- [ ] Track all remaining milestones and blockers in [TRACKER.md](TRACKER.md).
