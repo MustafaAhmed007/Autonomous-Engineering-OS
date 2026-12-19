@@ -99,9 +99,14 @@ def main(argv: list[str] | None = None) -> int:
             if args.task_command == "run":
                 task = get_task(workspace, args.task_id)
                 print(f"Task: {task['title']} | Worker: {args.worker}")
-                print("This starts an external coding agent with the current user's OS permissions.")
+                print(
+                    "This starts an external coding agent with the current user's "
+                    "OS permissions."
+                )
                 if not sys.stdin.isatty():
-                    raise AEOError("Interactive terminal required; non-interactive execution is blocked.")
+                    raise AEOError(
+                        "Interactive terminal required; non-interactive execution is blocked."
+                    )
                 if input("Type RUN to approve this execution: ").strip() != "RUN":
                     print("Execution cancelled.")
                     return 2
