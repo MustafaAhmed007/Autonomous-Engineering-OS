@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 from aeo import __version__
-from aeo.browser import inspect_url
 from aeo.audit import list_audit_events, verify_audit_log
+from aeo.browser import inspect_url
 from aeo.core import (
     AEOError,
     add_task,
@@ -110,9 +110,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     worktree_remove.add_argument("task_id")
 
-    browser_parser = commands.add_parser("browser", help="Inspect public pages with Playwright.")
+    browser_parser = commands.add_parser(
+        "browser", help="Inspect public pages with Playwright."
+    )
     browser_commands = browser_parser.add_subparsers(dest="browser_command", required=True)
-    browser_inspect = browser_commands.add_parser("inspect", help="Open a public URL in an ephemeral read-only context.")
+    browser_inspect = browser_commands.add_parser(
+        "inspect", help="Open a public URL in an ephemeral read-only context."
+    )
     browser_inspect.add_argument("url")
     browser_inspect.add_argument("--timeout-ms", type=int, default=15000)
 
@@ -206,7 +210,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "browser":
             if not sys.stdin.isatty():
                 raise AEOError("Interactive terminal required; browser navigation is blocked.")
-            print("A fresh headless browser context will visit this public URL. GET requests may have external effects.")
+            print(
+                "A fresh headless context will visit this URL. "
+                "GET requests may have external effects."
+            )
             if input("Type BROWSER to approve navigation: ").strip() != "BROWSER":
                 print("Browser navigation cancelled.")
                 return 2
