@@ -7,7 +7,7 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Add Apache-2.0 license and governance baseline.
 - [ ] Audit Windows, PowerShell, CPU, RAM, GPU/VRAM, storage, Git, Python, Node, Antigravity, browser, WSL and Docker.
 - [ ] Clone repository into the designated local project directory.
-- [x] Run tests and CI on the target Windows environment for current M2 head `36daed5` (32 tests, Ruff lint/format, compileall; user-reported). Full M0 hardware/dependency audit remains open.
+- [x] Run tests and CI on the target Windows environment: latest head `4e5fa51` passed 53 tests, Ruff lint/format and compileall (user-reported); CI run `50487778347` passed all 8 Windows/Linux × Python 3.11–3.14 jobs. Full M0 hardware/dependency audit remains open.
 
 ## M1 — Local control-plane foundation
 - [x] Python package and CLI foundation.
@@ -37,7 +37,7 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Implement Claude Code and Codex CLI adapters with plan/read-only invocation defaults, normalized result parsing, version probes and explicit authentication-status probes.
 - [x] Add provider-neutral worker capability and health data contracts; Antigravity, Claude Code and Codex expose capability declarations and health probes (new code awaiting CI and local acceptance).
 - [x] Add Claude JSON and Codex JSONL parsers; persist normalized result, worker version and capability declarations in run evidence.
-- [ ] Live smoke tests for Claude Code and Codex on the target Windows machine.
+- [ ] Live harmless smoke tests for Claude Code and Codex on the target Windows machine (remaining M2 acceptance).
 
 ## M3 — Engineering workflow
 - [ ] Specification ingestion and traceability.
