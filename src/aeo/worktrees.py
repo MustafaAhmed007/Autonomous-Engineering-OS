@@ -124,9 +124,38 @@ def get_task_worktree(workspace: Path, task_id: str) -> Path:
     raise AEOError(f"Managed task worktree not found: {task_id}")
 
 
-def ensure_task_worktree(workspace: Path, task_id: str, *, approved: bool = False) -> Path:
-    """Reuse a registered task worktree or create one after explicit approval."""
+def ensure_task_worktree(
+    workspace: Path, task_id: str, worker_name: str, *, approved: bool = False
+) -> Path:
+    """Preflight execution gates, then reuse or create a task worktree."""
+    from aeo.core import get_task, load_config, load_tasks
+
     root = _repository_root(workspace)
+    config = load_config(root)
+    if config.get("execution", {}).get("enabled") is not True:
+        raise AEOError("Execution is disabled. Explicitly enable it in .aeo/config.json first.")
+    worker = config.get("workers", {}).get(worker_name)
+    if not worker or worker.get("enabled") is not True:
+        raise AEOError(f"Worker is missing or disabled: {worker_name}")
+    task = get_task(root, task_id)
+    if task.get("status") not in {"pending", "failed"}:
+        raise AEOError(f"Task cannot run from status: {task.get('status')}")
+    dependencies = task.get("depends_on", [])
+    if not isinstance(dependencies, list) or not all(
+        isinstance(dependency_id, str) for dependency_id in dependencies
+    ):
+        raise AEOError("Task dependency metadata is invalid.")
+    tasks_by_id = {item.get("id"): item for item in load_tasks(root)}
+    incomplete = [
+        dependency_id
+        for dependency_id in dependencies
+        if dependency_id not in tasks_by_id
+        or tasks_by_id[dependency_id].get("status") != "completed"
+    ]
+    if incomplete:
+        raise AEOError(
+            "Task dependencies must be completed before execution: " + ", ".join(incomplete)
+        )
     target = state_path(root) / "worktrees" / task_id
     if target.exists() or target.is_symlink():
         return get_task_worktree(root, task_id)
