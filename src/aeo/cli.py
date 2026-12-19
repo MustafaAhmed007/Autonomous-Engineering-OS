@@ -29,6 +29,7 @@ from aeo.specifications import (
     save_specification,
 )
 from aeo.verification import run_verification
+from aeo.worktrees import create_task_worktree, list_task_worktrees, remove_task_worktree
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -76,6 +77,14 @@ def build_parser() -> argparse.ArgumentParser:
     verify_parser = task_commands.add_parser("verify", help="Complete a task with evidence.")
     verify_parser.add_argument("task_id")
     verify_parser.add_argument("--evidence", required=True)
+
+    worktree_parser = commands.add_parser("worktree", help="Manage isolated Git task worktrees.")
+    worktree_commands = worktree_parser.add_subparsers(dest="worktree_command", required=True)
+    worktree_create = worktree_commands.add_parser("create", help="Create a clean task worktree.")
+    worktree_create.add_argument("task_id")
+    worktree_list = worktree_commands.add_parser("list", help="List Git worktrees.")
+    worktree_remove = worktree_commands.add_parser("remove", help="Remove a clean managed task worktree.")
+    worktree_remove.add_argument("task_id")
 
     spec_parser = commands.add_parser("spec", help="Manage validated engineering specifications.")
     spec_commands = spec_parser.add_subparsers(dest="spec_command", required=True)
@@ -131,6 +140,30 @@ def main(argv: list[str] | None = None) -> int:
             }
             print(json.dumps(summary, indent=2))
             return 0
+
+        if args.command == "worktree":
+            if args.worktree_command == "list":
+                print(json.dumps(list_task_worktrees(workspace), indent=2))
+                return 0
+            if not sys.stdin.isatty():
+                raise AEOError("Interactive terminal required; worktree mutation is blocked.")
+            if args.worktree_command == "create":
+                get_task(workspace, args.task_id)
+                print("A new Git branch and isolated working directory will be created.")
+                if input("Type WORKTREE to approve creation: ").strip() != "WORKTREE":
+                    print("Worktree creation cancelled.")
+                    return 2
+                result = create_task_worktree(workspace, args.task_id, approved=True)
+                print(json.dumps(result, indent=2))
+                return 0
+            if args.worktree_command == "remove":
+                print("Only a clean managed worktree will be removed; its Git branch is preserved.")
+                if input("Type REMOVE to approve removal: ").strip() != "REMOVE":
+                    print("Worktree removal cancelled.")
+                    return 2
+                result = remove_task_worktree(workspace, args.task_id, approved=True)
+                print(json.dumps(result, indent=2))
+                return 0
 
         if args.command == "spec":
             if args.spec_command == "add":
