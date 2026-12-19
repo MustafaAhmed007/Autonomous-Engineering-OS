@@ -158,6 +158,9 @@ def parse_result(output: str) -> WorkerResult:
     if thread_id is not None and (not isinstance(thread_id, str) or len(thread_id) > 256):
         raise AEOError("Codex thread_id must be a string of at most 256 characters.")
     return WorkerResult(
-        provider="codex", status=status, response="\n".join(response_parts)[:200_000],
-        conversation_id=thread_id, usage=usage,
+        provider="codex",
+        status=status,
+        response="\n".join(response_parts)[:200_000],
+        conversation_id=thread_id,
+        usage=usage,
     )
