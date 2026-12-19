@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from aeo.core import AEOError
+from aeo.cli import main
+from aeo.core import AEOError, init_workspace, load_tasks, save_tasks
 from aeo.scheduler import build_schedule
 
 
@@ -53,3 +54,24 @@ def test_schedule_rejects_duplicate_ids_and_invalid_states():
         build_schedule([task("same"), task("same")])
     with pytest.raises(AEOError, match="unsupported status"):
         build_schedule([task("bad", "unknown")])
+
+
+
+def test_task_ready_cli_reports_without_executing(tmp_path: Path, capsys):
+    init_workspace(tmp_path)
+    save_tasks(
+        tmp_path,
+        [
+            task("foundation"),
+            task("feature", depends_on=["foundation"]),
+        ],
+    )
+
+    result = main(["--workspace", str(tmp_path), "task", "ready"])
+
+    assert result == 0
+    output = capsys.readouterr().out
+    assert '"task_id": "foundation"' in output
+    assert '"waiting_for": [' in output
+    assert '"execution_started": false' in output
+    assert [item["status"] for item in load_tasks(tmp_path)] == ["pending", "pending"]
