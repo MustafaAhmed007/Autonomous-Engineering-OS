@@ -417,11 +417,7 @@ def run_task(
                     sandbox=worker.get("sandbox", False) is True,
                 )
             else:
-                invocation_options = (
-                    {"mode": worker.get("mode", "plan")}
-                    if adapter_name == "claude_code"
-                    else {}
-                )
+                invocation_options = {"mode": worker.get("mode", "plan")} if adapter_name == "claude_code" else {}
                 invocation = adapter.build_invocation(
                     task["prompt"], root, command=command, **invocation_options
                 )
