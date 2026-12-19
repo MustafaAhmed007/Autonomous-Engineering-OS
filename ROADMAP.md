@@ -45,10 +45,12 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Add validated specification intake with acceptance-criterion traceability (`src/aeo/planning.py`).
 - [x] Add dependency graph validation, deterministic topological ordering and cycle rejection.
 - [x] Add bounded retry-policy contract (1–5 attempts; elapsed-time ceiling).
-- [ ] Add CLI/orchestrator integration and persistent spec/task graph state.
+- [x] Add versioned specification persistence with schema validation and duplicate/unsafe-ID rejection (`src/aeo/specifications.py`).
+- [x] Add read-only `aeo spec add`, `list`, `show` and dependency-ordered `plan` commands.
+- [ ] Validate specification persistence and CLI integration on Windows and CI; implementation is committed but acceptance is pending.
 - [x] Execute planning tests on Windows: user-reported `7f3735f` acceptance passed compileall, 59 pytest tests, Ruff lint, Ruff format check (22 files formatted), and clean git status.
 - [x] Validate planning code in CI: run `50488592464` passed all 8 Windows/Linux × Python 3.11–3.14 jobs.
-- [ ] Integrate planning into CLI/orchestrator and persist specification/task graph state.
+- [ ] Integrate specification tasks into the task ledger with explicit traceability and lifecycle semantics.
 - [ ] Git branch/worktree isolation.
 - [ ] Build, lint, typecheck, test and independent review runners.
 
