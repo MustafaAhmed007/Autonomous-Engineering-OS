@@ -242,7 +242,7 @@ aeo spec plan sample-feature
 aeo spec enqueue sample-feature
 ```
 
-Specifications are stored under `.aeo\specifications\` as schema-versioned JSON. Existing specifications are never silently overwritten. Planning prints a deterministic dependency order. `enqueue` creates traceable task-ledger entries with specification/task IDs, acceptance-criterion references and dependency links. Repeating `enqueue` is idempotent; a partially materialized graph is rejected rather than silently repaired. A dependent task cannot be launched until every referenced dependency is marked `completed`. The normal execution-disabled setting and interactive `RUN` approval still apply. Enqueueing itself does not execute tasks or start workers.
+Specifications are stored under `.aeo\specifications\` as schema-versioned JSON. Existing specifications are never silently overwritten. Planning prints a deterministic dependency order. `enqueue` creates traceable task-ledger entries with specification/task IDs, acceptance-criterion references and dependency links. Repeating `enqueue` is idempotent; a partially materialized graph is rejected rather than silently repaired. A dependent task cannot be launched until every referenced dependency is marked `completed`. Each task worktree starts from the control repository's current `HEAD`; AEO does not automatically merge prerequisite task branches. If a dependent task needs code from a prerequisite, review and explicitly integrate that prerequisite branch into the control branch before creating/running the dependent task. The normal execution-disabled setting and interactive `RUN` approval still apply. Enqueueing itself does not execute tasks or start workers.
 
 ### Record verification evidence
 
