@@ -1,53 +1,92 @@
 # Roadmap
 
-Milestones are evidence-driven. Files existing or an agent reporting success do not prove completion.
+AEO is an evidence-driven, local-first engineering orchestration control plane. A feature is not accepted merely because code exists or an agent reports success. CI, user-local Windows acceptance and provider smoke tests are tracked separately.
 
 ## M0 — Environment and repository baseline
-- [x] Create public GitHub repository.
-- [x] Add Apache-2.0 license and governance baseline.
-- [ ] Audit Windows, PowerShell, CPU, RAM, GPU/VRAM, storage, Git, Python, Node, Antigravity, browser, WSL and Docker.
-- [ ] Clone repository into the designated local project directory.
-- [ ] Run tests and CI on the target Windows environment.
+- [x] Public repository, Apache-2.0 license and governance baseline.
+- [x] Windows 11 development checkout and repeatable Python virtual environment (user-reported).
+- [x] Sanitized timestamped environment inventory generated locally at `.aeo/acceptance-20261219-233202/environment.json`.
+- [ ] Review field-level contents and retain a redacted summary; do not commit private machine identifiers or credentials.
+- **Status:** Partial pending inventory review.
 
-## M1 — Local control-plane foundation
-- [x] Python package and CLI foundation.
-- [x] Workspace initialization.
-- [x] JSON task ledger and explicit verification lifecycle.
-- [x] Worker execution disabled by default.
-- [x] Interactive approval, shell-free subprocess invocation and timeout.
-- [ ] Verify on Windows and supported Python versions.
-- [ ] Add crash recovery and concurrency-safe ledger updates.
+## M1 — Reliable local control plane
+- [x] Python package, CLI, workspace initialization and JSON task ledger.
+- [x] Atomic JSON persistence, cross-process locks and concurrent update protection.
+- [x] Execution disabled by default; per-run interactive approval; shell-free worker invocation.
+- [x] Interrupted-run detection and human-reviewed retry; never auto-retry or auto-complete.
+- [x] User Windows acceptance at 8bc94b7 and cross-platform CI evidence recorded in `MILESTONE_LEDGER.md`.
+- **Status:** Accepted for supervised MVP scope.
 
-## M2 — Worker adapters
-- [ ] Antigravity adapter verified against installed CLI help/version.
-- [ ] Claude Code and Codex adapters.
-- [ ] Worker capability and health contracts.
-- [ ] Structured output parsing and per-worker policies.
+## M2 — Provider-neutral worker adapters
+- [x] Antigravity, Claude Code and Codex adapters with normalized result and capability contracts.
+- [x] Safe plan/read-only invocation defaults; no permission-bypass flags.
+- [x] Antigravity harmless JSON/plan smoke — user-reported pass.
+- [x] Codex harmless read-only smoke — user-reported pass.
+- [x] Claude auth-status probe and adapter tests.
+- [x] Claude live smoke formally deferred for this MVP because the local CLI did not confirm authentication. No secrets are requested or persisted.
+- **Status:** Implemented; provider-specific Claude live smoke deferred.
 
-## M3 — Engineering workflow
-- [ ] Specification ingestion and traceability.
-- [ ] Task dependency graph and bounded retries.
-- [ ] Git branch/worktree isolation.
-- [ ] Build, lint, typecheck, test and independent review runners.
+## M3 — Specification and task graph
+- [x] Specification schema, constraints, acceptance criteria and dependency validation.
+- [x] Deterministic topological order, cycle rejection and versioned persistence.
+- [x] PowerShell 5.1 UTF-8 BOM-compatible JSON intake.
+- [x] Idempotent task materialization with dependency/criteria traceability.
+- [x] Dependency execution guard and read-only readiness scheduler.
+- [x] Windows CLI planning smoke previously reported; Git-backed worker/verifier integration tests pass in CI.
+- **Boundary:** Prerequisite worktree branches are not automatically committed or merged. The owner must review and explicitly integrate prerequisite work before dependent work consumes it.
+- **Status:** Implemented; owner-controlled branch handoff.
 
-## M4 — Browser and desktop
-- [ ] Playwright MCP integration and browser smoke tests.
-- [ ] Windows UI Automation integration.
-- [ ] Optional visual desktop adapter after benchmark and threat review.
-- [ ] Browser profile and credential isolation.
+## M4 — Browser and desktop automation
+- [x] Optional Playwright extra and headless Chromium inspection adapter.
+- [x] Fresh ephemeral browser context; no personal profile, downloads, clicks or form submissions.
+- [x] Explicit BROWSER approval, HTTP/HTTPS destination policy and bounded page-text extraction.
+- [x] Browser policy and adapter lifecycle regression tests.
+- [x] User-reported Windows Playwright 1.66.1 / Chromium 161.0.8219.4 smoke against https://example.com (HTTP 200; no persistent profile).
+- [x] Native Windows desktop automation explicitly deferred from the MVP. It is not implemented or represented as accepted.
+- **Status:** Read-only browser MVP accepted; desktop automation deferred.
 
-## M5 — Reliability and release
-- [ ] Checkpointing, recovery and rollback.
-- [ ] Audit log and evidence report.
-- [ ] Cost, token and runtime budgets.
-- [ ] Security and dependency audit.
-- [ ] End-to-end acceptance project in a disposable repository.
-- [ ] Release candidate and documented limitations.
+## M5 — Verification and orchestration
+- [x] Read-only dependency scheduler.
+- [x] Independent argv-only verification with explicit VERIFY approval, timeouts, reports and pass-only completion.
+- [x] Bounded worker → verifier → repair orchestration with attempt and elapsed-time budgets.
+- [x] Cooperative cancellation request tied to active task/run ID.
+- [x] File-backed worker output and bounded direct-child stop helper.
+- [x] CI regression coverage for success, failed verification → repair, attempt exhaustion, cancellation and inherited-output handling.
+- [x] User Windows quality acceptance at 8bc94b7 (113 tests, compile, Ruff and CLI help).
+- [x] User-reported Windows 113-test suite at 8bc94b7 includes cancellation, recovery, worktree, Git-backed end-to-end and orchestration tests.
+- **Status:** Accepted for supervised MVP; no process-tree containment claim.
+
+## M6 — Worktrees, audit and security
+- [x] Git task worktree create/list/remove with approval, clean-root/clean-removal guards and branch preservation.
+- [x] Worker and verifier run in the same registered task worktree; control-plane state remains in the control workspace.
+- [x] Cross-platform CI run 50520509413 passed all 8 Windows/Ubuntu × Python 3.11–3.14 jobs, 113 tests per job plus Ruff and compile.
+- [x] Metadata-only append log with cross-process lock, sequence numbers and SHA-256 hash chain.
+- [x] Audit events for task lifecycle, worker approval/run, verification, orchestration, specification, recovery, cancellation and worktree operations.
+- [x] User Windows audit smoke created one event and verified a valid one-event chain.
+- [x] Static threat review documented in `docs/SECURITY_REVIEW.md`.
+- [x] User-reported Windows 113-test suite exercises test-worker worktree execution and independent verification.
+- **Boundary:** No OS-level isolation, guaranteed process-tree termination, hard output-spool quota, network egress restriction or credential broker. Do not use for untrusted code or unattended production work.
+- **Status:** Accepted for supervised trusted-project MVP; OS-level isolation remains out of scope.
+
+## M7 — End-to-end acceptance and release
+- [x] Git-backed specification → enqueue → approved worker → independent verifier test; task output is confined to the task worktree.
+- [x] Automated failed verification → bounded repair → successful re-verification tests.
+- [x] Automated cancellation and interrupted-run recovery tests.
+- [x] Non-empty audit-chain CI coverage and local Windows one-event audit smoke.
+- [x] README, tracker, roadmap, architecture/security notes and release instructions reconciled.
+- [x] User-local Windows 113-test suite at code-equivalent head 8bc94b7 includes Git-backed specification → enqueue → worker → verifier, failed-verification repair, cancellation, recovery and worktree tests.
+- [ ] Review the locally generated machine inventory field-by-field and retain a sanitized summary.
+- [x] Documentation CI run 50521591528 passed all 8 jobs on baseline 2e521a; subsequent commits are documentation-only.
+- [ ] Review the sanitized machine inventory and record the owner release/merge decision.
+- **Status:** Release candidate pending M0 inventory review and owner decision. PR #1 remains draft/unmerged.
 
 ## Definition of done
-1. Every acceptance criterion maps to a test or explicit inspection.
-2. Tests are executed in the target environment and results captured.
-3. No unresolved critical/high security findings.
-4. Documentation and configuration are updated.
-5. Rollback/recovery is documented for state-changing capabilities.
-6. Evidence is recorded in MILESTONE_LEDGER.md.
+1. Every acceptance criterion maps to a deterministic test or documented inspection.
+2. No test is marked passed without inspected CI or user-provided output.
+3. No worker bypasses execution approval or independent verification.
+4. Retry, timeout and cancellation behavior is bounded and limitations are explicit.
+5. Browser inspection cannot silently click, submit forms or download files.
+6. No unresolved critical/high issue exists within the explicitly limited supervised, trusted-project MVP threat model.
+7. Documentation, tracker and milestone ledger agree.
+8. Target-machine release acceptance is complete.
+9. PR merge and any production deployment remain separate explicit owner decisions.
