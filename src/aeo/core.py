@@ -335,8 +335,6 @@ def verify_task(workspace: Path, task_id: str, evidence: str) -> dict[str, Any]:
     raise AEOError(f"Task not found: {task_id}")
 
 
-
-
 def reject_task_verification(
     workspace: Path, task_id: str, report_id: str, reason: str
 ) -> dict[str, Any]:
@@ -367,7 +365,6 @@ def reject_task_verification(
             )
             return task
     raise AEOError(f"Task not found: {task_id}")
-
 
 
 def resolve_interrupted_task(workspace: Path, task_id: str, rationale: str) -> dict[str, Any]:
