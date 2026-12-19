@@ -287,8 +287,8 @@ This section is a snapshot and must be updated as new evidence is collected.
 - User-reported local Windows run on the feature branch: editable install succeeded.
 - User-reported local Windows run: `python -m compileall -q src` completed without reported errors.
 - User-reported local Windows run: `python -m pytest` — 8 passed.
-- User-reported local Windows run: Ruff reported two lint findings and formatting differences. These are being corrected in the feature branch; the quality gate must be rerun after pulling the correction.
-- GitHub Actions matrix status must be checked on the PR before M1 is accepted.
+- User-reported local Windows run: Ruff reported two lint findings and formatting differences. Import ordering, exception chaining and formatting corrections are now committed to the feature branch; local revalidation is still required.
+- An earlier CI run failed at the lint step on those same pre-correction findings. A fresh CI run for the corrected head must pass before M1 is accepted.
 
 ### Not yet implemented or accepted
 
