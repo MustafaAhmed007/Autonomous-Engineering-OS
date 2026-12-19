@@ -104,7 +104,6 @@ def test_execute_task_stops_at_attempt_budget(tmp_path: Path):
     assert load_tasks(tmp_path)[0]["status"] == "failed"
 
 
-
 def test_execute_task_does_not_create_worktree_when_execution_is_disabled(tmp_path: Path):
     init_git_workspace(tmp_path)
     task = add_task(tmp_path, "Disabled execution", "must not start")
@@ -127,6 +126,7 @@ def test_execute_task_does_not_create_worktree_for_blocked_dependency(tmp_path: 
         execute_task(tmp_path, task_id, "test", approved=True)
 
     assert not (tmp_path / ".aeo" / "worktrees" / task_id).exists()
+
 
 def test_execute_task_requires_explicit_approval(tmp_path: Path):
     init_git_workspace(tmp_path)
