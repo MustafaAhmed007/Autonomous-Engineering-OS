@@ -21,7 +21,7 @@ def git(root: Path, *args: str) -> str:
 
 
 def git_workspace(root: Path) -> None:
-    root.mkdir(parents=True)
+    root.mkdir(parents=True, exist_ok=True)
     (root / ".gitignore").write_text(".aeo/\n", encoding="utf-8")
     (root / "README.md").write_text("fixture\n", encoding="utf-8")
     git(root, "init")
