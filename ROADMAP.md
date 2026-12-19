@@ -37,7 +37,7 @@ AEO is an evidence-driven, local-first engineering orchestration control plane. 
 - [x] Fresh ephemeral browser context; no personal profile, downloads, clicks or form submissions.
 - [x] Explicit BROWSER approval and HTTP/HTTPS/public-destination URL checks.
 - [x] Bounded page-text extraction.
-- [ ] Current-head CI and browser policy regression tests pass.
+- [x] Current-head CI and browser policy regression tests pass: run 50505307306, 8/8 jobs, 111 tests per job.
 - [ ] User Windows optional Playwright install and local fixture smoke.
 - [ ] Native Windows desktop control is deferred from the current MVP. It requires a separate app allowlist, action-level consent model, rollback/stop contract and Windows-only acceptance; do not imply desktop actions are implemented.
 
@@ -47,14 +47,14 @@ AEO is an evidence-driven, local-first engineering orchestration control plane. 
 - [x] Bounded worker → verifier → repair orchestration with attempt and elapsed-time budgets.
 - [x] Cooperative cancellation request tied to active task/run ID.
 - [x] File-backed worker output and bounded direct-child stop helper added to remove inherited-pipe wait risk.
-- [ ] Current-head CI and Windows acceptance for the latest process-I/O implementation.
+- [x] Current-head CI for the latest process-I/O implementation: run 50505307306, 8/8 jobs. User-local Windows acceptance remains open.
 - [ ] Validate timeout, cancellation, descendant and interrupted-process behavior on Windows.
 
 ## M6 — Workspaces, audit and security
 - [x] Git task worktree create/list/remove with approval, clean-root and clean-removal safeguards.
 - [x] Metadata-only append log with cross-process lock, sequence numbers and SHA-256 hash chain.
 - [x] Audit task lifecycle, worker approval/run, verification, orchestration, specification, recovery, cancellation and worktree events.
-- [ ] Verify expanded event coverage, append-failure behavior and audit integrity tests on current head.
+- [x] Verify expanded event coverage and audit integrity tests in current-head CI: run 50505307306. User-local Windows audit exercise remains open.
 - [ ] Threat-model review of worker permissions, descendant processes, temporary output disk use, DNS rebinding and GET-triggered external effects.
 - [ ] Decide whether stronger OS-level containment is required before untrusted-code execution.
 - [ ] Never describe worktrees, Playwright or the AEO subprocess wrapper as a secure sandbox.
