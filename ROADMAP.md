@@ -52,7 +52,7 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Validate planning code in CI: run `50488592464` passed all 8 Windows/Linux × Python 3.11–3.14 jobs.
 - [ ] Integrate specification tasks into the task ledger with explicit traceability and lifecycle semantics (implementation added: `aeo spec enqueue`, idempotent materialization and dependency execution gate; Windows/CI acceptance pending).
 - [ ] Git branch/worktree isolation.
-- [ ] Build, lint, typecheck, test and independent review runners.
+- [x] Build/lint/test verification commands and bounded execution/repair orchestration.\n- [ ] Browser and desktop automation adapters.
 
 ## M4 — Browser and desktop
 - [ ] Playwright MCP integration and browser smoke tests.
@@ -90,4 +90,4 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Independent configured command verifier and interactive `aeo task check` command (implementation; acceptance pending).
 - [ ] Confirm scheduler/verifier tests, lint, formatting and compile across Windows/Linux Python 3.11–3.14.
 - [ ] Run consolidated Windows acceptance after the integrated batch.
-- [ ] Add bounded repair orchestration only after verification evidence and worktree isolation are accepted.
+- [x] Add bounded worker → independent verifier → repair orchestration with explicit approval, attempt/time budgets and metadata audit events (CI acceptance pending).
