@@ -90,3 +90,42 @@ AEO is an evidence-driven, local-first engineering orchestration control plane. 
 7. Documentation, tracker and milestone ledger agree.
 8. Target-machine release acceptance is complete.
 9. PR merge and any production deployment remain separate explicit owner decisions.
+
+
+
+## AEO Ω — product expansion roadmap (2026-12-20)
+
+The existing supervised MVP remains the safety foundation. The expanded target is a local-first engineering platform that accepts a project brief, conducts a client interview, produces approved requirements and architecture, plans work, delegates to coding agents, constructs and verifies software, packages deliverables, and supports controlled evolution.
+
+### Product modules and phase mapping
+
+1. Intake (files, PDFs, images, URLs, repositories) — P1.
+2. Client interview and decision memory — P1.
+3. SRS, user stories, NFRs and acceptance criteria — P1.
+4. Architecture, threat model and ADRs — P1.
+5. Technology selection using dated evidence — P2.
+6. Milestone/task DAG planning — P2.
+7. Git repository, branch and worktree lifecycle — P3.
+8. Bounded dependency-aware agent orchestration — P3.
+9. Antigravity-first provider adapters; Codex/Claude future-ready — P3.
+10. Safe command execution and process containment — P3.
+11. Reproducible environments and real sandboxing — P4.
+12. Software construction templates and build pipeline — P4.
+13. Independent code review and separation of duties — P5.
+14. Automated QA and acceptance evidence — P5.
+15. Test-driven bounded repair and rollback — P5.
+16. Executable integration hub (not a registry-only façade) — P6.
+17. Security policies, approvals, secrets and audit — P6.
+18. Monitoring, cost/health metrics and bounded AutoResearch loop — P6.
+19. Build/package/release/deployment gates — P7.
+20. Delivery manifest, documentation and versioned change requests — P7.
+
+### Release gates
+
+- All 20 modules have code, tests, failure-path tests and evidence; no placeholder module may be represented as complete.
+- Cross-module workflow succeeds in a disposable project from intake through delivery.
+- Independent verifier, security reviewer and approval engine cannot be bypassed by the worker.
+- Untrusted projects run only inside a demonstrated OS-level sandbox with explicit filesystem, network, process, resource and credential restrictions. Until then, trusted-project supervised mode only.
+- Target Windows acceptance and supported CI matrix pass on the exact release commit.
+- Reproducible packaging, rollback, backup/restore and a complete evidence manifest are validated.
+- Production deployment remains a separate approval and is not implied by a successful local release.
