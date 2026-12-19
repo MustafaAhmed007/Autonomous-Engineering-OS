@@ -77,7 +77,6 @@ def test_task_rejects_blank_fields(tmp_path: Path) -> None:
         add_task(tmp_path, " ", "prompt")
 
 
-
 def test_concurrent_task_creation_preserves_every_task(tmp_path: Path) -> None:
     init_workspace(tmp_path)
     with ThreadPoolExecutor(max_workers=8) as pool:
