@@ -116,7 +116,6 @@ def parse_result(output: str) -> WorkerResult:
         raise AEOError(str(exc)) from exc
 
 
-
 def get_capabilities(command: str = "agy") -> WorkerCapabilities:
     """Return capabilities observed in the Antigravity CLI help output."""
     return WorkerCapabilities(
