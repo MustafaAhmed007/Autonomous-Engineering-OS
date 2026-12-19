@@ -2,10 +2,10 @@
 
 | Milestone | Status | Evidence | Blockers |
 |---|---|---|---|
-| M0 repository creation | Complete | Public repository verified; initial README commit created | None |
-| M0 machine audit | Pending | Current audit not yet supplied | Need current Windows audit |
-| M1 foundation | In progress | Python control plane, tests, docs and CI scaffold committed | Local Windows execution and CI results pending |
-| M2 worker adapters | Not started | — | Verify actual Antigravity CLI |
+| M0 repository creation | Complete | Public repository and Apache-2.0 license verified | None |
+| M0 machine audit | Pending | User has supplied Windows 11 / PowerShell 5.1 / Python environment context; current full hardware and dependency audit not yet captured | Run the documented M0 audit |
+| M1 foundation | In progress | Workspace CLI, default-off execution, per-run approval, shell-free process launch, timeouts, bounded output, atomic JSON writes, cross-process state lock, concurrent creation test and run evidence test. User-reported Windows run: 8 pytest tests passed; compileall passed. Ruff lint and format reported issues and are being corrected. | Re-run full local quality gate after style patch; await GitHub Actions matrix |
+| M2 worker adapters | Not started | — | Verify Antigravity CLI contract; then define adapters |
 | M3 engineering workflow | Not started | — | M1/M2 |
 | M4 browser/desktop | Not started | — | Select and verify integrations |
 | M5 release | Not started | — | Previous milestones |
@@ -16,3 +16,4 @@
 - Blocked means a dependency or safety issue prevents progress.
 - Never infer a passing test from source inspection or an agent statement.
 - Record command, environment, exit code, date, and log path for every test run.
+- User-reported local results are labelled as user-reported until CI logs or reproducible local logs are attached.
