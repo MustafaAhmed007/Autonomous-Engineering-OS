@@ -108,6 +108,32 @@ def create_task_worktree(
     }
 
 
+def get_task_worktree(workspace: Path, task_id: str) -> Path:
+    """Return the registered managed worktree for a task; never guess or fall back."""
+    if not isinstance(task_id, str) or not _TASK_ID.fullmatch(task_id):
+        raise AEOError("Task id is not safe for a worktree name.")
+    root = _repository_root(workspace)
+    expected = (state_path(root) / "worktrees" / task_id).resolve()
+    for item in list_task_worktrees(root):
+        if item["managed"] and Path(item["path"]).resolve() == expected:
+            return expected
+    if expected.exists() or expected.is_symlink():
+        raise AEOError(f"Task worktree exists but is not a registered managed worktree: {task_id}")
+    raise AEOError(f"Managed task worktree not found: {task_id}")
+
+
+def ensure_task_worktree(
+    workspace: Path, task_id: str, *, approved: bool = False
+) -> Path:
+    """Reuse a registered task worktree or create one after explicit approval."""
+    root = _repository_root(workspace)
+    target = state_path(root) / "worktrees" / task_id
+    if target.exists() or target.is_symlink():
+        return get_task_worktree(root, task_id)
+    created = create_task_worktree(root, task_id, approved=approved)
+    return Path(created["path"]).resolve()
+
+
 def remove_task_worktree(
     workspace: Path, task_id: str, *, approved: bool = False
 ) -> dict[str, Any]:
