@@ -315,6 +315,48 @@ def verify_task(workspace: Path, task_id: str, evidence: str) -> dict[str, Any]:
     raise AEOError(f"Task not found: {task_id}")
 
 
+def resolve_interrupted_task(
+    workspace: Path, task_id: str, rationale: str
+) -> dict[str, Any]:
+    """Record a human-reviewed retry decision and return the task to pending."""
+    if not rationale.strip():
+        raise AEOError("A non-empty human review rationale is required.")
+    with _state_lock(workspace):
+        tasks = load_tasks(workspace)
+        for task in tasks:
+            if task.get("id") != task_id:
+                continue
+            if task.get("status") != "interrupted":
+                raise AEOError("Only interrupted tasks can be resolved for retry.")
+            run_id = task.get("runs", [{}])[-1].get("run_id")
+            if not run_id:
+                raise AEOError("Interrupted task has no run evidence to review.")
+            run_path = state_path(workspace) / "runs" / f"{run_id}.json"
+            run = _read_json(run_path, None)
+            if not isinstance(run, dict) or run.get("status") != "interrupted":
+                raise AEOError("Interrupted run evidence is missing or inconsistent.")
+            resolution = {
+                "decision": "retry",
+                "reviewed_at": utc_now(),
+                "rationale": rationale.strip(),
+            }
+            run["human_resolution"] = resolution
+            run["retry_requires_review"] = False
+            task["human_resolution"] = resolution
+            task["status"] = "pending"
+            task["updated_at"] = resolution["reviewed_at"]
+            task["recovery_note"] = None
+            task["active_run_id"] = None
+            for item in task.get("runs", []):
+                if item.get("run_id") == run_id:
+                    item.update(run)
+                    break
+            _write_json(run_path, run)
+            save_tasks(workspace, tasks)
+            return task
+    raise AEOError(f"Task not found: {task_id}")
+
+
 def run_task(
     workspace: Path,
     task_id: str,
