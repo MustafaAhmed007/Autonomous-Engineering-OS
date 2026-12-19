@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
+import uuid
 from dataclasses import asdict
 from datetime import UTC, datetime
-import uuid
 from pathlib import Path
 from typing import Any
 
@@ -151,7 +151,6 @@ def build_plan(workspace: Path, spec_id: str) -> dict[str, Any]:
     }
 
 
-
 def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, Any]:
     """Create traceable pending ledger tasks for a specification; never execute them."""
     spec = load_specification(workspace, spec_id)
@@ -161,9 +160,7 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
 
     with _state_lock(workspace.resolve()):
         tasks = load_tasks(workspace)
-        existing = [
-            task for task in tasks if task.get("specification_id") == spec.id
-        ]
+        existing = [task for task in tasks if task.get("specification_id") == spec.id]
         expected_ids = set(task_by_id)
         if existing:
             existing_by_spec_id = {
@@ -196,8 +193,7 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
         for specification_task_id in order:
             item = task_by_id[specification_task_id]
             linked_criteria = [
-                criteria_by_id[criterion_id]
-                for criterion_id in item.acceptance_criteria
+                criteria_by_id[criterion_id] for criterion_id in item.acceptance_criteria
             ]
             prompt_lines = [
                 f"Specification: {spec.title} ({spec.id})",
@@ -229,9 +225,7 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
                     "verification_evidence": None,
                     "specification_id": spec.id,
                     "specification_task_id": specification_task_id,
-                    "depends_on": [
-                        task_ids[dependency] for dependency in item.depends_on
-                    ],
+                    "depends_on": [task_ids[dependency] for dependency in item.depends_on],
                     "acceptance_criteria": list(item.acceptance_criteria),
                 }
             )
@@ -250,5 +244,8 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
             for item in created
         ],
         "execution_started": False,
-        "note": "Tasks added to the ledger. No worker was launched and no project files were changed.",
+        "note": (
+            "Tasks added to the ledger. No worker was launched and no project files "
+            "were changed."
+        ),
     }
