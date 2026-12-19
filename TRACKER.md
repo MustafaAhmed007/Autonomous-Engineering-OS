@@ -4,7 +4,7 @@ Last updated: 2026-12-19
 Repository: `MustafaAhmed007/Autonomous-Engineering-OS`  
 Active branch: `feat/m1-reliable-task-store`  
 Pull request: [#1](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/pull/1) — open, draft, unmerged  
-Latest implementation head at update: `b574946b751f3d9b2c600973215f61f38f7856c0`
+Latest implementation head at update: `cb7b528773a31f33b2f9ee02150dcfa3bb1fc972`
 
 This is the operational source of truth for remaining work. A checkbox is completed only when its acceptance evidence is recorded in `MILESTONE_LEDGER.md`. User-run Windows checks are labelled USER-REPORTED; CI checks are labelled CI-VERIFIED. Implementation alone is not acceptance.
 
@@ -110,7 +110,7 @@ Acceptance: worker success alone never completes a task; verifier evidence is re
 
 - [x] Implement conservative Git worktree create/list/remove; dirty root and dirty worktree are refused, removal is non-forced and preserves branch.
 - [ ] Define safe workspace cleanup and rollback beyond clean worktree removal; preserve untracked/modified user files.
-- [ ] Run worktree integration tests on Windows and Linux; CI pending.
+- [ ] Run worktree integration tests on Windows and Linux; CI run `50494134962` is in progress after correcting the pytest fixture to reuse its existing `tmp_path`.
 - [ ] Add process-tree tracking and document Windows containment limits.
 - [ ] Add explicit path allowlists and denylist for dangerous commands/targets.
 - [ ] Add secret redaction and ensure credentials are never written to task prompts/logs.
@@ -171,3 +171,12 @@ Do not implement unattended desktop control, personal browser profile reuse, aut
 - [x] Tests cover create/list/remove, branch preservation, dirty-root refusal, dirty-worktree preservation, approval and path-safe task IDs.
 - [ ] Validate worktree tests and full 8-job CI matrix; latest run `50494043745` is in progress.
 - [ ] User Windows acceptance for scheduler, verifier and worktree batch remains required.
+
+
+## Latest integrated MVP work (2026-12-19)
+
+- Scheduler: `aeo task ready` reports runnable/blocked/active/completed tasks without execution.
+- Verifier: `aeo task check <task_id>` runs configured checks after interactive approval; pass-only completion and local reports.
+- Worktrees: `aeo worktree create|list|remove` with clean-root/clean-removal safeguards and preserved branches.
+- CI run `50494043745` exposed a test fixture issue (pytest already creates `tmp_path`); fixed by using `mkdir(..., exist_ok=True)` in `cb7b528`. Latest full matrix run: `50494134962`, currently in progress.
+- No CI or Windows acceptance is claimed for the latest integrated batch until the full matrix is green.
