@@ -44,7 +44,9 @@ def test_build_invocation_rejects_empty_prompt(
         antigravity.build_invocation(prompt, tmp_path)
 
 
-def test_build_invocation_rejects_unknown_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_build_invocation_rejects_unknown_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(antigravity, "resolve_executable", lambda command: "agy")
     with pytest.raises(AEOError, match="Unsupported Antigravity mode"):
         antigravity.build_invocation("prompt", tmp_path, mode="unsafe")
