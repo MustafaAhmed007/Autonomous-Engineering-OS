@@ -57,8 +57,8 @@ The goal is **not another coding chatbot**. It is a control plane around coding 
 | Persistent specifications | Versioned `.aeo/specifications/` records with duplicate and unsafe-ID rejection |
 | Dependency planning | Read-only dependency-ordered plans with cycle rejection and deterministic ordering |
 | Persistent planning workflow | CLI commands implemented; Windows/CI acceptance pending |
-| Independent verification pipeline | Basic manual evidence-based task verification exists; automated verification pipeline is pending |
-| Git worktree isolation | Planned |
+| Independent verification pipeline | Configured argv-only checks, bounded timeouts, persisted reports and pass-only completion |
+| Bounded orchestration | `aeo task execute` runs a disclosed, approval-gated worker → verifier → repair sequence with attempt and elapsed-time budgets |\n| Git worktree isolation | Implemented; source-tree separation only, not a security boundary |
 | Browser and desktop automation | Planned |
 | Production security hardening | Not complete |
 
@@ -105,7 +105,7 @@ AEO control plane
                  Evidence and human review
 ```
 
-The architecture is deliberately staged. The current implementation does not yet provide every box in this diagram as an integrated end-to-end workflow.
+The architecture is deliberately staged. The integrated `aeo task execute` path now runs a bounded worker → independent verifier → repair cycle. Browser and desktop automation, secure isolation, and full release hardening remain outside the current implementation.
 
 ## Requirements
 
