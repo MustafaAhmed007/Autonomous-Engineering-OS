@@ -51,3 +51,8 @@ This is bounded orchestration, not autonomous permission escalation. Every worke
 ## Worker cancellation boundary
 
 Cancellation requests are bound to the active task/run ID. The AEO process holding the direct child process handle performs termination; the separate CLI does not kill an arbitrary PID. The owner allows five seconds for graceful exit before killing the direct child. This does not contain or reliably terminate child descendants, detached processes or external effects. Treat cancellation as best-effort; inspect processes, repository changes and external systems before retrying.
+
+
+## Browser inspection boundary
+
+The optional `aeo browser inspect` command requires interactive `BROWSER` approval and launches headless Chromium in a new, non-persistent context. It does not load the user's profile, store browser state, expose click/form/download actions, or intentionally reuse credentials. URL checks allow HTTP/HTTPS only and reject embedded credentials, localhost and non-public IP resolutions; each routed request is checked again. DNS can change between validation and the browser's own connection, so this is not an SSRF-proof boundary or a network sandbox. Navigation can trigger server-side effects even for GET requests. Inspect only trusted public URLs. Browser support is not a secure isolation mechanism.
