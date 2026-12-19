@@ -171,3 +171,23 @@
 - Every job passed **113 tests**, Ruff lint, Ruff format check and compilation.
 - The passing tests include automatic managed worktree creation/reuse, worker and verifier execution in the same task worktree, no artifact leakage into the control checkout, disabled-execution preflight and dependency-block preflight.
 - This is GitHub-hosted Windows/Linux CI evidence. It does not replace acceptance on the user's own Windows machine. Non-empty local audit exercise, current-head local install/CLI validation and final threat-model review remain open.
+
+
+## 2026-12-19 — final Windows acceptance and release documentation reconciliation
+
+- User pulled branch head `8bc94b7b603ea22fcca6a7ec5db09a3b0da5d3f9` on Windows 11 and supplied the acceptance output.
+- User-reported local results at that exact head: editable development install succeeded; `python -m compileall -q src tests` succeeded; `python -m pytest` reported **113 passed**; Ruff lint passed; Ruff format check passed (39 files); CLI version and task execute/run/check/worktree/browser help checks succeeded; Git working tree was clean.
+- A separate audit smoke initialized a disposable workspace, created one task event, and verified `valid=true`, `events=1`. This closes the earlier non-empty audit smoke gap for the user's Windows environment.
+- A sanitized environment inventory was generated locally at `.aeo/acceptance-20261219-233202/environment.json`. Its field-level contents were not available for independent inspection in this review; M0 remains partial until the owner reviews it and records a redacted summary. The raw inventory must not be committed to this public repository.
+- CI evidence remains run **50520509413**, exact code commit `76e34ab3d6d8629ae61d39b455c4cae3963356ec`: all 8 Windows/Ubuntu × Python 3.11–3.14 jobs passed, each with 113 tests, Ruff lint, Ruff format and compilation. Subsequent commits through `8bc94b7` were documentation-only.
+- Static source review was recorded in `docs/SECURITY_REVIEW.md`. Decision: conditional acceptance for supervised use on trusted projects only. Not approved for untrusted code, unattended operation, production credentials or production deployment. The review is not a penetration test or OS sandbox validation.
+- Reconciled README, tracker, roadmap and architecture against the implemented state. Added `docs/RELEASE_ACCEPTANCE.md` with the remaining Windows-local process/worktree checks and owner release criteria.
+- Claude Code's live smoke is formally deferred for this MVP because the local CLI did not confirm authentication. The adapter and auth-status probe remain implemented; no credentials are requested or recorded.
+- Native Windows desktop automation and automatic prerequisite-branch integration remain explicit MVP deferrals, not claimed capabilities.
+- PR #1 remains open, draft and unmerged. No merge, deployment, execution-policy relaxation or unattended mode was enabled.
+
+### Remaining release gates
+
+1. Review the local environment inventory field-by-field and retain a sanitized summary; keep raw machine identifiers private.
+2. Run the Windows process/worktree acceptance tests listed in `docs/RELEASE_ACCEPTANCE.md` on the final branch head.
+3. Retain a sanitized local evidence pack and have the repository owner explicitly decide whether to promote the PR from draft and merge it.
