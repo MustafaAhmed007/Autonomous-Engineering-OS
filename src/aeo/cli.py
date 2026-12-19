@@ -37,6 +37,7 @@ from aeo.verification import run_verification
 from aeo.worktrees import (
     create_task_worktree,
     ensure_task_worktree,
+    get_task_worktree,
     list_task_worktrees,
     remove_task_worktree,
 )
@@ -313,7 +314,13 @@ def main(argv: list[str] | None = None) -> int:
                 if input("Type VERIFY to approve these checks: ").strip() != "VERIFY":
                     print("Verification cancelled.")
                     return 2
-                report = run_verification(workspace, args.task_id, approved=True)
+                execution_root = get_task_worktree(workspace, args.task_id)
+                report = run_verification(
+                    workspace,
+                    args.task_id,
+                    approved=True,
+                    execution_root=execution_root,
+                )
                 print(json.dumps(report, indent=2))
                 return 0 if report["status"] == "passed" else 1
             if args.task_command == "retry":
