@@ -1,71 +1,97 @@
 # Architecture
 
-## Design principles
-1. Worker-agnostic core: orchestration must not depend on one vendor or model.
-2. Deterministic verification: test runners and browser assertions provide evidence; model confidence is not evidence.
-3. Least privilege: workers receive only the workspace and credentials needed.
-4. Human-controlled risk: destructive operations, deployments, migrations, purchases and credential changes require explicit authorization.
-5. Recoverability: state transitions and runs are recorded.
-6. Honest status: implemented, documented and tested capabilities are reported separately.
+## Product boundary
 
-## Initial component boundaries
-- CLI: commands and interactive approval.
-- Workspace store: versioned config, task ledger, run records and reports.
-- Worker adapters: command construction, health checks, timeout and result normalization.
-- Orchestrator: dependency-aware launch guard plus bounded worker → verifier → repair cycle; attempt and elapsed-time budgets are enforced across worker and verifier command timeouts.
-- Verifier: build/test/security/browser evidence (planned).
-- Integrations: Git, Playwright MCP and Windows UI Automation (planned).
+Autonomous Engineering OS (AEO) is a local-first control plane for supervised AI-assisted software engineering. It coordinates external coding workers and deterministic verification commands. It is not a model, a secure sandbox, a background service or an autonomous production deployment system.
+
+## Design principles
+
+1. Worker-agnostic core: provider-specific command syntax and response parsing stay in adapters.
+2. Deterministic verification: worker self-report is never sufficient evidence of completion.
+3. Least privilege: use trusted commands, minimal credentials and disposable workspaces.
+4. Human-controlled risk: execution, verification, browser inspection, cancellation and retry require explicit interactive approval.
+5. Recoverability: state transitions and runs are recorded; interrupted work is not silently retried.
+6. Honest status: implemented, documented, CI-tested and user-local-tested capabilities are reported separately.
+
+## Components
+
+- **CLI:** workspace/task operations, interactive approvals, status and reports.
+- **Workspace store:** versioned configuration, task ledger, run records and verification reports.
+- **Audit:** metadata-only JSONL event stream with cross-process lock, sequence numbers and SHA-256 hash chain.
+- **Planner:** validated specifications, acceptance criteria, dependency graph and deterministic readiness planning.
+- **Worker registry/adapters:** Antigravity, Claude Code and Codex command construction, health checks and normalized results.
+- **Orchestrator:** dependency guard plus bounded worker → verifier → repair loop with attempt and elapsed-time budgets.
+- **Execution manager:** shell-free subprocess launch, bounded timeouts/output and cooperative direct-child cancellation.
+- **Worktree manager:** registered per-task Git branch/worktree creation, reuse and conservative removal.
+- **Verifier:** explicitly configured argv-only checks with a separate VERIFY approval, bounded timeouts and persisted reports.
+- **Browser inspection:** optional Playwright headless inspection in a fresh ephemeral context; read-only, bounded text output and route checks.
 
 ## Task lifecycle
-pending (dependencies satisfied) -> running -> awaiting_verification -> completed\nawaiting_verification -> failed (verification rejected) -> running (bounded, approved repair)\n\n`aeo task execute` requires one explicit interactive approval for the complete disclosed attempt/time budget. Each worker call also passes the existing execution-enabled and approval gates. A verifier failure is reduced to check names/status/return codes for repair feedback; raw command output is not added to the repair prompt.
 
-A task with dependencies cannot start until every referenced task is completed. A non-zero exit or timeout transitions to failed. A zero exit does not complete a task. Verification evidence is required.
+```text
+pending → running → awaiting_verification → completed
+                    |                       |
+                    +→ failed → running ----+
+                    |
+                    +→ cancelled
+
+running → interrupted → human-reviewed retry → pending
+```
+
+A task with dependencies cannot start until each dependency is marked completed. A zero worker exit code does not complete the task. Configured independent checks must pass.
+
+`aeo task execute` requires one explicit interactive approval for the disclosed attempt/time budget. The workspace execution flag and selected worker's enabled flag must also be true. Each worker invocation uses the existing execution gate. Verification commands are separately configured and execute with the current OS user's permissions.
+
+A failed verification is reduced to failed check names, statuses and return codes for repair feedback; raw command output is not injected into the repair prompt. The loop stops at its attempt or elapsed-time budget. Cancellation stops the loop without another repair attempt.
 
 ## Worker command boundary
-The initial adapter uses an executable plus argument array and never invokes a shell. Prompt placeholders are expanded as individual arguments. Worker processes inherit the current user's OS permissions; this is not a sandbox.
+
+Workers are launched using executable plus argument arrays and `shell=False`. Provider adapters do not add permission-bypass flags. Worker processes inherit the current user's OS permissions; a provider CLI's own sandbox mode does not prove the whole AEO process tree is contained.
 
 Before enabling a worker:
-- Verify executable path and version.
-- Inspect CLI help for exact invocation flags.
-- Configure only required flags.
-- Use a disposable clone or isolated VM.
-- Keep credentials out of prompts and logs.
-- Set a bounded timeout.
+- Verify executable path, version and provider CLI help.
+- Configure only necessary arguments and least-permissive mode.
+- Use a disposable clone or isolated VM for higher-risk work.
+- Keep credentials out of prompts, logs and repository files.
+- Set bounded timeouts and attempt budgets.
 
-## Planned evolution
-The first implementation is intentionally small and dependency-light. Scheduling, MCP transport, model routing, GUI control and background execution follow only after contracts and acceptance tests exist.
+## Task worktree boundary
 
+The task worktree manager creates a branch and directory under `.aeo/worktrees/<task_id>`. The approved execution path preflights worker, task status and dependencies, then creates or reuses a registered worktree. Worker and verifier run in that same worktree; task state, run records, reports and audit remain in the control workspace. The path is validated against Git's registered worktree list and the orchestrated path does not fall back to the control checkout.
 
-## Dependency scheduler and verifier
+Worktrees are retained for review. Creation requires a clean repository root, safe task identifier and unused destination. Removal requires approval, refuses dirty worktrees and preserves the branch. Git worktrees isolate checked-out source trees only; they do not isolate filesystem, process, network, registry or credentials.
 
-- `aeo task ready` computes runnable, blocked, active and completed task summaries from the ledger. It validates task IDs, dependency references and cycles. It is read-only and never launches workers.
-- `aeo task check <task_id>` runs configured `verification.commands` as argv arrays with `shell=False`, per-command timeouts (1–3600 seconds), bounded output, and a separate interactive `VERIFY` confirmation.
-- All configured checks must exit zero before the verifier calls the task completion transition. A failed or timed-out check writes a report but leaves the task in `awaiting_verification`; the bounded orchestrator records a failed-verification transition before a repair attempt.
-- Verification commands execute with the current user's OS permissions. Configure only trusted commands and use a disposable workspace. Reports may contain command output; inspect them for secrets before sharing.
+## Multi-task branch integration boundary
 
+Each task worktree starts from the control repository's current HEAD. The dependency scheduler prevents a task from starting before its prerequisites are completed, but AEO does not automatically commit, cherry-pick or merge prerequisite task branches. A dependent task therefore does not automatically inherit unintegrated prerequisite changes. The owner must review and explicitly integrate prerequisite work into the control branch before creating/running a dependent task that needs it.
 
-## Task worktree isolation
+## Process lifecycle and recovery
 
-The worktree manager creates one branch and working directory per task under `.aeo/worktrees/<task_id>`. The approved `aeo task execute` lifecycle creates or reuses this worktree before starting a worker. Both provider adapters and independent verification commands receive that same execution directory; task state, run records, reports and audit events remain in the control workspace. The worktree path is validated against Git's registered worktree list, and there is no fallback to the control workspace in the orchestrated path. Creation requires a clean repository root, a safe task identifier and an unused destination. Removal is non-forced, refuses dirty worktrees and preserves the branch. Worktrees are retained for review. The manager does not copy credentials or claim process/network/filesystem isolation. Git worktrees isolate checked-out files and branch state only.
+Worker stdout/stderr are spooled to temporary files and only bounded tails are persisted. This avoids waiting for pipe EOF when a child descendant inherits output handles. Spool disk usage is not hard-quota-limited.
 
+Cancellation requests are bound to the active task/run ID. The process owning the direct child handle polls for the request, attempts graceful termination, waits up to five seconds and then kills the direct child. This is not process-tree containment; descendants, detached processes and external effects may continue.
 
-## Multi-task graph integration boundary
-
-Each task worktree is created from the control repository's current `HEAD`. The dependency scheduler prevents a task from starting before its prerequisites are marked completed, but AEO does not automatically commit, cherry-pick or merge a prerequisite task's worktree branch into the control branch. Therefore, dependent tasks do not automatically inherit uncommitted changes from prerequisite worktrees. Before running a dependent task that needs prerequisite code, the owner must review and explicitly integrate the prerequisite branch into the control branch; the next task worktree is then based on that updated `HEAD`. AEO never performs this integration automatically.
+Recovery checks recorded orchestrator/worker PID liveness and marks eligible inactive runs interrupted. PID reuse and process races remain possible. Recovery never retries or marks a task complete. A human must inspect the workspace and explicitly approve retry with a rationale.
 
 ## Audit evidence
 
-The audit subsystem appends bounded metadata events to `.aeo/audit.jsonl` using a dedicated cross-process lock, sequence numbers and a SHA-256 previous-hash chain. `aeo audit list` displays recent events and `aeo audit verify` checks sequence continuity and hashes. The audit integration records task creation, manual completion, reviewed retry, worker-run completion, verification outcomes and bounded orchestration start/stop/completion. It does not yet claim complete coverage of every CLI or filesystem action. Hash chaining is tamper-evident, not tamper-proof against full-file rewrite by a local user.
+The audit subsystem appends bounded metadata events under a dedicated cross-process lock. Events contain sequence numbers, timestamps, event types, details, previous hash and SHA-256 event hash. `aeo audit verify` checks sequence continuity and event hashes.
 
+The log is tamper-evident, not tamper-proof: a local actor able to rewrite the complete file can recompute the chain. It has no remote anchor or signature. Event payloads must not contain prompts, tokens, credentials or raw worker output.
 
-## Cooperative worker cancellation
+## Browser inspection boundary
 
-- `aeo task cancel <task_id>` writes a cancellation request for the task's active run after an interactive confirmation.
-- The process that owns the `Popen` handle polls for that request, terminates its direct child, waits up to five seconds, then kills that direct child if needed. The owner—not the requesting CLI—performs process termination, avoiding arbitrary PID-based kill requests.
-- Cancellation transitions the task to `cancelled`, records a metadata event, and stops bounded orchestration without starting another repair attempt.
-- This is not process-tree containment. Descendants, detached processes, network requests and already-triggered external side effects may continue. Cancellation is best-effort and requires post-cancel inspection.
+`aeo browser inspect <url>` performs one read-only page inspection after interactive BROWSER approval. Playwright launches headless Chromium in a fresh non-persistent context with downloads disabled. The command does not load the user's profile or expose click, form-submit, upload or download actions. HTTP/HTTPS URLs are validated; localhost/non-public destinations and embedded credentials are rejected, and each routed request is checked again.
 
+DNS rebinding/time-of-check-to-time-of-use and GET-triggered server-side effects remain possible. Browser inspection is not an SSRF-proof boundary or a network sandbox. Inspect only trusted public URLs.
 
-## Optional Playwright browser inspection
+## Deferred capabilities
 
-`aeo browser inspect <url>` performs one read-only page inspection after interactive `BROWSER` approval. Playwright is an optional dependency. Each invocation creates a fresh headless Chromium browser context with downloads disabled and no persistent profile. A route guard validates HTTP/HTTPS URLs and blocks localhost/non-public IP destinations on each request. The result contains a bounded page-text excerpt, title, final URL and HTTP status. There is no click, form-submit, upload or download API. DNS rebinding and GET-triggered external effects remain possible; do not treat this feature as a sandbox or use it with untrusted URLs.
+- Native Windows desktop automation: deferred until an app allowlist, action-level consent, safe-stop/rollback contract and Windows acceptance exist.
+- Automatic prerequisite branch handoff: deferred; owner-controlled Git integration is required.
+- OS-level process/filesystem/network isolation and credential brokering: not implemented.
+- Unattended execution, automatic merge and production deployment: not in the supervised MVP scope.
+
+## Security review
+
+See [SECURITY.md](SECURITY.md), [SECURITY_REVIEW.md](SECURITY_REVIEW.md) and [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md) for the explicit threat boundary, review findings and remaining target-machine gates.
