@@ -52,3 +52,11 @@ The worktree manager creates one branch and working directory per task under `.a
 ## Audit evidence
 
 The audit subsystem appends bounded metadata events to `.aeo/audit.jsonl` using a dedicated cross-process lock, sequence numbers and a SHA-256 previous-hash chain. `aeo audit list` displays recent events and `aeo audit verify` checks sequence continuity and hashes. The audit integration records task creation, manual completion, reviewed retry, worker-run completion, verification outcomes and bounded orchestration start/stop/completion. It does not yet claim complete coverage of every CLI or filesystem action. Hash chaining is tamper-evident, not tamper-proof against full-file rewrite by a local user.
+
+
+## Cooperative worker cancellation
+
+- `aeo task cancel <task_id>` writes a cancellation request for the task's active run after an interactive confirmation.
+- The process that owns the `Popen` handle polls for that request, terminates its direct child, waits up to five seconds, then kills that direct child if needed. The owner—not the requesting CLI—performs process termination, avoiding arbitrary PID-based kill requests.
+- Cancellation transitions the task to `cancelled`, records a metadata event, and stops bounded orchestration without starting another repair attempt.
+- This is not process-tree containment. Descendants, detached processes, network requests and already-triggered external side effects may continue. Cancellation is best-effort and requires post-cancel inspection.
