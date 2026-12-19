@@ -1,0 +1,225 @@
+"""Core workspace and task operations. Standard-library only."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+STATE_DIR = ".aeo"
+CONFIG_FILE = "config.json"
+TASKS_FILE = "tasks.json"
+MAX_OUTPUT_CHARS = 20_000
+
+
+class AEOError(Exception):
+    """Expected operational error suitable for CLI display."""
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _read_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise AEOError(f"Cannot read valid JSON from {path}: {exc}") from exc
+
+
+def _write_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def state_path(workspace: Path) -> Path:
+    return workspace.resolve() / STATE_DIR
+
+
+def load_config(workspace: Path) -> dict[str, Any]:
+    config = _read_json(state_path(workspace) / CONFIG_FILE, None)
+    if config is None:
+        raise AEOError("AEO workspace not initialized. Run: aeo init")
+    if config.get("schema_version") != 1:
+        raise AEOError("Unsupported or missing config schema_version.")
+    return config
+
+
+def load_tasks(workspace: Path) -> list[dict[str, Any]]:
+    tasks = _read_json(state_path(workspace) / TASKS_FILE, [])
+    if not isinstance(tasks, list):
+        raise AEOError("Task ledger must be a JSON array.")
+    return tasks
+
+
+def save_tasks(workspace: Path, tasks: list[dict[str, Any]]) -> None:
+    _write_json(state_path(workspace) / TASKS_FILE, tasks)
+
+
+def init_workspace(workspace: Path) -> Path:
+    root = workspace.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    state = state_path(root)
+    state.mkdir(parents=True, exist_ok=True)
+    (state / "runs").mkdir(exist_ok=True)
+    (state / "reports").mkdir(exist_ok=True)
+    config_file, tasks_file = state / CONFIG_FILE, state / TASKS_FILE
+    if config_file.exists() or tasks_file.exists():
+        raise AEOError(f"Existing AEO state found in {state}; refusing to overwrite.")
+    config = {
+        "schema_version": 1,
+        "project_name": root.name,
+        "execution": {"enabled": False, "default_timeout_seconds": 1800},
+        "workers": {
+            "antigravity": {
+                "command": "agy",
+                "args": ["-p", "{prompt}"],
+                "enabled": False,
+                "timeout_seconds": 1800,
+            }
+        },
+    }
+    _write_json(config_file, config)
+    _write_json(tasks_file, [])
+    return state
+
+
+def doctor(workspace: Path) -> list[dict[str, str]]:
+    checks = [{
+        "name": "python",
+        "status": "ok" if sys.version_info >= (3, 11) else "fail",
+        "detail": sys.version.split()[0],
+    }]
+    git = shutil.which("git")
+    checks.append({
+        "name": "git",
+        "status": "ok" if git else "missing",
+        "detail": git or "Git was not found on PATH.",
+    })
+    try:
+        config = load_config(workspace)
+    except AEOError as exc:
+        checks.append({"name": "workspace", "status": "fail", "detail": str(exc)})
+        return checks
+    checks.append({"name": "workspace", "status": "ok", "detail": str(workspace.resolve())})
+    for name, worker in config.get("workers", {}).items():
+        command = str(worker.get("command", "")).strip()
+        found = shutil.which(command) if command else None
+        checks.append({
+            "name": f"worker:{name}",
+            "status": "ok" if found else "missing",
+            "detail": found or f"{command or 'No command configured'} not found on PATH.",
+        })
+    checks.append({
+        "name": "execution",
+        "status": "disabled" if not config.get("execution", {}).get("enabled") else "enabled",
+        "detail": "Execution is disabled by default.",
+    })
+    return checks
+
+
+def add_task(workspace: Path, title: str, prompt: str) -> dict[str, Any]:
+    if not title.strip() or not prompt.strip():
+        raise AEOError("Task title and prompt must not be empty.")
+    tasks = load_tasks(workspace)
+    now = utc_now()
+    task = {
+        "id": uuid.uuid4().hex[:10],
+        "title": title.strip(),
+        "prompt": prompt.strip(),
+        "status": "pending",
+        "created_at": now,
+        "updated_at": now,
+        "runs": [],
+        "verification_evidence": None,
+    }
+    tasks.append(task)
+    save_tasks(workspace, tasks)
+    return task
+
+
+def get_task(workspace: Path, task_id: str) -> dict[str, Any]:
+    for task in load_tasks(workspace):
+        if task.get("id") == task_id:
+            return task
+    raise AEOError(f"Task not found: {task_id}")
+
+
+def verify_task(workspace: Path, task_id: str, evidence: str) -> dict[str, Any]:
+    if not evidence.strip():
+        raise AEOError("Verification evidence must not be empty.")
+    tasks = load_tasks(workspace)
+    for task in tasks:
+        if task.get("id") == task_id:
+            if task.get("status") != "awaiting_verification":
+                raise AEOError("Only tasks awaiting verification can be marked complete.")
+            task["status"] = "completed"
+            task["verification_evidence"] = evidence.strip()
+            task["updated_at"] = utc_now()
+            save_tasks(workspace, tasks)
+            return task
+    raise AEOError(f"Task not found: {task_id}")
+
+
+def run_task(workspace: Path, task_id: str, worker_name: str, *, approved: bool = False) -> dict[str, Any]:
+    root = workspace.resolve()
+    config = load_config(root)
+    if config.get("execution", {}).get("enabled") is not True:
+        raise AEOError("Execution is disabled. Explicitly enable it in .aeo/config.json first.")
+    if not approved:
+        raise AEOError("Interactive approval is required before worker execution.")
+    worker = config.get("workers", {}).get(worker_name)
+    if not worker or worker.get("enabled") is not True:
+        raise AEOError(f"Worker is missing or disabled: {worker_name}")
+    command = str(worker.get("command", "")).strip()
+    executable = shutil.which(command) if command else None
+    if not executable:
+        raise AEOError(f"Worker executable not found on PATH: {command or '(empty)'}")
+    tasks = load_tasks(root)
+    task = next((item for item in tasks if item.get("id") == task_id), None)
+    if task is None:
+        raise AEOError(f"Task not found: {task_id}")
+    if task.get("status") not in {"pending", "failed"}:
+        raise AEOError(f"Task cannot run from status: {task.get('status')}")
+    raw_args = worker.get("args", [])
+    if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
+        raise AEOError("Worker args must be a list of strings.")
+    values = {"{prompt}": task["prompt"], "{task_id}": task["id"], "{workspace}": str(root)}
+    args = [values.get(arg, arg) for arg in raw_args]
+    timeout = int(worker.get("timeout_seconds", config["execution"].get("default_timeout_seconds", 1800)))
+    if not 1 <= timeout <= 86400:
+        raise AEOError("Worker timeout must be between 1 and 86400 seconds.")
+    run_id, started = uuid.uuid4().hex[:12], utc_now()
+    task["status"], task["updated_at"] = "running", started
+    save_tasks(root, tasks)
+    try:
+        result = subprocess.run(
+            [executable, *args], cwd=str(root), shell=False, capture_output=True,
+            text=True, timeout=timeout, check=False, env=os.environ.copy(),
+        )
+        status = "awaiting_verification" if result.returncode == 0 else "failed"
+        stdout, stderr, return_code = (result.stdout or "")[-MAX_OUTPUT_CHARS:], (result.stderr or "")[-MAX_OUTPUT_CHARS:], result.returncode
+    except subprocess.TimeoutExpired as exc:
+        status, stdout, stderr, return_code = "failed", str(exc.stdout or "")[-MAX_OUTPUT_CHARS:], f"Timed out after {timeout} seconds.", None
+    except OSError as exc:
+        status, stdout, stderr, return_code = "failed", "", str(exc), None
+    record = {
+        "run_id": run_id, "worker": worker_name, "started_at": started,
+        "finished_at": utc_now(), "status": status, "return_code": return_code,
+        "stdout": stdout, "stderr": stderr,
+    }
+    task["runs"].append(record)
+    task["status"], task["updated_at"] = status, utc_now()
+    save_tasks(root, tasks)
+    _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
+    return record
