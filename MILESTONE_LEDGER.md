@@ -4,7 +4,7 @@
 |---|---|---|---|
 | M0 repository creation | Complete | Public repository and Apache-2.0 license verified | None |
 | M0 machine audit | Pending | User has supplied Windows 11 / PowerShell 5.1 / Python environment context; current full hardware and dependency audit not yet captured | Run the documented M0 audit |
-| M1 foundation | In progress | User-reported Windows gate on d7d2edf: format, lint, 8 tests and compile passed. CI run 50483454426 on d7d2edf: 7/8 jobs passed; Ubuntu/Python 3.12 was in progress at last inspection. Recovery code now persists orchestrator/worker PIDs, adds explicit recover command, preserves run evidence and marks dead runs interrupted/review-required. An interactive retry command requires a rationale and separate RETRY confirmation before a task returns to pending. Four recovery/review tests added. | Validate new recovery commit locally; await complete CI matrix; assess PID-reuse/process-tree limitations |
+| M1 foundation | Complete | User-reported Windows acceptance on commit `46148cd79f24896587d85f08b300f9072a7ccac8`: Ruff format (12 files), Ruff lint, pytest (12 passed), and compileall all passed. GitHub Actions CI run `50484255454` for the same commit: all 8 Windows/Linux × Python 3.11–3.14 jobs passed tests, lint, formatting and compilation. PR #1 remains open and unmerged. Recovery uses conservative PID liveness checks; PID reuse and descendant-process containment remain documented limitations. | None for M1; limitations remain tracked for later hardening |
 | M2 worker adapters | Not started | — | Verify Antigravity CLI contract; then define adapters |
 | M3 engineering workflow | Not started | — | M1/M2 |
 | M4 browser/desktop | Not started | — | Select and verify integrations |
