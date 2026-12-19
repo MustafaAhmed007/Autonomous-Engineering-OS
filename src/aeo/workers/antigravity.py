@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aeo.core import AEOError
+from aeo.workers.contracts import WorkerResult, parse_antigravity_json
 
 SUPPORTED_OUTPUT_FORMATS = {"text", "json", "stream-json"}
 SUPPORTED_MODES = {"plan", "accept-edits", "auto"}
@@ -99,3 +100,11 @@ def build_invocation(
         mode=mode,
         output_format=output_format,
     )
+
+
+def parse_result(output: str) -> WorkerResult:
+    """Normalize and validate one Antigravity JSON print-mode response."""
+    try:
+        return parse_antigravity_json(output)
+    except ValueError as exc:
+        raise AEOError(str(exc)) from exc
