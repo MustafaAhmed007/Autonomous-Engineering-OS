@@ -284,6 +284,7 @@ This section is a snapshot and must be updated as new evidence is collected.
 - Active run metadata persisted before worker launch, including orchestrator PID and worker PID once started.
 - Explicit `aeo recover` command marks inactive running tasks `interrupted`; it never retries or completes them.
 - Recovery preserves run evidence and requires human review before any retry. Unknown worker PID at the launch boundary is explicitly recorded as uncertain.
+- `aeo task retry <task_id> --rationale "..."` requires an interactive `RETRY` confirmation and records the human decision before returning an interrupted task to pending; normal worker execution then requires a separate `RUN` approval.
 
 ### Evidence currently available
 
@@ -296,7 +297,7 @@ This section is a snapshot and must be updated as new evidence is collected.
 
 ### Not yet implemented or accepted
 
-- Recovery currently uses process liveness and a conservative review-required state; process-tree containment and PID-reuse-resistant process identity are not yet guaranteed.
+- Recovery currently uses process liveness and a conservative review-required state; process-tree containment and PID-reuse-resistant process identity are not yet guaranteed. A live but hung worker is not auto-killed or declared interrupted; a human must inspect it.
 - Fully verified Antigravity adapter contract.
 - Claude Code and Codex adapters.
 - Specification ingestion and task dependency graph.
