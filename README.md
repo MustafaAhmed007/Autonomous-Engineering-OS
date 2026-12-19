@@ -13,7 +13,7 @@
   <img alt="Status active development" src="https://img.shields.io/badge/status-active%20development-orange" />
 </p>
 
-> **Project status: active development — not production-ready.** The repository has a tested task-control foundation, provider adapters, and the first specification-planning primitives. The complete autonomous engineering lifecycle, secure execution isolation, browser/desktop automation, and release hardening are not yet implemented.
+> **Project status: active development — not production-ready.** The repository now includes specification planning, approval-gated worker execution, independent verification, bounded repair, managed task worktrees, cancellation and read-only browser inspection. Full autonomous multi-task branch integration, OS-level execution isolation, native desktop automation and release hardening remain incomplete.
 
 ---
 
@@ -56,12 +56,12 @@ The goal is **not another coding chatbot**. It is a control plane around coding 
 | Specification intake | Validated JSON specification intake with acceptance-criterion traceability |
 | Persistent specifications | Versioned `.aeo/specifications/` records with duplicate and unsafe-ID rejection |
 | Dependency planning | Read-only dependency-ordered plans with cycle rejection and deterministic ordering |
-| Persistent planning workflow | CLI commands implemented; Windows/CI acceptance pending |
+| Persistent planning workflow | Implemented; CI and user-reported Windows CLI smoke passed |
 | Independent verification pipeline | Configured argv-only checks, bounded timeouts, persisted reports and pass-only completion |
 | Bounded orchestration | `aeo task execute` runs an approval-gated worker → verifier → repair sequence with attempt and elapsed-time budgets |
 | Managed task execution | Creates/reuses a per-task Git worktree; worker and verifier run there; changes are retained for review |
 | Git worktree isolation | Source-tree separation only; not an OS security boundary |
-| Browser and desktop automation | Planned |
+| Browser and desktop automation | Read-only Playwright inspection implemented; native desktop control deferred |
 | Production security hardening | Not complete |
 
 ### Worker integration status
