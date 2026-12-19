@@ -115,9 +115,7 @@ def doctor(workspace: Path) -> list[dict[str, str]]:
     except AEOError as exc:
         checks.append({"name": "workspace", "status": "fail", "detail": str(exc)})
         return checks
-    checks.append(
-        {"name": "workspace", "status": "ok", "detail": str(workspace.resolve())}
-    )
+    checks.append({"name": "workspace", "status": "ok", "detail": str(workspace.resolve())})
     for name, worker in config.get("workers", {}).items():
         command = str(worker.get("command", "")).strip()
         found = shutil.which(command) if command else None
@@ -131,11 +129,7 @@ def doctor(workspace: Path) -> list[dict[str, str]]:
     checks.append(
         {
             "name": "execution",
-            "status": (
-                "disabled"
-                if not config.get("execution", {}).get("enabled")
-                else "enabled"
-            ),
+            "status": ("disabled" if not config.get("execution", {}).get("enabled") else "enabled"),
             "detail": "Execution is disabled by default.",
         }
     )
@@ -195,9 +189,7 @@ def run_task(
     root = workspace.resolve()
     config = load_config(root)
     if config.get("execution", {}).get("enabled") is not True:
-        raise AEOError(
-            "Execution is disabled. Explicitly enable it in .aeo/config.json first."
-        )
+        raise AEOError("Execution is disabled. Explicitly enable it in .aeo/config.json first.")
     if not approved:
         raise AEOError("Interactive approval is required before worker execution.")
     worker = config.get("workers", {}).get(worker_name)
@@ -214,9 +206,7 @@ def run_task(
     if task.get("status") not in {"pending", "failed"}:
         raise AEOError(f"Task cannot run from status: {task.get('status')}")
     raw_args = worker.get("args", [])
-    if not isinstance(raw_args, list) or not all(
-        isinstance(arg, str) for arg in raw_args
-    ):
+    if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
         raise AEOError("Worker args must be a list of strings.")
     values = {
         "{prompt}": task["prompt"],
