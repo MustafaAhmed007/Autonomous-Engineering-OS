@@ -687,11 +687,11 @@ def run_task(
                 )
                 stderr = (stderr + "\n" + detail)[-MAX_OUTPUT_CHARS:]
             elif time.monotonic() >= worker_deadline and status in {"failed", "interrupted"}:
-                detail = (
-                    f"Timed out after {timeout} seconds."
-                    if stop_confirmed
-                    else f"Timed out after {timeout} seconds; direct worker termination unconfirmed."
-                )
+                if stop_confirmed:
+                    detail = f"Timed out after {timeout} seconds."
+                else:
+                    detail = f"Timed out after {timeout} seconds; "
+                    detail += "direct worker termination unconfirmed."
                 stderr = (stderr + "\n" + detail)[-MAX_OUTPUT_CHARS:]
 
             if (
