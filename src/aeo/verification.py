@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -41,7 +42,7 @@ def run_verification(
     ):
         raise AEOError("Verification timeout budget must be a positive integer.")
     verification_deadline = (
-        __import__("time").monotonic() + timeout_budget_seconds
+        time.monotonic() + timeout_budget_seconds
         if timeout_budget_seconds is not None
         else None
     )
