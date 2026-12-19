@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from aeo import __version__
+from aeo.browser import inspect_url
 from aeo.audit import list_audit_events, verify_audit_log
 from aeo.core import (
     AEOError,
@@ -109,6 +110,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     worktree_remove.add_argument("task_id")
 
+    browser_parser = commands.add_parser("browser", help="Inspect public pages with Playwright.")
+    browser_commands = browser_parser.add_subparsers(dest="browser_command", required=True)
+    browser_inspect = browser_commands.add_parser("inspect", help="Open a public URL in an ephemeral read-only context.")
+    browser_inspect.add_argument("url")
+    browser_inspect.add_argument("--timeout-ms", type=int, default=15000)
+
     spec_parser = commands.add_parser("spec", help="Manage validated engineering specifications.")
     spec_commands = spec_parser.add_subparsers(dest="spec_command", required=True)
     spec_add = spec_commands.add_parser("add", help="Validate and store a JSON specification.")
@@ -195,6 +202,17 @@ def main(argv: list[str] | None = None) -> int:
                 result = remove_task_worktree(workspace, args.task_id, approved=True)
                 print(json.dumps(result, indent=2))
                 return 0
+
+        if args.command == "browser":
+            if not sys.stdin.isatty():
+                raise AEOError("Interactive terminal required; browser navigation is blocked.")
+            print("A fresh headless browser context will visit this public URL. GET requests may have external effects.")
+            if input("Type BROWSER to approve navigation: ").strip() != "BROWSER":
+                print("Browser navigation cancelled.")
+                return 2
+            result = inspect_url(args.url, approved=True, timeout_ms=args.timeout_ms)
+            print(json.dumps(result, indent=2))
+            return 0
 
         if args.command == "spec":
             if args.spec_command == "add":
