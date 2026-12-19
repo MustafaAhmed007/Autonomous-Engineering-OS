@@ -82,3 +82,12 @@
 - Worker and verification subprocess timeouts are capped by remaining orchestration budget. Existing subprocess and process-tree limitations remain; AEO does not claim secure isolation or guaranteed descendant termination.
 - Added audit events for verification outcomes and orchestration lifecycle. Added tests for success, failed verification followed by successful repair, attempt exhaustion and approval rejection.
 - GitHub Actions run `50502097549` on head `a2dc08316776a37defbebade4f47714091926e1a` passed all 8 Windows/Linux × Python 3.11–3.14 jobs; each matrix job ran 95 tests and passed Ruff lint, Ruff formatting and compilation. User-local Windows acceptance on the current head remains pending.
+
+
+## 2026-12-19 — cooperative worker cancellation
+
+- Added `request_task_cancel` and `aeo task cancel <task_id>`. The request is tied to the active run ID and requires interactive `CANCEL` confirmation.
+- The worker-owning process polls for the request and terminates its direct child, with a five-second graceful wait followed by direct-child kill. The separate CLI never kills a PID.
+- Cancelled runs transition to `cancelled`; bounded orchestration stops rather than attempting repair. Added a threaded cancellation test and metadata audit assertion.
+- Limitation: descendants, detached processes and external side effects are not contained or guaranteed to stop. This is cooperative best-effort cancellation, not a Windows Job Object or OS sandbox.
+- CI acceptance pending.
