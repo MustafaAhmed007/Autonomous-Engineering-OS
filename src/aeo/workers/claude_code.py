@@ -13,7 +13,7 @@ from pathlib import Path
 from aeo.core import AEOError
 from aeo.workers.contracts import WorkerCapabilities, WorkerHealth, WorkerResult
 
-VERSION_PATTERN = re.compile(r"(?<!\\d)(\\d+)\\.(\\d+)\\.(\\d+)(?!\\d)")
+VERSION_PATTERN = re.compile(r"(?<!\d)(\d+)\.(\d+)\.(\d+)(?!\d)")
 
 
 @dataclass(frozen=True)
@@ -30,16 +30,20 @@ def resolve_executable(command: str = "claude") -> str:
     return executable
 
 
-def build_invocation(prompt: str, workspace: Path, *, command: str = "claude") -> ClaudeInvocation:
+def build_invocation(
+    prompt: str, workspace: Path, *, command: str = "claude", mode: str = "plan"
+) -> ClaudeInvocation:
     if not prompt.strip():
         raise AEOError("Claude Code prompt must not be empty.")
     root = workspace.resolve()
     if not root.is_dir():
         raise AEOError(f"Claude Code workspace does not exist: {root}")
+    if mode not in {"plan", "acceptEdits", "auto", "default"}:
+        raise AEOError(f"Unsupported Claude Code permission mode: {mode}")
     executable = resolve_executable(command)
     return ClaudeInvocation(
         executable=executable,
-        args=("--print", prompt, "--permission-mode", "plan", "--output-format", "json"),
+        args=("--print", prompt, "--permission-mode", mode, "--output-format", "json"),
         cwd=root,
     )
 
