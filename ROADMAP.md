@@ -1,93 +1,80 @@
 # Roadmap
 
-Milestones are evidence-driven. Files existing or an agent reporting success do not prove completion.
+AEO is an evidence-driven, local-first engineering orchestration control plane. A feature is not accepted merely because code exists or an agent reports success. CI, Windows-local acceptance and external provider smoke tests are recorded separately.
 
 ## M0 — Environment and repository baseline
-- [x] Create public GitHub repository.
-- [x] Add Apache-2.0 license and governance baseline.
-- [ ] Audit Windows, PowerShell, CPU, RAM, GPU/VRAM, storage, Git, Python, Node, Antigravity, browser, WSL and Docker.
-- [ ] Clone repository into the designated local project directory.
-- [x] Run tests and CI on the target Windows environment: latest head `4e5fa51` passed 53 tests, Ruff lint/format and compileall (user-reported); CI run `50487778347` passed all 8 Windows/Linux × Python 3.11–3.14 jobs. Full M0 hardware/dependency audit remains open.
+- [x] Public repository, Apache-2.0 license and governance baseline.
+- [x] Windows 11 development checkout and repeatable Python virtual environment (user-reported).
+- [ ] Capture sanitized CPU, RAM, GPU/VRAM, free disk, OS, PowerShell, Git, Python, Node, package managers, browser, WSL, Docker and provider CLI inventory.
+- [ ] Store timestamped machine inventory without credentials or private machine identifiers.
 
-## M1 — Local control-plane foundation
-- [x] Python package and CLI foundation.
-- [x] Workspace initialization.
-- [x] JSON task ledger and explicit verification lifecycle.
-- [x] Worker execution disabled by default.
-- [x] Interactive approval, shell-free subprocess invocation and timeout.
-- [x] Add atomic JSON writes and cross-process ledger locking.
-- [x] Add concurrent task-creation and run-evidence tests.
-- [x] Verify baseline checks on Windows and supported Python versions (user-reported d7d2edf; 8 tests).
-- [x] Add conservative interrupted-run recovery and explicit `aeo recover` command.
-- [x] Add interactive human-reviewed retry with rationale and a separate execution approval.
-- [x] Validate recovery tests and full quality gate on Windows (user-reported: 12 passed; Ruff format/lint and compileall passed on `46148cd`).
-- [x] Confirm complete CI matrix on recovery commit (GitHub Actions run `50484255454`: 8/8 Windows/Linux jobs across Python 3.11–3.14 passed).
-- [x] Document PID reuse and child-process limitations; interrupted work remains review-required. Further hardening remains future work.
+## M1 — Reliable local control plane
+- [x] Python package, CLI, workspace initialization and JSON task ledger.
+- [x] Atomic JSON persistence and cross-process locks.
+- [x] Concurrent task creation/run-evidence protection.
+- [x] Execution disabled by default; per-run interactive approval; shell-free worker invocation.
+- [x] Interrupted-run detection and human-reviewed retry; never auto-retry or auto-complete.
+- [x] User Windows acceptance and 8-job CI evidence recorded in `MILESTONE_LEDGER.md`.
 
-## M2 — Worker adapters
-- [x] Capture Antigravity CLI 1.5.9 version and installed help contract (user-provided).
-- [x] Implement Antigravity print-mode invocation builder with plan-mode default, JSON output default, optional sandbox flag, and no permission bypass.
-- [x] Route AEO Antigravity runs through the dedicated adapter; retain generic worker support.
-- [x] Validate harmless print-mode invocation on Windows; CLI authenticated and returned exact expected response in JSON mode (user-reported smoke test).
-- [x] Run Windows quality gate after lock-file race fix: compileall, Ruff format, Ruff lint, and pytest (20 passed; user-reported on branch HEAD `771251a`).
-- [x] Add provider-neutral WorkerResult schema v1 and strict Antigravity JSON parser with bounded payload size and field validation.
-- [x] Persist normalized Antigravity results; malformed JSON and provider FAILED status fail the run safely.
-- [x] Fix adapter executable resolution bug exposed by GitHub Actions test.
-- [x] Current-head CI run `50486138818`: all 8 Windows/Linux × Python 3.11–3.14 jobs passed tests, lint, formatting and compilation.
-- [x] Implement Claude Code and Codex CLI adapters with plan/read-only invocation defaults, normalized result parsing, version probes and explicit authentication-status probes.
-- [x] Add provider-neutral worker capability and health data contracts; Antigravity, Claude Code and Codex expose capability declarations and health probes (new code awaiting CI and local acceptance).
-- [x] Add Claude JSON and Codex JSONL parsers; persist normalized result, worker version and capability declarations in run evidence.
-- [x] Live harmless Codex smoke on Windows: Codex CLI 0.172.0 returned exact `AEO_CODEX_SMOKE_OK` using `codex exec --json --sandbox read-only --cd .`; confirmed supported flags with `codex exec --help`.
-- [x] Current head `a26fd50`: user-reported Windows compileall, 53 pytest tests, Ruff lint, Ruff format and clean working tree; GitHub Actions run `50488124393` passed all 8 Windows/Linux × Python 3.11–3.14 jobs.
-- [ ] Live harmless Claude Code smoke: CLI 2.1.346 is installed, but `claude auth status` returned `loggedIn: false` and plan-only print returned `no_credential`; blocked pending normal user login. Never share credentials.
+## M2 — Provider-neutral worker adapters
+- [x] Antigravity, Claude Code and Codex invocation adapters and normalized result contracts.
+- [x] Safe plan/read-only invocation defaults; no permission-bypass flags.
+- [x] Antigravity harmless JSON smoke — user-reported pass.
+- [x] Codex harmless read-only smoke — user-reported pass.
+- [ ] Claude Code harmless plan smoke — blocked pending normal local authentication; explicitly defer if credentials are not configured.
+- [ ] Keep provider health checks secret-free and validate against supported CLI versions.
 
-## M3 — Engineering workflow
-- [x] Add validated specification intake with acceptance-criterion traceability (`src/aeo/planning.py`).
-- [x] Add dependency graph validation, deterministic topological ordering and cycle rejection.
-- [x] Add bounded retry-policy contract (1–5 attempts; elapsed-time ceiling).
-- [x] Add versioned specification persistence with schema validation and duplicate/unsafe-ID rejection (`src/aeo/specifications.py`).
-- [x] Add read-only `aeo spec add`, `list`, `show` and dependency-ordered `plan` commands.
-- [x] Validate specification persistence and CLI integration on Windows and CI: user-reported Windows acceptance on `4677107` (69 tests; compileall, Ruff lint/format, all specification CLI help commands; clean tree) and GitHub Actions run `50491935390` (8/8 Windows/Linux × Python 3.11–3.14 jobs passed).
-- [x] Execute planning tests on Windows: user-reported `7f3735f` acceptance passed compileall, 59 pytest tests, Ruff lint, Ruff format check (22 files formatted), and clean git status.
-- [x] Validate planning code in CI: run `50488592464` passed all 8 Windows/Linux × Python 3.11–3.14 jobs.
-- [ ] Integrate specification tasks into the task ledger with explicit traceability and lifecycle semantics (implementation added: `aeo spec enqueue`, idempotent materialization and dependency execution gate; Windows/CI acceptance pending).
-- [ ] Git branch/worktree isolation.
-- [x] Build/lint/test verification commands and bounded execution/repair orchestration.\n- [ ] Browser and desktop automation adapters.
+## M3 — Specification and task graph
+- [x] Specification schema, constraints, acceptance criteria and dependency validation.
+- [x] Deterministic topological order, cycle rejection and versioned persistence.
+- [x] PowerShell 5.1 UTF-8 BOM-compatible JSON intake.
+- [x] Idempotent task materialization with dependency/criteria traceability.
+- [x] Dependency execution guard and read-only readiness scheduler.
+- [x] User-reported Windows disposable CLI smoke for add/plan/enqueue/idempotence.
 
-## M4 — Browser and desktop
-- [ ] Playwright MCP integration and browser smoke tests.
-- [ ] Windows UI Automation integration.
-- [ ] Optional visual desktop adapter after benchmark and threat review.
-- [ ] Browser profile and credential isolation.
+## M4 — Browser and desktop automation
+- [x] Optional Playwright extra and headless Chromium inspection adapter.
+- [x] Fresh ephemeral browser context; no personal profile, downloads, clicks or form submissions.
+- [x] Explicit BROWSER approval and HTTP/HTTPS/public-destination URL checks.
+- [x] Bounded page-text extraction.
+- [ ] Current-head CI and browser policy regression tests pass.
+- [ ] User Windows optional Playwright install and local fixture smoke.
+- [ ] Native Windows desktop control is deferred from the current MVP. It requires a separate app allowlist, action-level consent model, rollback/stop contract and Windows-only acceptance; do not imply desktop actions are implemented.
 
-## M5 — Reliability and release
-- [ ] Checkpointing, recovery and rollback.
-- [ ] Audit log and evidence report.
-- [ ] Cost, token and runtime budgets.
-- [ ] Security and dependency audit.
-- [ ] End-to-end acceptance project in a disposable repository.
-- [ ] Release candidate and documented limitations.
+## M5 — Verification and orchestration
+- [x] Read-only dependency scheduler.
+- [x] Independent argv-only verification with shell disabled, explicit VERIFY approval, timeouts, reports and pass-only completion.
+- [x] Bounded worker → verifier → repair orchestration with attempt and elapsed-time budgets.
+- [x] Cooperative cancellation request tied to active task/run ID.
+- [x] File-backed worker output and bounded direct-child stop helper added to remove inherited-pipe wait risk.
+- [ ] Current-head CI and Windows acceptance for the latest process-I/O implementation.
+- [ ] Validate timeout, cancellation, descendant and interrupted-process behavior on Windows.
+
+## M6 — Workspaces, audit and security
+- [x] Git task worktree create/list/remove with approval, clean-root and clean-removal safeguards.
+- [x] Metadata-only append log with cross-process lock, sequence numbers and SHA-256 hash chain.
+- [x] Audit task lifecycle, worker approval/run, verification, orchestration, specification, recovery, cancellation and worktree events.
+- [ ] Verify expanded event coverage, append-failure behavior and audit integrity tests on current head.
+- [ ] Threat-model review of worker permissions, descendant processes, temporary output disk use, DNS rebinding and GET-triggered external effects.
+- [ ] Decide whether stronger OS-level containment is required before untrusted-code execution.
+- [ ] Never describe worktrees, Playwright or the AEO subprocess wrapper as a secure sandbox.
+
+## M7 — End-to-end acceptance and release
+- [ ] Disposable Git repository acceptance: specification → plan → enqueue → dependency guard → approved worker → independent verification.
+- [ ] Demonstrate failed verification → bounded repair → re-verification.
+- [ ] Demonstrate cancellation and crash recovery without automatic retry.
+- [ ] Produce a non-empty audit log, verify its hash chain and preserve a sanitized evidence report.
+- [ ] Review README, architecture, security, installation, configuration and troubleshooting docs.
+- [ ] Pass current-head Windows/Linux × Python 3.11–3.14 CI matrix.
+- [ ] Pass final user-local Windows acceptance on the same code head.
+- [ ] Prepare release candidate. Keep PR #1 open/draft/unmerged until explicit owner authorization.
 
 ## Definition of done
-1. Every acceptance criterion maps to a test or explicit inspection.
-2. Tests are executed in the target environment and results captured.
-3. No unresolved critical/high security findings.
-4. Documentation and configuration are updated.
-5. Rollback/recovery is documented for state-changing capabilities.
-6. Evidence is recorded in MILESTONE_LEDGER.md.
-
-
-## Current acceptance follow-up (2026-12-19)
-- [ ] Fix task-graph CI lint/format failures and confirm fresh matrix (fixes committed; CI run `50492730203` was in progress at last inspection).
-- [ ] Confirm Windows 11 quality gate after BOM compatibility and formatting fixes.
-- [ ] Run the disposable CLI graph smoke: BOM JSON import, dependency mapping, second enqueue idempotence, pending status, and no worker execution.
-- [ ] Complete M3 task graph acceptance and update `MILESTONE_LEDGER.md`.
-- [ ] Track all remaining milestones and blockers in [TRACKER.md](TRACKER.md).
-
-
-## Accelerated core workflow batch
-- [x] Read-only dependency scheduler and `aeo task ready` command (implementation; acceptance pending).
-- [x] Independent configured command verifier and interactive `aeo task check` command (implementation; acceptance pending).
-- [ ] Confirm scheduler/verifier tests, lint, formatting and compile across Windows/Linux Python 3.11–3.14.
-- [ ] Run consolidated Windows acceptance after the integrated batch.
-- [x] Add bounded worker → independent verifier → repair orchestration with explicit approval, attempt/time budgets and metadata audit events (CI acceptance pending).
+1. Each acceptance criterion maps to a deterministic test or documented inspection.
+2. No tests are marked passed without inspected CI or user-provided local output.
+3. No worker can bypass execution approval or independent verification.
+4. Retry, timeout and cancellation behavior is bounded and limitations are explicit.
+5. Browser/desktop actions cannot silently submit or mutate external systems.
+6. No unresolved critical/high security findings for the declared MVP threat model.
+7. Documentation, tracker and milestone ledger agree.
+8. PR merge remains a separate explicit owner decision.
