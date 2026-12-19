@@ -15,17 +15,17 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 | M1 — Reliable task store | Accepted | None for current scope |
 | M2 — Worker adapters | Implemented; Antigravity/Codex smoke reported; Claude unauthenticated | Claude harmless smoke after user login, or formally defer |
 | M3 — Specification and task graph | Implemented; Windows CLI smoke reported | Confirm current-head CI and final Windows gate |
-| M4 — Browser and desktop automation | Playwright inspection implemented; desktop control deferred | CI/browser tests; decide whether desktop control belongs in this release |
-| M5 — Verification and orchestration | Scheduler, verifier, bounded repair and cancellation implemented | Current-head CI; final Windows acceptance; process lifecycle review |
-| M6 — Isolation, audit and security | Worktrees and hash-chain audit implemented; expanded audit coverage added | CI, audit regression tests, threat-model review; no secure-sandbox claim |
+| M4 — Browser and desktop automation | Playwright inspection implemented; desktop control deferred | Windows Playwright runtime smoke; desktop remains a separate scope |
+| M5 — Verification and orchestration | Implemented; current CI passed | Final Windows acceptance and process lifecycle review |
+| M6 — Isolation, audit and security | Worktrees and expanded hash-chain audit implemented; CI passed | Windows acceptance and final threat-model review; no secure-sandbox claim |
 | M7 — End-to-end and release | Not accepted | Disposable end-to-end run, evidence pack, docs review, final acceptance and release decision |
 
 ## Active execution queue
 
-- [ ] **AEO-041 — Stabilize file-backed worker output and bounded cancellation.** Avoid waiting on inherited stdout/stderr pipes; preserve bounded persisted output; verify direct-child stop behavior and descendant limitation.
-- [ ] **AEO-042 — Pass current 8-job CI matrix.** Current commits have active CI runs; inspect the latest run and correct every failure before advancing.
-- [ ] **AEO-043 — Pass browser policy tests.** URL scheme, embedded credentials, localhost/private IP, DNS resolution and approval gate.
-- [ ] **AEO-044 — Add/verify browser runtime smoke.** Optional Playwright install and deterministic local fixture; no public website dependency in CI.
+- [x] **AEO-041 — Stabilize file-backed worker output and bounded cancellation.** Added inherited-pipe regression, bounded direct-child stop and late-cancellation race handling; current CI passed.
+- [x] **AEO-042 — Pass current 8-job CI matrix.** CI run 50505307306 passed all eight Windows/Linux × Python 3.11–3.14 jobs on 469b0b8; 111 tests per job plus Ruff lint, format and compile.
+- [x] **AEO-043 — Pass browser policy tests.** URL scheme, embedded credentials, localhost/private IP, DNS resolution, route guard, approval and ephemeral context lifecycle are covered by tests.
+- [ ] **AEO-044 — Verify real browser runtime on Windows.** Install the optional Playwright extra and Chromium, then perform an explicitly approved smoke against a trusted URL; CI currently tests the adapter with a fake Playwright API.
 - [ ] **AEO-045 — Complete current-head Windows acceptance.** User must run compileall, pytest, Ruff, CLI help, browser policy tests and audit verification after pulling the final code.
 - [ ] **AEO-046 — End-to-end disposable repository acceptance.** Intake → plan → enqueue → approved worker → independent verification → bounded repair; separately exercise cancellation and recovery.
 - [ ] **AEO-047 — Security and release review.** Check approval boundaries, output storage, audit limitations, worktree safety, URL routing and external side effects.
