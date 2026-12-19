@@ -156,3 +156,10 @@
 - Worktrees and branches are retained for review. No automatic cleanup, merge or deployment occurs.
 - Added a Git-backed end-to-end test asserting the artifact is created and verified in the task worktree and is absent from the control checkout.
 - This entry records the implementation change only. CI and user-local Windows acceptance must be inspected before marking it passed. Git worktrees provide source-tree separation, not OS-level sandboxing.
+
+
+## 2026-12-19 — dependency branch handoff boundary
+
+- Each task worktree starts from the control repository's current `HEAD`. Dependency status gating is implemented, but AEO does not automatically commit or merge prerequisite worktree changes into dependent branches.
+- Documented the required owner-controlled handoff: review and explicitly integrate the prerequisite branch into the control branch before creating/running a dependent task that needs those changes.
+- This remains a known M7 limitation; no automatic branch integration, commit, merge or deployment is claimed.
