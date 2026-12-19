@@ -53,9 +53,10 @@ The goal is **not another coding chatbot**. It is a control plane around coding 
 | Human approvals | Execution disabled by default; interactive `RUN` confirmation per task |
 | Worker adapters | Antigravity CLI, Claude Code and Codex CLI adapters implemented |
 | Normalized worker results | Provider-neutral result and capability contracts implemented |
-| Specification intake | Initial validated specification and acceptance-criterion models implemented |
-| Dependency planning | Dependency validation, cycle rejection and deterministic topological ordering implemented |
-| Persistent planning workflow | Not yet integrated into the CLI/orchestrator |
+| Specification intake | Validated JSON specification intake with acceptance-criterion traceability |
+| Persistent specifications | Versioned `.aeo/specifications/` records with duplicate and unsafe-ID rejection |
+| Dependency planning | Read-only dependency-ordered plans with cycle rejection and deterministic ordering |
+| Persistent planning workflow | CLI commands implemented; Windows/CI acceptance pending |
 | Independent verification pipeline | Basic manual evidence-based task verification exists; automated verification pipeline is pending |
 | Git worktree isolation | Planned |
 | Browser and desktop automation | Planned |
@@ -197,6 +198,49 @@ aeo task run <task-id> --worker antigravity
 
 A successful worker process does **not** automatically complete the task. The task moves to `awaiting_verification` so that evidence can be reviewed.
 
+## Specification workflow (planning only)
+
+AEO can store and inspect validated JSON specifications. This workflow is deliberately read-only: it does not create task-ledger entries, launch workers, or modify project files.
+
+Create `specification.json` with an ID, objective, acceptance criteria and tasks. Tasks can declare `depends_on` and acceptance-criterion references.
+
+```json
+{
+  "id": "sample-feature",
+  "title": "Deliver sample feature",
+  "objective": "Implement and verify a small feature",
+  "constraints": ["Do not change production systems"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "description": "Automated tests pass",
+      "verification": "python -m pytest exits with code 0"
+    }
+  ],
+  "tasks": [
+    {"id": "T-1", "title": "Design", "description": "Inspect and plan"},
+    {
+      "id": "T-2",
+      "title": "Implement",
+      "description": "Implement the approved change",
+      "depends_on": ["T-1"],
+      "acceptance_criteria": ["AC-1"]
+    }
+  ]
+}
+```
+
+Run these commands from an initialized AEO workspace:
+
+```powershell
+aeo spec add .\specification.json
+aeo spec list
+aeo spec show sample-feature
+aeo spec plan sample-feature
+```
+
+Specifications are stored under `.aeo\specifications\` as schema-versioned JSON. Existing specifications are never silently overwritten. Planning prints a deterministic dependency order; it does not execute tasks or start workers.
+
 ### Record verification evidence
 
 After independently reviewing the change and its test evidence:
@@ -295,6 +339,7 @@ These are point-in-time results for the recorded commit, not a guarantee about l
 │       ├── cli.py              # Command-line interface
 │       ├── core.py             # Workspace, task ledger and run control
 │       ├── planning.py         # Specification and dependency primitives
+│       ├── specifications.py   # Versioned specification persistence and planning
 │       └── workers/            # Provider adapters and result contracts
 ├── tests/                      # Unit and integration tests
 ├── docs/
