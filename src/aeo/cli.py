@@ -268,9 +268,7 @@ def main(argv: list[str] | None = None) -> int:
                     raise AEOError(
                         "Interactive terminal required; cancellation request is blocked."
                     )
-                print(
-                    "The AEO run owner stops its direct worker process; descendants may remain."
-                )
+                print("The AEO run owner stops its direct worker process; descendants may remain.")
                 if input("Type CANCEL to request cancellation: ").strip() != "CANCEL":
                     print("Cancellation request aborted.")
                     return 2
