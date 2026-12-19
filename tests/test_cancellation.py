@@ -6,7 +6,8 @@ import threading
 import time
 from pathlib import Path
 
-import aeo.core as core\nfrom aeo.audit import list_audit_events
+import aeo.core as core
+from aeo.audit import list_audit_events
 from aeo.core import add_task, init_workspace, load_tasks, request_task_cancel, run_task
 
 
