@@ -76,6 +76,20 @@ def execute_task(
         }
         attempts.append(attempt)
 
+        if worker_result["status"] == "cancelled":
+            outcome = {
+                "status": "cancelled",
+                "task_id": task_id,
+                "attempts": attempts,
+                "elapsed_seconds": round(time.monotonic() - started, 3),
+            }
+            record_audit_event(
+                root,
+                "orchestration.cancelled",
+                {"task_id": task_id, "attempt_count": len(attempts)},
+            )
+            return outcome
+
         if worker_result["status"] != "awaiting_verification":
             feedback = (
                 "The previous worker process did not complete successfully "
