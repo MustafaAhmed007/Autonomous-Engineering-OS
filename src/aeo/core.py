@@ -663,7 +663,11 @@ def run_task(
                     continue
 
             return_code = process.returncode if stop_confirmed else None
-            if process.poll() is not None and not cancelled and status not in {"failed", "interrupted"}:
+            if (
+                process.poll() is not None
+                and not cancelled
+                and status not in {"failed", "interrupted"}
+            ):
                 status = "awaiting_verification" if return_code == 0 else "failed"
             stdout = _read_output_tail(stdout_stream)
             stderr = _read_output_tail(stderr_stream)
@@ -678,7 +682,10 @@ def run_task(
                 detail = (
                     f"Timed out after {timeout} seconds."
                     if stop_confirmed
-                    else f"Timed out after {timeout} seconds; direct worker termination unconfirmed."
+                    else (
+                        f"Timed out after {timeout} seconds; "
+                        "direct worker termination unconfirmed."
+                    )
                 )
                 stderr = (stderr + "\\n" + detail)[-MAX_OUTPUT_CHARS:]
 
