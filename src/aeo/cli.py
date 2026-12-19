@@ -20,6 +20,12 @@ from aeo.core import (
     run_task,
     verify_task,
 )
+from aeo.specifications import (
+    build_plan,
+    list_specifications,
+    load_specification,
+    save_specification,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -60,6 +66,18 @@ def build_parser() -> argparse.ArgumentParser:
     verify_parser = task_commands.add_parser("verify", help="Complete a task with evidence.")
     verify_parser.add_argument("task_id")
     verify_parser.add_argument("--evidence", required=True)
+
+    spec_parser = commands.add_parser("spec", help="Manage validated engineering specifications.")
+    spec_commands = spec_parser.add_subparsers(dest="spec_command", required=True)
+    spec_add = spec_commands.add_parser("add", help="Validate and store a JSON specification.")
+    spec_add.add_argument("file", type=Path, help="Path to a specification JSON file.")
+    spec_commands.add_parser("list", help="List stored specifications.")
+    spec_show = spec_commands.add_parser("show", help="Display a stored specification.")
+    spec_show.add_argument("spec_id")
+    spec_plan = spec_commands.add_parser(
+        "plan", help="Print dependency-ordered plan; does not execute."
+    )
+    spec_plan.add_argument("spec_id")
     return parser
 
 
@@ -99,6 +117,61 @@ def main(argv: list[str] | None = None) -> int:
             }
             print(json.dumps(summary, indent=2))
             return 0
+
+        if args.command == "spec":
+            if args.spec_command == "add":
+                try:
+                    payload = json.loads(args.file.read_text(encoding="utf-8"))
+                except json.JSONDecodeError as exc:
+                    raise AEOError(f"Specification file is not valid JSON: {exc}") from exc
+                except OSError as exc:
+                    raise AEOError(f"Cannot read specification file {args.file}: {exc}") from exc
+                spec = save_specification(workspace, payload)
+                print(
+                    json.dumps(
+                        {"id": spec.id, "title": spec.title, "tasks": len(spec.tasks)},
+                        indent=2,
+                    )
+                )
+                return 0
+            if args.spec_command == "list":
+                print(json.dumps(list_specifications(workspace), indent=2))
+                return 0
+            if args.spec_command == "show":
+                spec = load_specification(workspace, args.spec_id)
+                print(
+                    json.dumps(
+                        {
+                            "id": spec.id,
+                            "title": spec.title,
+                            "objective": spec.objective,
+                            "constraints": list(spec.constraints),
+                            "acceptance_criteria": [
+                                {
+                                    "id": item.id,
+                                    "description": item.description,
+                                    "verification": item.verification,
+                                }
+                                for item in spec.acceptance_criteria
+                            ],
+                            "tasks": [
+                                {
+                                    "id": item.id,
+                                    "title": item.title,
+                                    "description": item.description,
+                                    "depends_on": list(item.depends_on),
+                                    "acceptance_criteria": list(item.acceptance_criteria),
+                                }
+                                for item in spec.tasks
+                            ],
+                        },
+                        indent=2,
+                    )
+                )
+                return 0
+            if args.spec_command == "plan":
+                print(json.dumps(build_plan(workspace, args.spec_id), indent=2))
+                return 0
 
         if args.command == "task":
             if args.task_command == "add":
