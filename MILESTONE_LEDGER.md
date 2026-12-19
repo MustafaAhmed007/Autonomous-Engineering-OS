@@ -64,3 +64,12 @@
 - GitHub Actions run `50494208377` for head `671bec1508a9255335bce27b69ad5cb259435d84` passed all 8 jobs: Windows/Linux × Python 3.11–3.14. Tests, Ruff lint, Ruff formatting and compile steps all passed. CI executed 85 tests in the matrix.
 - Earlier failures were resolved: `50494043745` identified the pytest tmp_path fixture initialization; `50494134962` identified unused parser variable and CLI line length. Fixes landed before the passing run.
 - CI acceptance covers the scheduler, verifier and worktree implementation. User-local Windows acceptance is still pending and must not be inferred from CI.
+
+
+## 2026-12-19 — local audit trail implementation
+
+- Added `src/aeo/audit.py`: append-only JSONL events, dedicated cross-process audit lock, sequence numbers, previous-hash chain and SHA-256 event hashes.
+- Integrated metadata-only events for task creation, manual completion, reviewed retry and worker-run completion. Prompts, credentials and worker output are excluded from these event payloads.
+- Added `aeo audit list --limit N` and `aeo audit verify`, plus tests for recording, bounded listing and tamper detection.
+- Security limitation: hash chaining detects edits but does not prevent an actor with local write access from rewriting the entire file and recomputing the chain. Coverage is currently limited to the listed task lifecycle events; this is not yet a complete audit of every operation.
+- Fresh CI and Windows local validation are pending. No passing result is claimed.
