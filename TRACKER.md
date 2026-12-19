@@ -14,9 +14,9 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 | M0 — Environment baseline | Partial | Capture a sanitized, timestamped machine/dependency inventory |
 | M1 — Reliable task store | Accepted | None for current scope |
 | M2 — Worker adapters | Implemented; Antigravity/Codex smoke reported; Claude unauthenticated | Claude harmless smoke after user login, or formally defer |
-| M3 — Specification and task graph | Implemented; Windows CLI smoke reported | Confirm current-head CI and final Windows gate |
-| M4 — Browser and desktop automation | Playwright inspection implemented; desktop control deferred | Windows Playwright runtime smoke; desktop remains a separate scope |
-| M5 — Verification and orchestration | Implemented; current CI passed | Final Windows acceptance and process lifecycle review |
+| M3 — Specification and task graph | Implemented; current-head CI and Windows quality gate passed | Full disposable Git workflow |
+| M4 — Browser and desktop automation | Playwright inspection accepted on Windows; desktop control deferred | None for browser-inspection MVP |
+| M5 — Verification and orchestration | Implemented; 111-test Windows acceptance passed | Disposable workflow and final process lifecycle review |
 | M6 — Isolation, audit and security | Worktrees and expanded hash-chain audit implemented; CI passed | Windows acceptance and final threat-model review; no secure-sandbox claim |
 | M7 — End-to-end and release | Not accepted | Disposable end-to-end run, evidence pack, docs review, final acceptance and release decision |
 
@@ -25,8 +25,8 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] **AEO-041 — Stabilize file-backed worker output and bounded cancellation.** Added inherited-pipe regression, bounded direct-child stop and late-cancellation race handling; current CI passed.
 - [x] **AEO-042 — Pass current 8-job CI matrix.** CI run 50505307306 passed all eight Windows/Linux × Python 3.11–3.14 jobs on 469b0b8; 111 tests per job plus Ruff lint, format and compile.
 - [x] **AEO-043 — Pass browser policy tests.** URL scheme, embedded credentials, localhost/private IP, DNS resolution, route guard, approval and ephemeral context lifecycle are covered by tests.
-- [ ] **AEO-044 — Verify real browser runtime on Windows.** Install the optional Playwright extra and Chromium, then perform an explicitly approved smoke against a trusted URL; CI currently tests the adapter with a fake Playwright API.
-- [ ] **AEO-045 — Complete current-head Windows acceptance.** User must run compileall, pytest, Ruff, CLI help, browser policy tests and audit verification after pulling the final code.
+- [x] **AEO-044 — Verify real browser runtime on Windows.** User ran Playwright 1.66.1 + Chromium headless against https://example.com after typing BROWSER; HTTP 200, title/text extracted, fresh context, persistent_profile=false.
+- [x] **AEO-045 — Complete current-head Windows quality acceptance.** User pulled 539067d; compileall, 111 pytest tests, Ruff lint, Ruff format, CLI help, browser help, audit verify and clean Git status all passed. Audit log was empty (0 events), so non-empty event exercise remains open.
 - [x] **AEO-046 — Add integrated specification-to-verification acceptance test.** CI verifies spec save → enqueue → approved worker → independent verifier → completed task and non-empty valid audit chain. A full Git-repository scenario and user-local recovery smoke remain release gates.
 - [ ] **AEO-047 — Security and release review.** Check approval boundaries, output storage, audit limitations, worktree safety, URL routing and external side effects.
 - [ ] **AEO-048 — Final documentation/ledger reconciliation and release candidate.** Keep PR draft/unmerged until all acceptance evidence exists and the owner explicitly authorizes merge.
@@ -79,7 +79,7 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] Bounded worker → verifier → repair orchestration with attempt/time budgets.
 - [x] Cooperative cancellation request tied to active task/run ID.
 - [x] Final process-I/O/cancellation regression tests and current-head CI passed (run 50505307306).
-- [ ] User-local Windows acceptance for process I/O and cancellation.
+- [x] User-local Windows quality acceptance at 539067d (111 tests); dedicated real worker cancellation smoke remains part of M7.
 - [x] Cancellation is explicitly not process-tree containment.
 
 ## M6 — Isolation, audit and security
