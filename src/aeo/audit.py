@@ -74,6 +74,9 @@ def record_audit_event(
     root = workspace.resolve()
     path = state_path(root) / AUDIT_FILE
     with _audit_lock(root):
+        integrity = verify_audit_log(root)
+        if not integrity["valid"]:
+            raise AEOError("Audit log integrity check failed; refusing to append.")
         previous = GENESIS
         if path.exists():
             lines = path.read_text(encoding="utf-8").splitlines()
