@@ -108,9 +108,15 @@ def check_authentication(command: str = "claude", *, timeout_seconds: int = 15) 
             detail=str(exc)[:2000],
         )
     try:
-        payload = json.loads(result.stdout or "{}")
+        payload = json.loads(result.stdout or "")
     except json.JSONDecodeError:
-        payload = {}
+        payload = None
+    if not isinstance(payload, dict):
+        return WorkerHealth(
+            provider="claude_code", status="unavailable", checked_at=checked_at,
+            executable=executable,
+            detail="Authentication status response was not valid JSON object data.",
+        )
     logged_in = result.returncode == 0 and payload.get("authMethod", "unknown") != "none"
     return WorkerHealth(
         provider="claude_code",
