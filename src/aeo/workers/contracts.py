@@ -45,17 +45,13 @@ def parse_antigravity_json(output: str) -> WorkerResult:
         raise ValueError("Antigravity JSON response has missing or unsupported status.")
     response = payload.get("response")
     if not isinstance(response, str):
-        raise ValueError(
-            "Antigravity JSON response must contain a string response field."
-        )
+        raise ValueError("Antigravity JSON response must contain a string response field.")
 
     conversation_id = payload.get("conversation_id")
     if conversation_id is not None and (
         not isinstance(conversation_id, str) or len(conversation_id) > 256
     ):
-        raise ValueError(
-            "Antigravity conversation_id must be a string of at most 256 characters."
-        )
+        raise ValueError("Antigravity conversation_id must be a string of at most 256 characters.")
 
     duration = payload.get("duration_seconds")
     if duration is not None and (
@@ -64,14 +60,10 @@ def parse_antigravity_json(output: str) -> WorkerResult:
         or not math.isfinite(duration)
         or duration < 0
     ):
-        raise ValueError(
-            "Antigravity duration_seconds must be a finite non-negative number."
-        )
+        raise ValueError("Antigravity duration_seconds must be a finite non-negative number.")
 
     turns = payload.get("num_turns")
-    if turns is not None and (
-        isinstance(turns, bool) or not isinstance(turns, int) or turns < 0
-    ):
+    if turns is not None and (isinstance(turns, bool) or not isinstance(turns, int) or turns < 0):
         raise ValueError("Antigravity num_turns must be a non-negative integer.")
 
     usage_payload = payload.get("usage")
@@ -90,9 +82,7 @@ def parse_antigravity_json(output: str) -> WorkerResult:
             value = usage_payload.get(key)
             if value is not None:
                 if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                    raise ValueError(
-                        f"Antigravity usage.{key} must be a non-negative integer."
-                    )
+                    raise ValueError(f"Antigravity usage.{key} must be a non-negative integer.")
                 usage[key] = value
 
     return WorkerResult(
