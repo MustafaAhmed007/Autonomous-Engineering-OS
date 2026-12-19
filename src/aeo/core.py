@@ -374,9 +374,7 @@ def run_task(
     if not worker or worker.get("enabled") is not True:
         raise AEOError(f"Worker is missing or disabled: {worker_name}")
     command = str(worker.get("command", "")).strip()
-    executable = shutil.which(command) if command else None
-    if not executable:
-        raise AEOError(f"Worker executable not found on PATH: {command or '(empty)'}")
+    executable: str | None = None
 
     with _state_lock(root):
         tasks = load_tasks(root)
@@ -399,6 +397,9 @@ def run_task(
             executable = invocation.executable
             args = list(invocation.args)
         else:
+            executable = shutil.which(command) if command else None
+            if not executable:
+                raise AEOError(f"Worker executable not found on PATH: {command or '(empty)'}")
             raw_args = worker.get("args", [])
             if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
                 raise AEOError("Worker args must be a list of strings.")
@@ -425,6 +426,7 @@ def run_task(
             "orchestrator_pid": os.getpid(),
             "worker_pid": None,
             "retry_requires_review": False,
+            "normalized_result": None,
         }
         task["status"], task["updated_at"] = "running", started
         task["active_run_id"] = run_id
@@ -434,7 +436,7 @@ def run_task(
 
     try:
         process = subprocess.Popen(
-            [executable, *args],
+            [executable or command, *args],
             cwd=str(root),
             shell=False,
             stdout=subprocess.PIPE,
@@ -463,6 +465,18 @@ def run_task(
             status = "awaiting_verification" if return_code == 0 else "failed"
             stdout = (stdout or "")[-MAX_OUTPUT_CHARS:]
             stderr = (stderr or "")[-MAX_OUTPUT_CHARS:]
+            if worker.get("adapter") == "antigravity" and return_code == 0:
+                from aeo.workers.antigravity import parse_result
+
+                try:
+                    normalized = parse_result(stdout)
+                    record["normalized_result"] = normalized.to_dict()
+                    if normalized.status != "success":
+                        status = "failed"
+                        stderr = (stderr + "\nAntigravity reported FAILED status.")[-MAX_OUTPUT_CHARS:]
+                except AEOError as exc:
+                    status = "failed"
+                    stderr = (stderr + f"\nResult validation failed: {exc}")[-MAX_OUTPUT_CHARS:]
         except subprocess.TimeoutExpired:
             process.kill()
             stdout, stderr = process.communicate()
