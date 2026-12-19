@@ -173,6 +173,28 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
                 raise AEOError(
                     f"Specification task materialization is incomplete or inconsistent: {spec.id}"
                 )
+            existing_task_ids = {task.get("id") for task in tasks}
+            for specification_task_id in order:
+                item = task_by_id[specification_task_id]
+                stored = existing_by_spec_id[specification_task_id]
+                expected_dependencies = {
+                    existing_by_spec_id[dependency]["id"]
+                    for dependency in item.depends_on
+                }
+                if (
+                    not isinstance(stored.get("id"), str)
+                    or stored["id"] not in existing_task_ids
+                    or stored.get("title") != item.title
+                    or stored.get("depends_on") != [
+                        existing_by_spec_id[dependency]["id"]
+                        for dependency in item.depends_on
+                    ]
+                    or stored.get("acceptance_criteria") != list(item.acceptance_criteria)
+                ):
+                    raise AEOError(
+                        "Specification task materialization is incomplete or inconsistent: "
+                        f"{spec.id}/{specification_task_id}"
+                    )
             return {
                 "specification_id": spec.id,
                 "created": False,
@@ -187,7 +209,14 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
                 "execution_started": False,
             }
 
-        task_ids = {task_id: uuid.uuid4().hex[:10] for task_id in order}
+        occupied_ids = {task.get("id") for task in tasks}
+        task_ids: dict[str, str] = {}
+        for task_id in order:
+            generated_id = uuid.uuid4().hex[:10]
+            while generated_id in occupied_ids:
+                generated_id = uuid.uuid4().hex[:10]
+            task_ids[task_id] = generated_id
+            occupied_ids.add(generated_id)
         now = utc_now()
         created: list[dict[str, Any]] = []
         for specification_task_id in order:
@@ -244,8 +273,5 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
             for item in created
         ],
         "execution_started": False,
-        "note": (
-            "Tasks added to the ledger. No worker was launched and no project files "
-            "were changed."
-        ),
+        "note": "Tasks added to the ledger. No worker was launched and no project files were changed.",
     }
