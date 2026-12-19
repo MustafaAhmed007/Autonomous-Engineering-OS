@@ -22,3 +22,10 @@ Never commit API keys, tokens, passwords, private keys, browser cookies, session
 
 ## Reporting a vulnerability
 Do not publish exploit details or secrets in a public issue. Contact the repository owner through a private GitHub security advisory or another private channel.
+
+
+## Independent verification commands
+
+The verifier runs only commands explicitly configured under `.aeo/config.json` → `verification.commands`. Each command is an argument array (not a shell string), has a bounded timeout, and requires an interactive `VERIFY` confirmation through the CLI. Every check must exit zero before the task can be marked completed. Failure or timeout records a local report and leaves the task awaiting verification.
+
+This is not a sandbox: verification commands run with the current user's operating-system permissions and can modify files or access the network. Configure only trusted checks (for example, project test/lint commands), use a disposable worktree, and inspect report output before sharing because it may contain secrets.
