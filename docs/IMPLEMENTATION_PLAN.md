@@ -158,7 +158,7 @@ Container or VM isolation must be verified against actual filesystem, process, n
 
 ### M2 — Worker adapter framework
 
-**Implementation status:** the Antigravity 1.5.9 adapter builds print-mode commands, defaults to plan mode and JSON output, supports an explicit optional sandbox flag, and is wired into the orchestrator. It never injects the permission-bypass flag. A harmless live Windows print-mode smoke test returned the exact expected response. The Windows quality gate passed with 20 tests after a concurrent lock-file initialization race was fixed. Response normalization/schema validation and current-HEAD CI confirmation remain outstanding.
+**Implementation status:** the Antigravity 1.5.9 adapter builds print-mode commands, defaults to plan mode and JSON output, supports an explicit optional sandbox flag, and is wired into the orchestrator. It never injects the permission-bypass flag. A harmless live Windows print-mode smoke test returned the exact expected response. The Windows quality gate passed with 20 tests after a concurrent lock-file initialization race was fixed. Provider-neutral WorkerResult schema v1 and strict Antigravity JSON parsing are now implemented and persisted in run evidence. Malformed payloads and provider-reported FAILED status fail the run safely. A current-HEAD CI rerun is pending after fixing the earlier adapter executable pre-check regression.
 
 **Deliverables**
 - Formal worker protocol and capability model.
@@ -166,12 +166,13 @@ Container or VM isolation must be verified against actual filesystem, process, n
 - Antigravity adapter verified against the installed CLI's actual version and help output.
 - Claude Code adapter.
 - Codex CLI adapter.
-- Normalized result contract, timeout behavior, error mapping and provider-specific policy.
+- [x] Versioned provider-neutral WorkerResult contract and Antigravity JSON normalization with bounded input, typed metadata validation and explicit provider failure mapping.
+- [ ] Timeout behavior, remaining provider-specific policies and health/capability contracts.
 - Credential handling guidance that avoids storing secrets in the repository.
 
 **Acceptance**
 - Each adapter has command-construction unit tests and a harmless smoke test.
-- Antigravity JSON responses are parsed into a versioned normalized result contract; malformed, truncated and unexpected payloads fail safely.
+- [x] Antigravity JSON responses are parsed into a versioned normalized result contract; malformed, oversized, and unexpected payloads fail safely.
 - Worker version and capabilities are recorded.
 - Missing credentials, missing executable, unsupported flags and non-zero exits fail safely.
 - No adapter bypasses approval or execution policy.
@@ -298,7 +299,8 @@ This section is a snapshot and must be updated as new evidence is collected.
 ### Not yet implemented or accepted
 
 - Recovery currently uses process liveness and a conservative review-required state; process-tree containment and PID-reuse-resistant process identity are not yet guaranteed. A live but hung worker is not auto-killed or declared interrupted; a human must inspect it.
-- Live Antigravity print-mode smoke test and verified JSON response schema; current adapter command construction is based on the user's installed 1.5.9 help output.
+- [x] Live Antigravity print-mode smoke test and normalized JSON response schema; live smoke is user-reported and parser behavior is unit-tested.
+- [ ] Current-HEAD CI rerun after correcting the adapter executable pre-check regression.
 - Claude Code and Codex adapters.
 - Specification ingestion and task dependency graph.
 - Autonomous scheduler and bounded repair loop.
@@ -335,5 +337,5 @@ AEO can be considered a release candidate only when:
 ## 11. Immediate next actions
 
 1. M1 acceptance evidence is complete on the feature branch; retain the documented PID-reuse and child-process limitations.
-2. Begin M2 by capturing the installed Antigravity CLI version and complete `agy --help` output; do not guess flags or behavior.
-3. Implement and test the Antigravity adapter contract before enabling any live worker execution.
+2. Continue M2 with Claude Code and Codex adapters plus capability/health contracts.
+3. Re-run full CI matrix and local Windows quality gate for the latest worker-result contract changes.
