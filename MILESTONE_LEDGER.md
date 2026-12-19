@@ -206,3 +206,12 @@
 - The 20-module AEO Ω scope is now the governing target. Module-level status and acceptance criteria are tracked in `TRACKER.md`; phase sequencing and release criteria are in `ROADMAP.md` and `docs/IMPLEMENTATION_PLAN.md`.
 - Evidence boundary: previous CI and Windows results belong to their recorded historical commits. They do not automatically validate this new branch head. All new code requires fresh current-head CI; local Windows, Antigravity, provider authentication, Docker/WSL sandbox, and desktop acceptance require actual target-environment evidence.
 - Completion is not declared by documentation or module registration. A module is complete only when implementation, deterministic tests, integration tests, failure-path tests, security review and relevant runtime acceptance are recorded. The full product is not release-ready until all applicable modules pass and the owner-local Windows acceptance pack is completed.
+
+
+## 2026-12-20 — P1 intake foundation implementation
+
+- Added `src/aeo/intake.py` with local-file intake, allowlisted file suffixes, configurable bounded file size, symlink refusal, SHA-256 content addressing, duplicate-content idempotency, metadata-only provenance, and integrity-checked reads.
+- Added `tests/test_intake.py` for round-trip, deduplication, unsupported types, size/empty-file rejection, tamper detection and symlink refusal where supported.
+- This is a bounded local-file intake slice only. PDF/image extraction, URL fetching, archive extraction, repository cloning, dashboard upload and malware scanning are not implemented by this slice.
+- Commit: `5e8835380a599c1ccad0741a7fd1f2d49b3f06c2` (implementation); `b1ea125a1777444ed43bd7d68c7f4da749f06829` (tests).
+- Acceptance: tests have been authored but not executed in this environment. A GitHub Actions run was not yet returned for the test commit. Status remains **implemented, unverified**; do not mark M1/Module 1 complete.
