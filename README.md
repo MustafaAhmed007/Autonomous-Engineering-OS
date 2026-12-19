@@ -430,3 +430,16 @@ aeo task check <task_id>
 ```
 
 The CLI requires typing `VERIFY`. Checks run as argv arrays without a shell. Every check must pass before AEO records completion; failure leaves the task awaiting verification and saves a report under `.aeo/reports/`. These commands run with the current user's OS permissions and are not sandboxed. Configure only trusted commands and inspect report output for secrets before sharing.
+
+
+## Isolated Git task worktrees
+
+AEO can create a separate Git branch and working directory for a task:
+
+```powershell
+aeo worktree list
+aeo worktree create <task_id>
+aeo worktree remove <task_id>
+```
+
+Creation and removal require an interactive confirmation. Creation refuses a dirty repository and an existing target path. Removal refuses a dirty task worktree and never force-removes files; the task branch is preserved. Worktrees are stored under the ignored `.aeo/worktrees/` directory. This provides Git working-tree separation, **not** an OS security sandbox: processes retain the user's permissions.
