@@ -34,7 +34,12 @@ from aeo.specifications import (
     save_specification,
 )
 from aeo.verification import run_verification
-from aeo.worktrees import create_task_worktree, list_task_worktrees, remove_task_worktree
+from aeo.worktrees import (
+    create_task_worktree,
+    ensure_task_worktree,
+    list_task_worktrees,
+    remove_task_worktree,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -376,7 +381,14 @@ def main(argv: list[str] | None = None) -> int:
                 if input("Type RUN to approve this execution: ").strip() != "RUN":
                     print("Execution cancelled.")
                     return 2
-                result = run_task(workspace, args.task_id, args.worker, approved=True)
+                execution_root = ensure_task_worktree(workspace, args.task_id, approved=True)
+                result = run_task(
+                    workspace,
+                    args.task_id,
+                    args.worker,
+                    approved=True,
+                    execution_root=execution_root,
+                )
                 print(json.dumps(result, indent=2))
                 return 0 if result["status"] == "awaiting_verification" else 1
 
