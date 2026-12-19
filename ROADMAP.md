@@ -7,7 +7,7 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Add Apache-2.0 license and governance baseline.
 - [ ] Audit Windows, PowerShell, CPU, RAM, GPU/VRAM, storage, Git, Python, Node, Antigravity, browser, WSL and Docker.
 - [ ] Clone repository into the designated local project directory.
-- [ ] Run tests and CI on the target Windows environment (M1 feature-branch Windows gate is now evidenced; broader M0 machine audit remains open).
+- [x] Run tests and CI on the target Windows environment for current M2 head `36daed5` (32 tests, Ruff lint/format, compileall; user-reported). Full M0 hardware/dependency audit remains open.
 
 ## M1 — Local control-plane foundation
 - [x] Python package and CLI foundation.
@@ -32,9 +32,10 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Run Windows quality gate after lock-file race fix: compileall, Ruff format, Ruff lint, and pytest (20 passed; user-reported on branch HEAD `771251a`).
 - [x] Add provider-neutral WorkerResult schema v1 and strict Antigravity JSON parser with bounded payload size and field validation.
 - [x] Persist normalized Antigravity results; malformed JSON and provider FAILED status fail the run safely.
-- [x] Fix adapter executable resolution bug exposed by GitHub Actions test; rerun current-HEAD CI pending.
+- [x] Fix adapter executable resolution bug exposed by GitHub Actions test.
+- [x] Current-head CI run `50486138818`: all 8 Windows/Linux × Python 3.11–3.14 jobs passed tests, lint, formatting and compilation.
 - [ ] Claude Code and Codex adapters.
-- [ ] Worker capability and health contracts.
+- [x] Add provider-neutral worker capability and health data contracts; Antigravity exposes declared capabilities and an executable/version health probe (new code awaiting CI and local acceptance).
 - [ ] Structured output parsing and per-worker policies.
 
 ## M3 — Engineering workflow
