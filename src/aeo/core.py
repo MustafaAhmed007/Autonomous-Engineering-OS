@@ -690,10 +690,7 @@ def run_task(
                 detail = (
                     f"Timed out after {timeout} seconds."
                     if stop_confirmed
-                    else (
-                        f"Timed out after {timeout} seconds; "
-                        "direct worker termination unconfirmed."
-                    )
+                    else f"Timed out after {timeout} seconds; direct worker termination unconfirmed."
                 )
                 stderr = (stderr + "\n" + detail)[-MAX_OUTPUT_CHARS:]
 
