@@ -52,8 +52,14 @@ def get_version(command: str = "claude", *, timeout_seconds: int = 10) -> str:
     executable = resolve_executable(command)
     try:
         result = subprocess.run(
-            [executable, "--version"], capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout_seconds, check=False, shell=False,
+            [executable, "--version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_seconds,
+            check=False,
+            shell=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise AEOError(f"Unable to inspect Claude Code version: {exc}") from exc
@@ -61,8 +67,7 @@ def get_version(command: str = "claude", *, timeout_seconds: int = 10) -> str:
     match = VERSION_PATTERN.search(output)
     if result.returncode != 0 or not match:
         raise AEOError(
-            "Claude Code --version failed or returned an unknown version: "
-            f"{output[-1000:]}"
+            f"Claude Code --version failed or returned an unknown version: {output[-1000:]}"
         )
     return ".".join(match.groups())
 
@@ -89,8 +94,11 @@ def check_health(command: str = "claude") -> WorkerHealth:
             provider="claude_code", status=status, checked_at=checked_at, detail=str(exc)[:2000]
         )
     return WorkerHealth(
-        provider="claude_code", status="ready", checked_at=checked_at,
-        executable=executable, version=version,
+        provider="claude_code",
+        status="ready",
+        checked_at=checked_at,
+        executable=executable,
+        version=version,
         detail="Executable and version probe succeeded; authentication was not checked.",
     )
 
@@ -101,13 +109,20 @@ def check_authentication(command: str = "claude", *, timeout_seconds: int = 15) 
     try:
         executable = resolve_executable(command)
         result = subprocess.run(
-            [executable, "auth", "status"], capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout_seconds,
-            check=False, shell=False,
+            [executable, "auth", "status"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_seconds,
+            check=False,
+            shell=False,
         )
     except (AEOError, OSError, subprocess.TimeoutExpired) as exc:
         return WorkerHealth(
-            provider="claude_code", status="unavailable", checked_at=checked_at,
+            provider="claude_code",
+            status="unavailable",
+            checked_at=checked_at,
             detail=str(exc)[:2000],
         )
     try:
@@ -116,7 +131,9 @@ def check_authentication(command: str = "claude", *, timeout_seconds: int = 15) 
         payload = None
     if not isinstance(payload, dict):
         return WorkerHealth(
-            provider="claude_code", status="unavailable", checked_at=checked_at,
+            provider="claude_code",
+            status="unavailable",
+            checked_at=checked_at,
             executable=executable,
             detail="Authentication status response was not valid JSON object data.",
         )
@@ -126,8 +143,11 @@ def check_authentication(command: str = "claude", *, timeout_seconds: int = 15) 
         status="ready" if logged_in else "unauthenticated",
         checked_at=checked_at,
         executable=executable,
-        detail="Authentication confirmed by CLI." if logged_in
-        else "CLI did not confirm an authenticated session; response details omitted.",
+        detail=(
+            "Authentication confirmed by CLI."
+            if logged_in
+            else "CLI did not confirm an authenticated session; response details omitted."
+        ),
     )
 
 
@@ -176,8 +196,11 @@ def parse_result(output: str) -> WorkerResult:
     ):
         raise AEOError("Claude Code duration_ms must be a non-negative number.")
     return WorkerResult(
-        provider="claude_code", status="success" if subtype == "success" else "failed",
-        response=response[:200_000], conversation_id=session_id,
+        provider="claude_code",
+        status="success" if subtype == "success" else "failed",
+        response=response[:200_000],
+        conversation_id=session_id,
         duration_seconds=(float(duration_ms) / 1000) if duration_ms is not None else None,
-        num_turns=turns, usage=usage,
+        num_turns=turns,
+        usage=usage,
     )
