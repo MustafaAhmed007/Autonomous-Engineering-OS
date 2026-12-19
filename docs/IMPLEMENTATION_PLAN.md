@@ -1,7 +1,7 @@
 # Autonomous Engineering OS — Implementation Plan
 
 **Document status:** Living implementation baseline  
-**Project status:** M1 foundation accepted; Antigravity invocation smoke-tested and Windows quality gate passed; M2 remains in progress pending response parsing, CI confirmation and additional adapters; project is not production-ready  
+**Project status:** M1 foundation accepted; Antigravity smoke-tested; current-head CI and Windows quality gates passed on `36daed5`; provider-neutral capability/health contracts and Antigravity availability probe are implemented after that validation point and await fresh acceptance; M2 remains in progress; project is not production-ready  
 **Primary target:** Windows 11 local workstation, with portable core where practical  
 **Initial worker:** Google Antigravity CLI, behind a worker adapter  
 **Future workers:** Claude Code, Codex CLI and other compatible coding agents  
@@ -158,7 +158,7 @@ Container or VM isolation must be verified against actual filesystem, process, n
 
 ### M2 — Worker adapter framework
 
-**Implementation status:** the Antigravity 1.5.9 adapter builds print-mode commands, defaults to plan mode and JSON output, supports an explicit optional sandbox flag, and is wired into the orchestrator. It never injects the permission-bypass flag. A harmless live Windows print-mode smoke test returned the exact expected response. The Windows quality gate passed with 20 tests after a concurrent lock-file initialization race was fixed. Provider-neutral WorkerResult schema v1 and strict Antigravity JSON parsing are now implemented and persisted in run evidence. Malformed payloads and provider-reported FAILED status fail the run safely. A current-HEAD CI rerun is pending after fixing the earlier adapter executable pre-check regression.
+**Implementation status:** the Antigravity 1.5.9 adapter builds print-mode commands, defaults to plan mode and JSON output, supports an explicit optional sandbox flag, and is wired into the orchestrator. It never injects the permission-bypass flag. A harmless live Windows print-mode smoke test returned the exact expected response. Provider-neutral WorkerResult schema v1 and strict Antigravity JSON parsing are implemented and persisted in run evidence. Malformed payloads and provider-reported FAILED status fail the run safely. The Windows gate on commit `36daed5` passed (32 tests, Ruff lint/format, compileall), and CI run `50486138818` passed all eight Windows/Linux × Python 3.11–3.14 jobs. New capability/health contracts and Antigravity availability probes were added afterward and still need fresh acceptance.
 
 **Deliverables**
 - Formal worker protocol and capability model.
@@ -167,14 +167,16 @@ Container or VM isolation must be verified against actual filesystem, process, n
 - Claude Code adapter.
 - Codex CLI adapter.
 - [x] Versioned provider-neutral WorkerResult contract and Antigravity JSON normalization with bounded input, typed metadata validation and explicit provider failure mapping.
-- [ ] Timeout behavior, remaining provider-specific policies and health/capability contracts.
+- [x] Provider-neutral capability and health data contracts; Antigravity capability declaration and executable/version availability probe (authentication is not inferred).
+- [ ] Timeout behavior and remaining provider-specific policies.
 - Credential handling guidance that avoids storing secrets in the repository.
 
 **Acceptance**
 - Each adapter has command-construction unit tests and a harmless smoke test.
 - [x] Antigravity JSON responses are parsed into a versioned normalized result contract; malformed, oversized, and unexpected payloads fail safely.
-- Worker version and capabilities are recorded.
-- Missing credentials, missing executable, unsupported flags and non-zero exits fail safely.
+- [ ] Worker version and capabilities are recorded in persisted run evidence (contract and Antigravity probes exist; orchestration integration remains pending).
+- Missing executable and version-probe failures are represented by explicit health states; authentication is not claimed by the current probe.
+- Unsupported flags and non-zero exits fail safely.
 - No adapter bypasses approval or execution policy.
 
 ### M3 — Planning and engineering orchestration
@@ -300,7 +302,7 @@ This section is a snapshot and must be updated as new evidence is collected.
 
 - Recovery currently uses process liveness and a conservative review-required state; process-tree containment and PID-reuse-resistant process identity are not yet guaranteed. A live but hung worker is not auto-killed or declared interrupted; a human must inspect it.
 - [x] Live Antigravity print-mode smoke test and normalized JSON response schema; live smoke is user-reported and parser behavior is unit-tested.
-- [ ] Current-HEAD CI rerun after correcting the adapter executable pre-check regression.
+- [x] Current-head CI run `50486138818` after correcting the adapter executable pre-check regression (8/8 matrix jobs passed on `36daed5`).
 - Claude Code and Codex adapters.
 - Specification ingestion and task dependency graph.
 - Autonomous scheduler and bounded repair loop.
@@ -337,5 +339,6 @@ AEO can be considered a release candidate only when:
 ## 11. Immediate next actions
 
 1. M1 acceptance evidence is complete on the feature branch; retain the documented PID-reuse and child-process limitations.
-2. Continue M2 with Claude Code and Codex adapters plus capability/health contracts.
-3. Re-run full CI matrix and local Windows quality gate for the latest worker-result contract changes.
+2. Finish Claude Code and Codex adapters after verifying their installed CLI help contracts; do not guess flags.
+3. Integrate worker capability/health metadata into run evidence and add provider-specific policy tests.
+4. Re-run full CI matrix and local Windows quality gate for the capability/health contract changes.
