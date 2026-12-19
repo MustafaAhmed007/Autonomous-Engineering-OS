@@ -60,7 +60,10 @@ def get_version(command: str = "claude", *, timeout_seconds: int = 10) -> str:
     output = (result.stdout or result.stderr).strip()
     match = VERSION_PATTERN.search(output)
     if result.returncode != 0 or not match:
-        raise AEOError(f"Claude Code --version failed or returned an unknown version: {output[-1000:]}")
+        raise AEOError(
+            "Claude Code --version failed or returned an unknown version: "
+            f"{output[-1000:]}"
+        )
     return ".".join(match.groups())
 
 
@@ -167,7 +170,9 @@ def parse_result(output: str) -> WorkerResult:
         raise AEOError("Claude Code num_turns must be a non-negative integer.")
     duration_ms = payload.get("duration_ms")
     if duration_ms is not None and (
-        isinstance(duration_ms, bool) or not isinstance(duration_ms, (int, float)) or duration_ms < 0
+        isinstance(duration_ms, bool)
+        or not isinstance(duration_ms, (int, float))
+        or duration_ms < 0
     ):
         raise AEOError("Claude Code duration_ms must be a non-negative number.")
     return WorkerResult(
