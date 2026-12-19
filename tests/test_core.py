@@ -1,6 +1,5 @@
 import json
 import sys
-from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
