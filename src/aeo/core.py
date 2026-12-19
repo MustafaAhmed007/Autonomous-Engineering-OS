@@ -488,8 +488,17 @@ def run_task(
     approved: bool = False,
     prompt_override: str | None = None,
     timeout_override: int | None = None,
+    execution_root: Path | None = None,
 ) -> dict[str, Any]:
+    """Run one approved worker; optional execution_root must be this task's managed worktree."""
     root = workspace.resolve()
+    execution_dir = root
+    if execution_root is not None:
+        from aeo.worktrees import get_task_worktree
+
+        execution_dir = Path(execution_root).resolve()
+        if execution_dir != get_task_worktree(root, task_id):
+            raise AEOError("Worker execution directory must be the registered task worktree.")
     config = load_config(root)
     if config.get("execution", {}).get("enabled") is not True:
         raise AEOError("Execution is disabled. Explicitly enable it in .aeo/config.json first.")
@@ -543,7 +552,7 @@ def run_task(
             if adapter_name == "antigravity":
                 invocation = adapter.build_invocation(
                     prompt,
-                    root,
+                    execution_dir,
                     command=command,
                     mode=worker.get("mode", "plan"),
                     output_format=worker.get("output_format", "json"),
@@ -553,12 +562,12 @@ def run_task(
                 if adapter_name == "claude_code":
                     invocation = adapter.build_invocation(
                         prompt,
-                        root,
+                        execution_dir,
                         command=command,
                         mode=worker.get("mode", "plan"),
                     )
                 else:
-                    invocation = adapter.build_invocation(prompt, root, command=command)
+                    invocation = adapter.build_invocation(prompt, execution_dir, command=command)
             worker_version = adapter.get_version(command)
             worker_capabilities = adapter.get_capabilities(command).to_dict()
             executable = invocation.executable
@@ -573,7 +582,7 @@ def run_task(
             values = {
                 "{prompt}": prompt,
                 "{task_id}": task["id"],
-                "{workspace}": str(root),
+                "{workspace}": str(execution_dir),
             }
             args = [values.get(arg, arg) for arg in raw_args]
         default_timeout = config["execution"].get("default_timeout_seconds", 1800)
@@ -602,6 +611,7 @@ def run_task(
             "normalized_result": None,
             "worker_version": worker_version,
             "worker_capabilities": worker_capabilities,
+            "execution_root": str(execution_dir),
         }
         task["status"], task["updated_at"] = "running", started
         task["active_run_id"] = run_id
@@ -628,7 +638,7 @@ def run_task(
         ):
             process = subprocess.Popen(
                 [executable or command, *args],
-                cwd=str(root),
+                cwd=str(execution_dir),
                 shell=False,
                 stdout=stdout_stream,
                 stderr=stderr_stream,
