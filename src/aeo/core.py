@@ -302,6 +302,9 @@ def add_task(workspace: Path, title: str, prompt: str) -> dict[str, Any]:
         }
         tasks.append(task)
         save_tasks(workspace, tasks)
+        from aeo.audit import record_audit_event
+
+        record_audit_event(workspace, "task.created", {"task_id": task["id"]})
         return task
 
 
@@ -325,6 +328,9 @@ def verify_task(workspace: Path, task_id: str, evidence: str) -> dict[str, Any]:
                 task["verification_evidence"] = evidence.strip()
                 task["updated_at"] = utc_now()
                 save_tasks(workspace, tasks)
+                from aeo.audit import record_audit_event
+
+                record_audit_event(workspace, "task.completed.manual", {"task_id": task_id})
                 return task
     raise AEOError(f"Task not found: {task_id}")
 
@@ -365,6 +371,9 @@ def resolve_interrupted_task(workspace: Path, task_id: str, rationale: str) -> d
                     break
             _write_json(run_path, run)
             save_tasks(workspace, tasks)
+            from aeo.audit import record_audit_event
+
+            record_audit_event(workspace, "task.retry.reviewed", {"task_id": task_id})
             return task
     raise AEOError(f"Task not found: {task_id}")
 
@@ -576,4 +585,11 @@ def run_task(
         task["active_run_id"] = None
         save_tasks(root, tasks)
         _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
+    from aeo.audit import record_audit_event
+
+    record_audit_event(
+        root,
+        "worker.run.finished",
+        {"task_id": task_id, "run_id": run_id, "worker": worker_name, "status": status},
+    )
     return record
