@@ -83,3 +83,11 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [ ] Run the disposable CLI graph smoke: BOM JSON import, dependency mapping, second enqueue idempotence, pending status, and no worker execution.
 - [ ] Complete M3 task graph acceptance and update `MILESTONE_LEDGER.md`.
 - [ ] Track all remaining milestones and blockers in [TRACKER.md](TRACKER.md).
+
+
+## Accelerated core workflow batch
+- [x] Read-only dependency scheduler and `aeo task ready` command (implementation; acceptance pending).
+- [x] Independent configured command verifier and interactive `aeo task check` command (implementation; acceptance pending).
+- [ ] Confirm scheduler/verifier tests, lint, formatting and compile across Windows/Linux Python 3.11–3.14.
+- [ ] Run consolidated Windows acceptance after the integrated batch.
+- [ ] Add bounded repair orchestration only after verification evidence and worktree isolation are accepted.
