@@ -13,7 +13,7 @@ from pathlib import Path
 from aeo.core import AEOError
 from aeo.workers.contracts import WorkerCapabilities, WorkerHealth, WorkerResult
 
-VERSION_PATTERN = re.compile(r"(?<!\\d)(\\d+)\\.(\\d+)\\.(\\d+)(?!\\d)")
+VERSION_PATTERN = re.compile(r"(?<!\d)(\d+)\.(\d+)\.(\d+)(?!\d)")
 
 
 @dataclass(frozen=True)
@@ -66,7 +66,7 @@ def get_version(command: str = "codex", *, timeout_seconds: int = 10) -> str:
 def get_capabilities(command: str = "codex") -> WorkerCapabilities:
     return WorkerCapabilities(
         provider="codex",
-        modes=("read-only", "workspace-write", "danger-full-access"),
+        modes=("read-only",),
         output_formats=("jsonl",),
         supports_sandbox=True,
         supports_cancellation=False,
@@ -142,6 +142,6 @@ def parse_result(output: str) -> WorkerResult:
     if thread_id is not None and (not isinstance(thread_id, str) or len(thread_id) > 256):
         raise AEOError("Codex thread_id must be a string of at most 256 characters.")
     return WorkerResult(
-        provider="codex", status=status, response="\\n".join(response_parts)[:200_000],
+        provider="codex", status=status, response="\n".join(response_parts)[:200_000],
         conversation_id=thread_id, usage=usage,
     )
