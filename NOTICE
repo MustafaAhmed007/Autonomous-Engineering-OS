@@ -1,9 +1,11 @@
 Autonomous Engineering OS (AEO)
-Copyright 2026 Mustafa Ahmed
+Copyright © 2026 Mustafa Ahmed, to the extent of rights owned by the repository owner.
 
-This project is licensed under the Apache License, Version 2.0.
-See the LICENSE file for the license text.
+The project is proprietary. No general license to use, reproduce, modify,
+distribute, or create derivative works is granted. See LICENSE.
 
 Third-party projects, names, logos, and trademarks referenced in documentation
 belong to their respective owners. References do not imply endorsement or
-that third-party code is included in this repository.
+that third-party code is included in this repository. Third-party components
+and contributions may carry separate ownership and license terms; those terms
+remain applicable to the relevant material.
