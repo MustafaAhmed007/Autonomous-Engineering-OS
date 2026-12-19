@@ -145,3 +145,14 @@
 - User ran `aeo browser inspect https://example.com`, explicitly typed `BROWSER`, and received HTTP 200, title `Example Domain`, extracted page text, `headless: true`, and `persistent_profile: false`. Real Windows browser runtime acceptance is therefore passed for headless read-only inspection.
 - Scope remains limited: no authenticated browser profile, clicking, form submission, downloads or other interaction APIs were validated.
 - Current-head Windows quality gate and browser smoke are user-reported and independently recorded here. Remaining release gates include a non-empty audit exercise, disposable Git end-to-end run (including repair/cancellation/recovery), final security review, environment inventory, and Claude adapter smoke or explicit deferral.
+
+
+## 2026-12-19 — managed worktree execution integration (acceptance pending)
+
+- Identified and fixed a lifecycle integration gap: worktree create/list/remove existed, but worker subprocesses and verifier commands still used the control workspace.
+- `aeo task execute` now creates or reuses `.aeo/worktrees/<task_id>` under the existing explicit EXECUTE approval. The path must be registered with Git; an unregistered path is rejected. The orchestrated path does not fall back to the control checkout.
+- Provider adapters and generic workers receive the task worktree as their execution directory. Independent verification runs in the same worktree. AEO task state, run records, reports and audit remain in the control workspace.
+- Direct `aeo task run` creates/reuses the task worktree after RUN approval; `aeo task check` verifies in that same registered worktree.
+- Worktrees and branches are retained for review. No automatic cleanup, merge or deployment occurs.
+- Added a Git-backed end-to-end test asserting the artifact is created and verified in the task worktree and is absent from the control checkout.
+- This entry records the implementation change only. CI and user-local Windows acceptance must be inspected before marking it passed. Git worktrees provide source-tree separation, not OS-level sandboxing.
