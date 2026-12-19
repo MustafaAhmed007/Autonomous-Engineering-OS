@@ -196,3 +196,30 @@ def test_recovery_with_unknown_worker_pid_requires_review(
     assert stored["status"] == "interrupted"
     assert "completion is unknown" in stored["recovery_note"]
     assert stored["runs"][-1]["retry_requires_review"] is True
+
+
+
+def test_interrupted_task_retry_requires_human_rationale_and_records_decision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aeo import core
+
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, "Reviewed retry", "retry only after review")
+    run_id = _mark_task_as_running(tmp_path, task["id"], owner_pid=900001, worker_pid=900002)
+    monkeypatch.setattr(core, "_pid_is_running", lambda pid: False)
+    core.recover_interrupted_runs(tmp_path)
+
+    with pytest.raises(AEOError, match="rationale is required"):
+        core.resolve_interrupted_task(tmp_path, task["id"], " ")
+
+    resolved = core.resolve_interrupted_task(
+        tmp_path, task["id"], "Reviewed workspace diff; safe to retry manually."
+    )
+    assert resolved["status"] == "pending"
+    assert resolved["human_resolution"]["decision"] == "retry"
+    run_file = json.loads(
+        (tmp_path / ".aeo" / "runs" / f"{run_id}.json").read_text(encoding="utf-8")
+    )
+    assert run_file["retry_requires_review"] is False
+    assert run_file["human_resolution"]["rationale"].startswith("Reviewed workspace")
