@@ -1,6 +1,6 @@
 # Security Policy and Threat Model
 
-AEO coordinates external coding agents and local tools. Those agents may read, write, execute programs, access networks, or use credentials available to the operating-system account. AEO is a privileged automation controller.
+AEO coordinates external coding agents and local tools. Those agents may read, write, execute programs, access networks, or use credentials available to the operating-system account. AEO is a privileged automation controller. Managed Git worktrees separate source trees but workers and verifiers still run as the same OS user. The orchestrated execution path validates the registered task worktree and refuses to fall back to the control workspace.
 
 ## Current controls
 - Worker execution disabled by default.
