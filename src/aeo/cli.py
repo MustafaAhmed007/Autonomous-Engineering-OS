@@ -22,6 +22,8 @@ from aeo.core import (
     verify_task,
 )
 from aeo.scheduler import build_schedule
+from aeo.orchestration import execute_task
+from aeo.planning import RetryPolicy
 from aeo.specifications import (
     build_plan,
     list_specifications,
@@ -73,6 +75,14 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser = task_commands.add_parser("run", help="Run a task with an enabled worker.")
     run_parser.add_argument("task_id")
     run_parser.add_argument("--worker", default="antigravity")
+
+    execute_parser = task_commands.add_parser(
+        "execute", help="Run, independently verify and boundedly repair a task."
+    )
+    execute_parser.add_argument("task_id")
+    execute_parser.add_argument("--worker", default="antigravity")
+    execute_parser.add_argument("--max-attempts", type=int, default=1)
+    execute_parser.add_argument("--max-elapsed-seconds", type=int, default=1800)
 
     retry_parser = task_commands.add_parser(
         "retry", help="Resolve an interrupted task for a reviewed retry."
@@ -282,6 +292,39 @@ def main(argv: list[str] | None = None) -> int:
                 task = verify_task(workspace, args.task_id, args.evidence)
                 print(f"Task {task['id']} marked completed with supplied evidence.")
                 return 0
+            if args.task_command == "execute":
+                policy = RetryPolicy(
+                    max_attempts=args.max_attempts,
+                    max_elapsed_seconds=args.max_elapsed_seconds,
+                )
+                task = get_task(workspace, args.task_id)
+                print(
+                    f"Task: {task['title']} | Worker: {args.worker} | "
+                    f"Maximum attempts: {policy.max_attempts} | "
+                    f"Time budget: {policy.max_elapsed_seconds}s"
+                )
+                print(
+                    "This runs an external coding agent and configured verification commands "
+                    "with your current OS permissions. One approval covers the disclosed "
+                    "bounded sequence; each attempt is recorded."
+                )
+                if not sys.stdin.isatty():
+                    raise AEOError(
+                        "Interactive terminal required; bounded execution is blocked."
+                    )
+                if input("Type EXECUTE to approve this bounded sequence: ").strip() != "EXECUTE":
+                    print("Execution cancelled.")
+                    return 2
+                result = execute_task(
+                    workspace,
+                    args.task_id,
+                    args.worker,
+                    policy=policy,
+                    approved=True,
+                )
+                print(json.dumps(result, indent=2))
+                return 0 if result["status"] == "completed" else 1
+
             if args.task_command == "run":
                 task = get_task(workspace, args.task_id)
                 print(f"Task: {task['title']} | Worker: {args.worker}")
