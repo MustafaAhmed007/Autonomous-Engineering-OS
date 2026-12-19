@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from aeo.cli import main
-from aeo.core import AEOError, init_workspace, load_tasks
+from aeo.audit import list_audit_events\nfrom aeo.core import AEOError, init_workspace, load_tasks
 from aeo.specifications import (
     build_plan,
     list_specifications,
@@ -51,6 +51,7 @@ def test_specification_round_trip_and_deterministic_plan(tmp_path: Path):
     assert plan["execution_started"] is False
     assert load_tasks(tmp_path) == original_tasks
     assert list_specifications(tmp_path)[0]["id"] == "spec-demo"
+    assert list_audit_events(tmp_path)[-1]["event_type"] == "specification.saved"
 
 
 def test_duplicate_specification_is_rejected_without_overwrite(tmp_path: Path):
