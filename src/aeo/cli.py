@@ -1,0 +1,90 @@
+"""Command-line interface for AEO."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from aeo import __version__
+from aeo.core import AEOError, add_task, doctor, get_task, init_workspace, load_tasks, run_task, verify_task
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="aeo", description="Safety-first engineering control plane.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument("--workspace", help="Workspace directory (default: current directory).")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("init", help="Initialize a new AEO workspace.")
+    commands.add_parser("doctor", help="Check prerequisites and configured workers.")
+    commands.add_parser("status", help="Show task ledger summary.")
+    task_parser = commands.add_parser("task", help="Manage engineering tasks.")
+    task_commands = task_parser.add_subparsers(dest="task_command", required=True)
+    add_parser = task_commands.add_parser("add", help="Add a task.")
+    add_parser.add_argument("--title", required=True)
+    add_parser.add_argument("--prompt", required=True)
+    task_commands.add_parser("list", help="List tasks.")
+    run_parser = task_commands.add_parser("run", help="Run a task with an enabled worker.")
+    run_parser.add_argument("task_id")
+    run_parser.add_argument("--worker", default="antigravity")
+    verify_parser = task_commands.add_parser("verify", help="Complete a task with evidence.")
+    verify_parser.add_argument("task_id")
+    verify_parser.add_argument("--evidence", required=True)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    workspace = Path(args.workspace or Path.cwd()).resolve()
+    try:
+        if args.command == "init":
+            state = init_workspace(workspace)
+            print(f"Initialized AEO workspace: {state}")
+            print("Worker execution is disabled. Review .aeo/config.json before enabling.")
+            return 0
+        if args.command == "doctor":
+            results = doctor(workspace)
+            for item in results:
+                print(f"[{item['status'].upper():8}] {item['name']}: {item['detail']}")
+            return 1 if any(item["status"] == "fail" for item in results) else 0
+        if args.command == "status":
+            tasks = load_tasks(workspace)
+            counts: dict[str, int] = {}
+            for task in tasks:
+                status = task.get("status", "unknown")
+                counts[status] = counts.get(status, 0) + 1
+            print(json.dumps({"workspace": str(workspace), "total": len(tasks), "by_status": counts}, indent=2))
+            return 0
+        if args.command == "task":
+            if args.task_command == "add":
+                print(json.dumps(add_task(workspace, args.title, args.prompt), indent=2))
+                return 0
+            if args.task_command == "list":
+                print(json.dumps(load_tasks(workspace), indent=2))
+                return 0
+            if args.task_command == "verify":
+                task = verify_task(workspace, args.task_id, args.evidence)
+                print(f"Task {task['id']} marked completed with supplied evidence.")
+                return 0
+            if args.task_command == "run":
+                task = get_task(workspace, args.task_id)
+                print(f"Task: {task['title']} | Worker: {args.worker}")
+                print("This starts an external coding agent with the current user's OS permissions.")
+                if not sys.stdin.isatty():
+                    raise AEOError("Interactive terminal required; non-interactive execution is blocked.")
+                if input("Type RUN to approve this execution: ").strip() != "RUN":
+                    print("Execution cancelled.")
+                    return 2
+                result = run_task(workspace, args.task_id, args.worker, approved=True)
+                print(json.dumps(result, indent=2))
+                return 0 if result["status"] == "awaiting_verification" else 1
+    except AEOError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    parser.error("Unsupported command.")
+    return 2
