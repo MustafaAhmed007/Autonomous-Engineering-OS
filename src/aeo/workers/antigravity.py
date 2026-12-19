@@ -13,7 +13,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aeo.core import AEOError
-from aeo.workers.contracts import WorkerResult, parse_antigravity_json
+from aeo.workers.contracts import (
+    WorkerCapabilities,
+    WorkerHealth,
+    WorkerResult,
+    parse_antigravity_json,
+)
 
 SUPPORTED_OUTPUT_FORMATS = {"text", "json", "stream-json"}
 SUPPORTED_MODES = {"plan", "accept-edits", "auto"}
@@ -108,3 +113,53 @@ def parse_result(output: str) -> WorkerResult:
         return parse_antigravity_json(output)
     except ValueError as exc:
         raise AEOError(str(exc)) from exc
+
+
+
+def get_capabilities(command: str = "agy") -> WorkerCapabilities:
+    """Return capabilities observed in the Antigravity CLI help output."""
+    return WorkerCapabilities(
+        provider="antigravity",
+        modes=("plan", "accept-edits", "auto"),
+        output_formats=("text", "json", "stream-json"),
+        supports_sandbox=True,
+        supports_cancellation=False,
+        reports_usage=True,
+    )
+
+
+def check_health(command: str = "agy") -> WorkerHealth:
+    """Check executable/version availability without claiming authentication."""
+    try:
+        executable = resolve_executable(command)
+    except AEOError as exc:
+        return WorkerHealth(
+            provider="antigravity",
+            status="missing_executable",
+            checked_at=__import__("datetime").datetime.now(
+                __import__("datetime").UTC
+            ).isoformat(),
+            detail=str(exc)[:2_000],
+        )
+    try:
+        version = get_version(command)
+    except AEOError as exc:
+        return WorkerHealth(
+            provider="antigravity",
+            status="unavailable",
+            checked_at=__import__("datetime").datetime.now(
+                __import__("datetime").UTC
+            ).isoformat(),
+            executable=executable,
+            detail=str(exc)[:2_000],
+        )
+    from datetime import UTC, datetime
+
+    return WorkerHealth(
+        provider="antigravity",
+        status="ready",
+        checked_at=datetime.now(UTC).isoformat(),
+        executable=executable,
+        version=version,
+        detail="Executable and version probe succeeded; authentication was not checked.",
+    )
