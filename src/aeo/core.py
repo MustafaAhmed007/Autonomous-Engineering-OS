@@ -419,13 +419,13 @@ def run_task(
             else:
                 if adapter_name == "claude_code":
                     invocation = adapter.build_invocation(
-                        task["prompt"], root, command=command,
+                        task["prompt"],
+                        root,
+                        command=command,
                         mode=worker.get("mode", "plan"),
                     )
                 else:
-                    invocation = adapter.build_invocation(
-                        task["prompt"], root, command=command
-                    )
+                    invocation = adapter.build_invocation(task["prompt"], root, command=command)
             worker_version = adapter.get_version(command)
             worker_capabilities = adapter.get_capabilities(command).to_dict()
             executable = invocation.executable
