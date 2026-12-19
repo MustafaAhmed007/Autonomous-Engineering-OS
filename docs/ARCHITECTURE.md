@@ -60,3 +60,8 @@ The audit subsystem appends bounded metadata events to `.aeo/audit.jsonl` using 
 - The process that owns the `Popen` handle polls for that request, terminates its direct child, waits up to five seconds, then kills that direct child if needed. The owner—not the requesting CLI—performs process termination, avoiding arbitrary PID-based kill requests.
 - Cancellation transitions the task to `cancelled`, records a metadata event, and stops bounded orchestration without starting another repair attempt.
 - This is not process-tree containment. Descendants, detached processes, network requests and already-triggered external side effects may continue. Cancellation is best-effort and requires post-cancel inspection.
+
+
+## Optional Playwright browser inspection
+
+`aeo browser inspect <url>` performs one read-only page inspection after interactive `BROWSER` approval. Playwright is an optional dependency. Each invocation creates a fresh headless Chromium browser context with downloads disabled and no persistent profile. A route guard validates HTTP/HTTPS URLs and blocks localhost/non-public IP destinations on each request. The result contains a bounded page-text excerpt, title, final URL and HTTP status. There is no click, form-submit, upload or download API. DNS rebinding and GET-triggered external effects remain possible; do not treat this feature as a sandbox or use it with untrusted URLs.
