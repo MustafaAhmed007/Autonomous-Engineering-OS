@@ -110,3 +110,87 @@ def test_worker_run_is_persisted_as_individual_evidence(tmp_path: Path) -> None:
     evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
     assert evidence["status"] == "awaiting_verification"
     assert "evidence-ok" in evidence["stdout"]
+
+
+
+def _mark_task_as_running(tmp_path: Path, task_id: str, *, owner_pid: int, worker_pid: int | None) -> str:
+    from aeo.core import _write_json, state_path
+
+    tasks = load_tasks(tmp_path)
+    task = next(item for item in tasks if item["id"] == task_id)
+    run_id = "deadbeef1234"
+    record = {
+        "run_id": run_id,
+        "worker": "test",
+        "started_at": "2026-12-19T00:00:00+00:00",
+        "finished_at": None,
+        "status": "running",
+        "return_code": None,
+        "stdout": "",
+        "stderr": "",
+        "orchestrator_pid": owner_pid,
+        "worker_pid": worker_pid,
+        "retry_requires_review": False,
+    }
+    task.update({"status": "running", "active_run_id": run_id})
+    task.setdefault("runs", []).append(record)
+    from aeo.core import save_tasks
+
+    save_tasks(tmp_path, tasks)
+    _write_json(state_path(tmp_path) / "runs" / f"{run_id}.json", record)
+    return run_id
+
+
+def test_recovery_marks_dead_run_interrupted_and_is_idempotent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aeo import core
+
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, "Interrupted", "must not be retried automatically")
+    run_id = _mark_task_as_running(tmp_path, task["id"], owner_pid=900001, worker_pid=900002)
+    monkeypatch.setattr(core, "_pid_is_running", lambda pid: False)
+
+    recovered = core.recover_interrupted_runs(tmp_path)
+    assert recovered == [{"task_id": task["id"], "run_id": run_id, "status": "interrupted"}]
+    stored = load_tasks(tmp_path)[0]
+    assert stored["status"] == "interrupted"
+    assert stored["active_run_id"] is None
+    assert stored["runs"][-1]["retry_requires_review"] is True
+    run_file = json.loads(
+        (tmp_path / ".aeo" / "runs" / f"{run_id}.json").read_text(encoding="utf-8")
+    )
+    assert run_file["status"] == "interrupted"
+    assert core.recover_interrupted_runs(tmp_path) == []
+
+
+def test_recovery_does_not_touch_live_owner_or_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aeo import core
+
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, "Still active", "do not interrupt")
+    _mark_task_as_running(tmp_path, task["id"], owner_pid=900001, worker_pid=900002)
+    monkeypatch.setattr(core, "_pid_is_running", lambda pid: pid in {900001, 900002})
+
+    assert core.recover_interrupted_runs(tmp_path) == []
+    assert load_tasks(tmp_path)[0]["status"] == "running"
+
+
+def test_recovery_with_unknown_worker_pid_requires_review(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aeo import core
+
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, "Unknown child", "worker launch boundary")
+    _mark_task_as_running(tmp_path, task["id"], owner_pid=900001, worker_pid=None)
+    monkeypatch.setattr(core, "_pid_is_running", lambda pid: False)
+
+    recovered = core.recover_interrupted_runs(tmp_path)
+    assert len(recovered) == 1
+    stored = load_tasks(tmp_path)[0]
+    assert stored["status"] == "interrupted"
+    assert "completion is unknown" in stored["recovery_note"]
+    assert stored["runs"][-1]["retry_requires_review"] is True
