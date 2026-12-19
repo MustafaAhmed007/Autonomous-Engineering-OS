@@ -49,3 +49,11 @@
 - Added read-only dependency scheduler `src/aeo/scheduler.py` and `aeo task ready`. It validates duplicate IDs, states, dependency references and cycles; reports runnable, blocked, active and completed tasks without executing workers.
 - Added independent command verifier `src/aeo/verification.py` and interactive `aeo task check <task_id>`. Configured argv-only checks run without a shell, require explicit VERIFY approval, enforce bounded timeouts/output and persist reports. A task is completed only when every configured check exits zero; failed checks leave it awaiting verification.
 - Added scheduler and verifier tests and updated README, architecture, security and tracker documentation. Latest implementation head before docs: `966e5802f80df63d057d24b85259e758bb4044ed`. Fresh CI and user Windows acceptance are pending; no pass is claimed.
+
+
+## 2026-12-19 — task worktree isolation implementation
+
+- Added `src/aeo/worktrees.py` and `aeo worktree create|list|remove`.
+- Creation requires interactive approval, a clean Git repository root, a safe task ID and a non-existing destination under ignored `.aeo/worktrees/`. Removal refuses dirty worktrees, never uses force, and preserves the task branch.
+- Added tests for worktree lifecycle, dirty-root refusal, dirty-worktree preservation, approval and safe IDs.
+- Updated README, architecture and security documentation. CI run `50494043745` for this integrated batch was in progress at time of this entry; acceptance is pending. No Windows local result is claimed.
