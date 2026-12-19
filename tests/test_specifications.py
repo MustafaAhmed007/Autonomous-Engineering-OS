@@ -191,3 +191,27 @@ def test_cli_spec_enqueue_adds_pending_tasks_without_execution(tmp_path: Path, c
     assert result["execution_started"] is False
     assert len(load_tasks(tmp_path)) == 2
     assert all(task["status"] == "pending" for task in load_tasks(tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement"),
+    [
+        ("depends_on", ["tampered-dependency"]),
+        ("acceptance_criteria", ["tampered-criterion"]),
+    ],
+)
+def test_materialize_rejects_existing_graph_with_tampered_links(
+    tmp_path: Path, field: str, replacement: list[str]
+):
+    init_workspace(tmp_path)
+    save_specification(tmp_path, sample_payload())
+    materialize_specification_tasks(tmp_path, "spec-demo")
+
+    ledger_path = tmp_path / ".aeo" / "tasks.json"
+    tasks = json.loads(ledger_path.read_text(encoding="utf-8"))
+    target = next(item for item in tasks if item["specification_task_id"] == "T-2")
+    target[field] = replacement
+    ledger_path.write_text(json.dumps(tasks), encoding="utf-8")
+
+    with pytest.raises(AEOError, match="incomplete or inconsistent"):
+        materialize_specification_tasks(tmp_path, "spec-demo")
