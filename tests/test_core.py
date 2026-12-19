@@ -1,5 +1,6 @@
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -74,3 +75,39 @@ def test_task_rejects_blank_fields(tmp_path: Path) -> None:
     init_workspace(tmp_path)
     with pytest.raises(AEOError, match="must not be empty"):
         add_task(tmp_path, " ", "prompt")
+
+
+
+def test_concurrent_task_creation_preserves_every_task(tmp_path: Path) -> None:
+    init_workspace(tmp_path)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        created = list(
+            pool.map(
+                lambda index: add_task(tmp_path, f"Task {index}", f"Prompt {index}"),
+                range(40),
+            )
+        )
+    stored = load_tasks(tmp_path)
+    assert len(created) == 40
+    assert len(stored) == 40
+    assert len({task["id"] for task in stored}) == 40
+
+
+def test_worker_run_is_persisted_as_individual_evidence(tmp_path: Path) -> None:
+    init_workspace(tmp_path)
+    task = add_task(tmp_path, "Evidence test", "print evidence")
+    config_path = tmp_path / ".aeo" / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["execution"]["enabled"] = True
+    config["workers"]["test"] = {
+        "command": sys.executable,
+        "args": ["-c", "print('evidence-ok')"],
+        "enabled": True,
+        "timeout_seconds": 10,
+    }
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    result = run_task(tmp_path, task["id"], "test", approved=True)
+    evidence_path = tmp_path / ".aeo" / "runs" / f"{result['run_id']}.json"
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    assert evidence["status"] == "awaiting_verification"
+    assert "evidence-ok" in evidence["stdout"]
