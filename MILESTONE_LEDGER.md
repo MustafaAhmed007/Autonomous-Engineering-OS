@@ -73,3 +73,12 @@
 - Added `aeo audit list --limit N` and `aeo audit verify`, plus tests for recording, bounded listing and tamper detection.
 - Security limitation: hash chaining detects edits but does not prevent an actor with local write access from rewriting the entire file and recomputing the chain. Coverage is currently limited to the listed task lifecycle events; this is not yet a complete audit of every operation.
 - Fresh CI and Windows local validation are pending. No passing result is claimed.
+
+
+## 2026-12-19 — bounded execution and verification-driven repair orchestration
+
+- Added `src/aeo/orchestration.py` and `aeo task execute`: one explicit interactive approval covers a disclosed maximum attempt count and elapsed-time budget; execution still requires the workspace execution flag and enabled worker.
+- The integrated flow runs a worker, independent configured verification, and bounded repair attempts. Failed verification transitions the task to `failed`; the next attempt receives only failed check names/status/return codes, not raw command output. A task completes only when all configured checks pass.
+- Worker and verification subprocess timeouts are capped by remaining orchestration budget. Existing subprocess and process-tree limitations remain; AEO does not claim secure isolation or guaranteed descendant termination.
+- Added audit events for verification outcomes and orchestration lifecycle. Added tests for success, failed verification followed by successful repair, attempt exhaustion and approval rejection.
+- GitHub Actions acceptance for this batch is pending. No CI or local Windows pass is claimed until observed.
