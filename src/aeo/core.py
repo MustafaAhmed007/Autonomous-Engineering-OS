@@ -335,6 +335,41 @@ def verify_task(workspace: Path, task_id: str, evidence: str) -> dict[str, Any]:
     raise AEOError(f"Task not found: {task_id}")
 
 
+
+
+def reject_task_verification(
+    workspace: Path, task_id: str, report_id: str, reason: str
+) -> dict[str, Any]:
+    """Move a failed independent verification back to failed, enabling reviewed orchestration."""
+    if not report_id.strip() or not reason.strip():
+        raise AEOError("Verification report ID and failure reason are required.")
+    with _state_lock(workspace):
+        tasks = load_tasks(workspace)
+        for task in tasks:
+            if task.get("id") != task_id:
+                continue
+            if task.get("status") != "awaiting_verification":
+                raise AEOError("Only tasks awaiting verification can be rejected.")
+            task["status"] = "failed"
+            task["verification_failure"] = {
+                "report_id": report_id,
+                "reason": reason[:1000],
+                "recorded_at": utc_now(),
+            }
+            task["updated_at"] = task["verification_failure"]["recorded_at"]
+            save_tasks(workspace, tasks)
+            from aeo.audit import record_audit_event
+
+            record_audit_event(
+                workspace,
+                "task.verification.failed",
+                {"task_id": task_id, "report_id": report_id},
+            )
+            return task
+    raise AEOError(f"Task not found: {task_id}")
+
+
+
 def resolve_interrupted_task(workspace: Path, task_id: str, rationale: str) -> dict[str, Any]:
     """Record a human-reviewed retry decision and return the task to pending."""
     if not rationale.strip():
@@ -384,6 +419,8 @@ def run_task(
     worker_name: str,
     *,
     approved: bool = False,
+    prompt_override: str | None = None,
+    timeout_override: int | None = None,
 ) -> dict[str, Any]:
     root = workspace.resolve()
     config = load_config(root)
@@ -423,6 +460,9 @@ def run_task(
                 "Task dependencies must be completed before execution: "
                 + ", ".join(incomplete_dependencies)
             )
+        prompt = prompt_override if prompt_override is not None else task["prompt"]
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise AEOError("Worker prompt must not be empty.")
         adapter_name = worker.get("adapter")
         if adapter_name in {"antigravity", "claude_code", "codex"}:
             from aeo.workers import antigravity, claude_code, codex
@@ -435,7 +475,7 @@ def run_task(
             adapter = adapters[adapter_name]
             if adapter_name == "antigravity":
                 invocation = adapter.build_invocation(
-                    task["prompt"],
+                    prompt,
                     root,
                     command=command,
                     mode=worker.get("mode", "plan"),
@@ -445,7 +485,7 @@ def run_task(
             else:
                 if adapter_name == "claude_code":
                     invocation = adapter.build_invocation(
-                        task["prompt"],
+                        prompt,
                         root,
                         command=command,
                         mode=worker.get("mode", "plan"),
@@ -464,13 +504,19 @@ def run_task(
             if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
                 raise AEOError("Worker args must be a list of strings.")
             values = {
-                "{prompt}": task["prompt"],
+                "{prompt}": prompt,
                 "{task_id}": task["id"],
                 "{workspace}": str(root),
             }
             args = [values.get(arg, arg) for arg in raw_args]
         default_timeout = config["execution"].get("default_timeout_seconds", 1800)
         timeout = int(worker.get("timeout_seconds", default_timeout))
+        if timeout_override is not None:
+            if isinstance(timeout_override, bool) or not isinstance(timeout_override, int):
+                raise AEOError("Worker timeout override must be an integer.")
+            if not 1 <= timeout_override <= 86400:
+                raise AEOError("Worker timeout override must be between 1 and 86400 seconds.")
+            timeout = min(timeout, timeout_override)
         if not 1 <= timeout <= 86400:
             raise AEOError("Worker timeout must be between 1 and 86400 seconds.")
         run_id, started = uuid.uuid4().hex[:12], utc_now()
