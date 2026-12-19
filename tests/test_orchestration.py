@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -7,6 +8,19 @@ import pytest
 from aeo.core import AEOError, add_task, init_workspace, load_tasks
 from aeo.orchestration import execute_task
 from aeo.planning import RetryPolicy
+
+
+def init_git_workspace(workspace: Path) -> None:
+    (workspace / ".gitignore").write_text(".aeo/\n", encoding="utf-8")
+    (workspace / "README.md").write_text("fixture\n", encoding="utf-8")
+    subprocess.run(["git", "init"], cwd=workspace, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "AEO Tests"], cwd=workspace, check=True)
+    subprocess.run(
+        ["git", "config", "user.email", "aeo-tests@example.invalid"], cwd=workspace, check=True
+    )
+    subprocess.run(["git", "add", ".gitignore", "README.md"], cwd=workspace, check=True)
+    subprocess.run(["git", "commit", "-m", "fixture"], cwd=workspace, check=True, capture_output=True)
+    init_workspace(workspace)
 
 
 def configure_worker_and_verifier(workspace: Path, verifier: list[str]) -> str:
@@ -28,7 +42,7 @@ def configure_worker_and_verifier(workspace: Path, verifier: list[str]) -> str:
 
 
 def test_execute_task_completes_only_after_independent_verification(tmp_path: Path):
-    init_workspace(tmp_path)
+    init_git_workspace(tmp_path)
     task_id = configure_worker_and_verifier(tmp_path, [sys.executable, "-c", "print('verified')"])
 
     result = execute_task(tmp_path, task_id, "test", approved=True)
@@ -40,11 +54,10 @@ def test_execute_task_completes_only_after_independent_verification(tmp_path: Pa
 
 
 def test_execute_task_retries_failed_verification_within_attempt_budget(tmp_path: Path):
-    init_workspace(tmp_path)
-    counter = str(tmp_path / "verification-count.txt")
+    init_git_workspace(tmp_path)
     script = (
         "from pathlib import Path; "
-        f"p=Path({json.dumps(counter)}); "
+        "p=Path('verification-count.txt'); "
         "n=int(p.read_text()) if p.exists() else 0; "
         "p.write_text(str(n+1)); "
         "raise SystemExit(0 if n else 9)"
@@ -70,7 +83,7 @@ def test_execute_task_retries_failed_verification_within_attempt_budget(tmp_path
 
 
 def test_execute_task_stops_at_attempt_budget(tmp_path: Path):
-    init_workspace(tmp_path)
+    init_git_workspace(tmp_path)
     task_id = configure_worker_and_verifier(tmp_path, [sys.executable, "-c", "raise SystemExit(7)"])
 
     result = execute_task(
@@ -87,7 +100,7 @@ def test_execute_task_stops_at_attempt_budget(tmp_path: Path):
 
 
 def test_execute_task_requires_explicit_approval(tmp_path: Path):
-    init_workspace(tmp_path)
+    init_git_workspace(tmp_path)
     task_id = configure_worker_and_verifier(tmp_path, [sys.executable, "-c", "print('ok')"])
 
     with pytest.raises(AEOError, match="Explicit approval"):
