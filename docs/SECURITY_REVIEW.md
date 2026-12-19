@@ -65,4 +65,4 @@ Before any worker execution:
 
 ## Review conclusion
 
-The reviewed design is coherent for a **local, supervised MVP operating on trusted projects**. This review does not approve AEO as a secure sandbox or autonomous production engineer. The target Windows process-lifecycle acceptance in [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md) remains required before release-candidate sign-off.
+The reviewed design is coherent for a **local, supervised MVP operating on trusted projects**. This review does not approve AEO as a secure sandbox or autonomous production engineer. The repository's cancellation, worktree and orchestration test suites passed in the user's Windows 113-test run. This validates the tested code paths, not process-tree containment or a live provider's complete process lifecycle. A supervised real-provider smoke is recommended before routine use.
