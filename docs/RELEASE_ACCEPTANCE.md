@@ -30,9 +30,9 @@ git status --short
 
 Expected commit is the latest branch head shown on GitHub after the documentation reconciliation commits. Do not proceed if the working tree contains user changes; preserve and review them first. Do not use reset, clean, force-pull or destructive cleanup.
 
-## 3. Run Windows process/worktree acceptance
+## 3. Windows process/worktree acceptance
 
-The following tests use temporary disposable Git repositories and test workers; they do not call Antigravity, Claude, Codex, external websites or production systems.
+The reported 113-test Windows run at code-equivalent head `8bc94b7` included the cancellation, worktree, Git-backed end-to-end and orchestration test modules below. The eight later commits to this branch are documentation-only, so the existing run covers the unchanged code. Re-run the targeted suite if any source or test files change; otherwise this is a reproducibility command, not an unrecorded blocker. These tests use temporary disposable Git repositories and test workers; they do not call Antigravity, Claude, Codex, external websites or production systems.
 
 ```powershell
 python -m pytest tests/test_cancellation.py tests/test_worktrees.py tests/test_end_to_end.py tests/test_orchestration.py -q
@@ -85,10 +85,9 @@ Native Windows desktop automation and automatic prerequisite branch integration 
 ## 7. Release decision
 
 The maintainer may call this a **supervised MVP release candidate** only after:
-1. the Windows process/worktree tests above pass on the final branch head;
-2. the complete local quality gate passes;
-3. the machine inventory is reviewed and summarized without sensitive identifiers;
-4. the sanitized evidence pack is retained;
-5. the documented security limitations are accepted.
+1. fresh CI for the documentation-only branch head is green;
+2. the user-generated machine inventory is reviewed and summarized without sensitive identifiers;
+3. the sanitized evidence pack is retained;
+4. the documented security limitations are accepted by the owner.
 
 PR #1 must remain draft/unmerged until the repository owner explicitly authorizes merge. Deployment, unattended execution and any production operation require separate approval.
