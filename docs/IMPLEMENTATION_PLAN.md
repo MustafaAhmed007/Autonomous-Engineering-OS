@@ -1,7 +1,7 @@
 # Autonomous Engineering OS — Implementation Plan
 
 **Document status:** Living implementation baseline  
-**Project status:** M1 foundation accepted on the feature branch; project remains under active development and is not production-ready  
+**Project status:** M1 foundation accepted; M2 Antigravity adapter implementation in progress; project remains under active development and is not production-ready  
 **Primary target:** Windows 11 local workstation, with portable core where practical  
 **Initial worker:** Google Antigravity CLI, behind a worker adapter  
 **Future workers:** Claude Code, Codex CLI and other compatible coding agents  
@@ -158,6 +158,8 @@ Container or VM isolation must be verified against actual filesystem, process, n
 
 ### M2 — Worker adapter framework
 
+**Implementation started:** the Antigravity 1.5.9 adapter now builds print-mode commands, defaults to plan mode and JSON output, supports an explicit optional sandbox flag, and is wired into the orchestrator. It never injects the permission-bypass flag. A live Windows smoke test and response-schema validation are still required.
+
 **Deliverables**
 - Formal worker protocol and capability model.
 - Adapter registry and health checks.
@@ -295,7 +297,7 @@ This section is a snapshot and must be updated as new evidence is collected.
 ### Not yet implemented or accepted
 
 - Recovery currently uses process liveness and a conservative review-required state; process-tree containment and PID-reuse-resistant process identity are not yet guaranteed. A live but hung worker is not auto-killed or declared interrupted; a human must inspect it.
-- Fully verified Antigravity adapter contract.
+- Live Antigravity print-mode smoke test and verified JSON response schema; current adapter command construction is based on the user's installed 1.5.9 help output.
 - Claude Code and Codex adapters.
 - Specification ingestion and task dependency graph.
 - Autonomous scheduler and bounded repair loop.
