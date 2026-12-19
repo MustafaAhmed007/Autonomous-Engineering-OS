@@ -1,7 +1,7 @@
 # Autonomous Engineering OS — Implementation Plan
 
 **Document status:** Living implementation baseline  
-**Project status:** M1 foundation accepted; Antigravity smoke-tested; current-head CI and Windows quality gates passed on `36daed5`; Claude Code and Codex adapters plus provider-neutral capability/health contracts are implemented, but latest CI and Windows acceptance are still pending; M2 remains in progress; project is not production-ready  
+**Project status:** M1 foundation accepted; M2 adapters and contracts implemented; Windows acceptance and all 8 CI matrix jobs passed on `4e5fa51`; live Claude Code/Codex smoke tests remain outstanding; project is not production-ready  
 **Primary target:** Windows 11 local workstation, with portable core where practical  
 **Initial worker:** Google Antigravity CLI, behind a worker adapter  
 **Future workers:** Claude Code, Codex CLI and other compatible coding agents  
@@ -158,7 +158,7 @@ Container or VM isolation must be verified against actual filesystem, process, n
 
 ### M2 — Worker adapter framework
 
-**Implementation status:** the Antigravity 1.5.9 adapter builds print-mode commands, defaults to plan mode and JSON output, supports an explicit optional sandbox flag, and is wired into the orchestrator. It never injects the permission-bypass flag. A harmless live Windows print-mode smoke test returned the exact expected response. Provider-neutral WorkerResult schema v1 and strict Antigravity JSON parsing are implemented and persisted in run evidence. Malformed payloads and provider-reported FAILED status fail the run safely. The Windows gate on commit `36daed5` passed (32 tests, Ruff lint/format, compileall), and CI run `50486138818` passed all eight Windows/Linux × Python 3.11–3.14 jobs. New capability/health contracts and Antigravity availability probes were added afterward and still need fresh acceptance.
+**Implementation status:** Antigravity 1.5.9, Claude Code and Codex adapters are implemented with provider-neutral contracts and normalized result parsing. The Antigravity CLI has a user-confirmed harmless live smoke test. On commit `4e5fa51`, user-reported Windows acceptance passed compileall, 53 pytest tests, Ruff lint, Ruff format (20 files), and clean working tree. GitHub Actions run `50487778347` passed all 8 Windows/Linux × Python 3.11–3.14 jobs, including tests, lint, format and compile. Live Claude Code and Codex smoke tests on the target machine remain outstanding.
 
 **Deliverables**
 - Formal worker protocol and capability model.
@@ -303,8 +303,7 @@ This section is a snapshot and must be updated as new evidence is collected.
 - Recovery currently uses process liveness and a conservative review-required state; process-tree containment and PID-reuse-resistant process identity are not yet guaranteed. A live but hung worker is not auto-killed or declared interrupted; a human must inspect it.
 - [x] Live Antigravity print-mode smoke test and normalized JSON response schema; live smoke is user-reported and parser behavior is unit-tested.
 - [x] Current-head CI run `50486138818` after correcting the adapter executable pre-check regression (8/8 matrix jobs passed on `36daed5`).
-- [ ] Latest CI for Claude Code/Codex adapters and capability/health contracts (run `50487441938` pending at time of update).
-- Claude Code and Codex adapters.
+- [x] Latest CI for Claude Code/Codex adapters and capability/health contracts: run `50487778347` passed all 8 Windows/Linux × Python 3.11–3.14 jobs.
 - Specification ingestion and task dependency graph.
 - Autonomous scheduler and bounded repair loop.
 - Git worktree isolation.
