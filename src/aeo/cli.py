@@ -17,6 +17,7 @@ from aeo.core import (
     load_tasks,
     recover_interrupted_runs,
     run_task,
+    resolve_interrupted_task,
     verify_task,
 )
 
@@ -49,6 +50,12 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser = task_commands.add_parser("run", help="Run a task with an enabled worker.")
     run_parser.add_argument("task_id")
     run_parser.add_argument("--worker", default="antigravity")
+
+    retry_parser = task_commands.add_parser(
+        "retry", help="Resolve an interrupted task for a reviewed retry."
+    )
+    retry_parser.add_argument("task_id")
+    retry_parser.add_argument("--rationale", required=True)
 
     verify_parser = task_commands.add_parser("verify", help="Complete a task with evidence.")
     verify_parser.add_argument("task_id")
@@ -100,6 +107,20 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.task_command == "list":
                 print(json.dumps(load_tasks(workspace), indent=2))
+                return 0
+            if args.task_command == "retry":
+                if not sys.stdin.isatty():
+                    raise AEOError(
+                        "Interactive terminal required; interrupted-task retry is blocked."
+                    )
+                print(
+                    "The previous worker may have partially changed files or left child processes."
+                )
+                if input("Type RETRY to record your decision and re-queue this task: ").strip() != "RETRY":
+                    print("Retry cancelled.")
+                    return 2
+                task = resolve_interrupted_task(workspace, args.task_id, args.rationale)
+                print(f"Task {task['id']} returned to pending after recorded human review.")
                 return 0
             if args.task_command == "verify":
                 task = verify_task(workspace, args.task_id, args.evidence)
