@@ -104,7 +104,10 @@ def ingest_specification(payload: dict[str, Any]) -> Specification:
         dependencies = item.get("depends_on", [])
         task_criteria = item.get("acceptance_criteria", [])
         if not isinstance(dependencies, list) or not isinstance(task_criteria, list):
-            raise PlanningError(f"Task {item.get('id', '(unknown)')} has invalid dependency or criteria lists.")
+            task_id = item.get("id", "(unknown)")
+            raise PlanningError(
+                f"Task {task_id} has invalid dependency or criteria lists."
+            )
         task = TaskSpec(
             id=_required_text(item.get("id"), "tasks.id"),
             title=_required_text(item.get("title"), "tasks.title"),
@@ -128,7 +131,8 @@ def ingest_specification(payload: dict[str, Any]) -> Specification:
         unknown_criteria = set(task.acceptance_criteria) - criterion_ids
         if unknown_criteria:
             raise PlanningError(
-                f"Task {task.id} references unknown acceptance criterion(s): {sorted(unknown_criteria)}"
+                f"Task {task.id} references unknown acceptance criterion(s): "
+                f"{sorted(unknown_criteria)}"
             )
         if task.id in task.depends_on:
             raise PlanningError(f"Task {task.id} cannot depend on itself.")
