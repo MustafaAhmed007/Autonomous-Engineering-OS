@@ -64,9 +64,9 @@ AEO is an evidence-driven, local-first engineering orchestration control plane. 
 - [x] Audit events for task lifecycle, worker approval/run, verification, orchestration, specification, recovery, cancellation and worktree operations.
 - [x] User Windows audit smoke created one event and verified a valid one-event chain.
 - [x] Static threat review documented in `docs/SECURITY_REVIEW.md`.
-- [ ] User-local real worker/worktree lifecycle smoke.
+- [x] User-reported Windows 113-test suite exercises test-worker worktree execution and independent verification.
 - **Boundary:** No OS-level isolation, guaranteed process-tree termination, hard output-spool quota, network egress restriction or credential broker. Do not use for untrusted code or unattended production work.
-- **Status:** Core controls implemented; local worker/worktree smoke remains open.
+- **Status:** Accepted for supervised trusted-project MVP; OS-level isolation remains out of scope.
 
 ## M7 — End-to-end acceptance and release
 - [x] Git-backed specification → enqueue → approved worker → independent verifier test; task output is confined to the task worktree.
