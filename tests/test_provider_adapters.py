@@ -75,7 +75,10 @@ def test_codex_parser_normalizes_jsonl_success_and_usage() -> None:
     assert result.response == "Plan ready"
     assert result.conversation_id == "thread-1"
     assert result.usage == {
-        "input_tokens": 20, "output_tokens": 7, "thinking_tokens": 2, "cache_read_tokens": 3
+        "input_tokens": 20,
+        "output_tokens": 7,
+        "thinking_tokens": 2,
+        "cache_read_tokens": 3,
     }
 
 
