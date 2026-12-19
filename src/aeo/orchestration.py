@@ -58,8 +58,7 @@ def execute_task(
         if feedback:
             prompt += (
                 "\n\nAEO VERIFICATION FEEDBACK — repair only these reported failures, "
-                "preserve unrelated work, and do not claim success without evidence:\n"
-                + feedback
+                "preserve unrelated work, and do not claim success without evidence:\n" + feedback
             )
         worker_result = run_task(
             root,
