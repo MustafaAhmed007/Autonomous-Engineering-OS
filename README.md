@@ -468,3 +468,25 @@ aeo task cancel <task_id>
 ```
 
 The command requires typing `CANCEL`. The AEO process that launched the worker observes the request, terminates its own direct child process, waits up to five seconds, and then kills that direct child if necessary. The task is marked `cancelled` and the request is recorded in the metadata audit log. This does **not** guarantee termination of descendants, detached processes or external side effects; inspect the workspace and process state before retrying.
+
+
+## Approval-gated browser inspection
+
+Browser support is optional and uses Playwright Chromium in a fresh, headless, non-persistent context. It does not reuse your personal browser profile, save cookies, submit forms, click controls or download files.
+
+Install the optional browser dependency and Chromium:
+
+```powershell
+python -m pip install -e ".[browser]"
+python -m playwright install chromium
+```
+
+Inspect a public page:
+
+```powershell
+aeo browser inspect https://example.com
+```
+
+The CLI requires typing `BROWSER` before navigation. Only HTTP/HTTPS destinations are accepted; embedded URL credentials, localhost and non-public IP destinations are rejected. Requests and redirects are checked. Navigation still sends network requests: even GET requests can trigger external side effects, and DNS validation is not a substitute for a network sandbox. Use only trusted URLs. Browser automation is inspection-only; no click, form submission or download API is exposed.
+
+Worker output is temporarily spooled to per-run temporary files to avoid inherited-pipe hangs. The persisted stdout/stderr tail is bounded, but temporary disk use is not hard quota-limited. Configure only trusted workers and monitor available disk space.
