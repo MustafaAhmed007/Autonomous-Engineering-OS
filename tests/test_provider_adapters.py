@@ -52,8 +52,8 @@ def test_claude_code_parser_rejects_malformed_payload() -> None:
 
 def test_codex_parser_normalizes_jsonl_success_and_usage() -> None:
     output = (
-        '{"type":"thread.started","thread_id":"thread-1"}\\n'
-        '{"type":"item.completed","item":{"type":"agent_message","text":"Plan ready"}}\\n'
+        '{"type":"thread.started","thread_id":"thread-1"}\n'
+        '{"type":"item.completed","item":{"type":"agent_message","text":"Plan ready"}}\n'
         '{"type":"turn.completed","usage":{"input_tokens":20,"output_tokens":7,'
         '"reasoning_output_tokens":2,"cached_input_tokens":3}}'
     )
