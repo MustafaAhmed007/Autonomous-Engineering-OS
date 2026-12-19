@@ -15,7 +15,13 @@ def payload():
             {"id": "AC-1", "description": "Tests pass", "verification": "pytest exits zero"}
         ],
         "tasks": [
-            {"id": "T-2", "title": "Implement", "description": "Implement feature", "depends_on": ["T-1"], "acceptance_criteria": ["AC-1"]},
+            {
+                "id": "T-2",
+                "title": "Implement",
+                "description": "Implement feature",
+                "depends_on": ["T-1"],
+                "acceptance_criteria": ["AC-1"],
+            },
             {"id": "T-1", "title": "Design", "description": "Write design"},
         ],
     }
