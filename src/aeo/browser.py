@@ -58,7 +58,7 @@ def inspect_url(url: str, *, approved: bool = False, timeout_ms: int = 15000) ->
         from playwright.sync_api import sync_playwright
     except ImportError as exc:
         raise AEOError(
-            "Playwright is optional. Install it with: python -m pip install -e \".[browser]\" "
+            'Playwright is optional. Install it with: python -m pip install -e ".[browser]" '
             "and install Chromium with: python -m playwright install chromium"
         ) from exc
 
