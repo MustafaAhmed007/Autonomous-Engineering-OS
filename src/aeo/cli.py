@@ -21,7 +21,6 @@ from aeo.core import (
     verify_task,
 )
 from aeo.scheduler import build_schedule
-from aeo.verification import run_verification
 from aeo.specifications import (
     build_plan,
     list_specifications,
@@ -29,6 +28,7 @@ from aeo.specifications import (
     materialize_specification_tasks,
     save_specification,
 )
+from aeo.verification import run_verification
 
 
 def build_parser() -> argparse.ArgumentParser:
