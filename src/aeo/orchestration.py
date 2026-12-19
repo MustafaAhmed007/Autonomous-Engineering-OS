@@ -85,7 +85,16 @@ def execute_task(
             )
             continue
 
-        report = run_verification(root, task_id, approved=True)
+        remaining = deadline - time.monotonic()
+        if remaining < 1:
+            attempt["verification"] = {"status": "not_started", "reason": "time budget exhausted"}
+            break
+        report = run_verification(
+            root,
+            task_id,
+            approved=True,
+            timeout_budget_seconds=max(1, int(remaining)),
+        )
         attempt["verification"] = {
             "report_id": report["report_id"],
             "status": report["status"],
