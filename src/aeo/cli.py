@@ -16,6 +16,7 @@ from aeo.core import (
     init_workspace,
     load_tasks,
     run_task,
+    recover_interrupted_runs,
     verify_task,
 )
 
@@ -34,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser("init", help="Initialize a new AEO workspace.")
     commands.add_parser("doctor", help="Check prerequisites and configured workers.")
     commands.add_parser("status", help="Show task ledger summary.")
+    commands.add_parser("recover", help="Mark inactive worker runs interrupted; never retries them.")
 
     task_parser = commands.add_parser("task", help="Manage engineering tasks.")
     task_commands = task_parser.add_subparsers(dest="task_command", required=True)
@@ -69,6 +71,11 @@ def main(argv: list[str] | None = None) -> int:
             for item in results:
                 print(f"[{item['status'].upper():8}] {item['name']}: {item['detail']}")
             return 1 if any(item["status"] == "fail" for item in results) else 0
+
+        if args.command == "recover":
+            recovered = recover_interrupted_runs(workspace)
+            print(json.dumps({"recovered": recovered, "count": len(recovered)}, indent=2))
+            return 0
 
         if args.command == "status":
             tasks = load_tasks(workspace)
