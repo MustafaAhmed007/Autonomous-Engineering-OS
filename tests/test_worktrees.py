@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from aeo.audit import list_audit_events\nfrom aeo.core import AEOError, add_task, init_workspace
+from aeo.audit import list_audit_events
+from aeo.core import AEOError, add_task, init_workspace
 from aeo.worktrees import create_task_worktree, list_task_worktrees, remove_task_worktree
 
 
