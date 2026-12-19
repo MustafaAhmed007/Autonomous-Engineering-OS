@@ -18,7 +18,7 @@ This tracker separates implementation, CI acceptance, user-local acceptance and 
 | M4 — Browser inspection | Accepted for read-only MVP; Windows smoke reported | Native desktop automation is explicitly deferred, not an incomplete deliverable for this release |
 | M5 — Verification and orchestration | Accepted for supervised MVP; CI and Windows 113-test suite passed | None for current scope; no process-tree containment claim |
 | M6 — Worktrees, audit and security | Accepted for supervised MVP; Git-backed worktree tests, Windows 113-test suite, one-event audit smoke and static threat review passed | OS-level isolation is outside MVP; no secure-sandbox claim |
-| M7 — End-to-end and release | Release candidate pending final docs CI and M0 inventory review | Confirm latest docs CI, review sanitized inventory summary and record owner release decision |
+| M7 — End-to-end and release | Release candidate pending M0 inventory review and owner decision | CI run 50521591528 passed all 8 jobs on docs baseline 2e521a; subsequent commits are documentation-only. Review sanitized inventory and record owner release decision |
 
 ## Completed implementation queue
 
@@ -108,7 +108,8 @@ This tracker separates implementation, CI acceptance, user-local acceptance and 
 - [x] User-local Windows full test suite ran the Git-backed disposable specification → task → worker → verifier integration test at code-equivalent head 8bc94b7.
 - [x] User-local Windows full test suite exercised timeout/cancellation/recovery-related automated tests at code-equivalent head 8bc94b7.
 - [ ] Review the generated machine inventory field-by-field and retain a sanitized summary without secrets or private machine identifiers.
-- [ ] Confirm fresh documentation-head CI run 50521591528 is green; then owner may make a separate release/merge decision. PR #1 remains draft/unmerged until explicit authorization.
+- [x] Documentation CI run 50521591528 passed all 8 jobs on baseline 2e521a; subsequent commits are documentation-only.
+- [ ] Review sanitized machine inventory and record owner release/merge decision. PR #1 remains draft/unmerged until explicit authorization.
 
 ## Operating rules
 
