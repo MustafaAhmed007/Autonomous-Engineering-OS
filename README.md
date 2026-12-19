@@ -12,7 +12,7 @@
   <img alt="Status supervised MVP development" src="https://img.shields.io/badge/status-supervised%20MVP%20development-orange" />
 </p>
 
-> **Status: supervised MVP candidate; not production-ready and not a secure sandbox.** Core planning, worker orchestration, independent verification, bounded repair, managed Git worktrees, audit events and read-only browser inspection are implemented. The user's Windows 113-test suite and one-event audit smoke are reported passed; final release acceptance now depends on inventory review, fresh documentation-head CI and an owner-reviewed release decision. Native desktop automation and automatic prerequisite-branch integration are intentionally outside this MVP.
+> **Status: supervised MVP candidate; not production-ready and not a secure sandbox.** Core planning, worker orchestration, independent verification, bounded repair, managed Git worktrees, audit events and read-only browser inspection are implemented. The user's Windows 113-test suite and one-event audit smoke are reported passed. CI also passed after the first documentation reconciliation; subsequent commits were documentation-only. Final release acceptance depends on local inventory review and an owner decision. Native desktop automation and automatic prerequisite-branch integration are intentionally outside this MVP.
 
 ## What AEO does
 
