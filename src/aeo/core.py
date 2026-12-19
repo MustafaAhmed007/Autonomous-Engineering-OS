@@ -82,9 +82,11 @@ def _state_lock(workspace: Path, timeout: float = LOCK_TIMEOUT_SECONDS) -> Itera
                 stream.seek(0)
                 if os.name == "nt":
                     import msvcrt
+
                     msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
                 else:
                     import fcntl
+
                     fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                 acquired = True
             except (BlockingIOError, OSError):
@@ -97,9 +99,11 @@ def _state_lock(workspace: Path, timeout: float = LOCK_TIMEOUT_SECONDS) -> Itera
             stream.seek(0)
             if os.name == "nt":
                 import msvcrt
+
                 msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
             else:
                 import fcntl
+
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
