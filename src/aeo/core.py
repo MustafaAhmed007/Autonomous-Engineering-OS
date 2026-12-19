@@ -444,6 +444,34 @@ def request_task_cancel(workspace: Path, task_id: str) -> dict[str, Any]:
         return {"task_id": task_id, "run_id": run_id, "requested": True}
 
 
+def _stop_direct_child(process: subprocess.Popen[Any], grace_seconds: float = 5) -> bool:
+    """Stop only the owned direct child, with bounded waits; never wait on inherited pipes."""
+    if process.poll() is not None:
+        return True
+    try:
+        process.terminate()
+        process.wait(timeout=grace_seconds)
+        return True
+    except subprocess.TimeoutExpired:
+        process.kill()
+        try:
+            process.wait(timeout=grace_seconds)
+            return True
+        except subprocess.TimeoutExpired:
+            return False
+    except OSError:
+        return process.poll() is not None
+
+
+def _read_output_tail(stream: Any, limit: int = MAX_OUTPUT_CHARS) -> str:
+    """Read only a bounded UTF-8 tail from a temporary output stream."""
+    stream.flush()
+    stream.seek(0, os.SEEK_END)
+    size = stream.tell()
+    stream.seek(max(0, size - (limit * 4)))
+    return stream.read().decode("utf-8", errors="replace")[-limit:]
+
+
 def run_task(
     workspace: Path,
     task_id: str,
@@ -574,63 +602,80 @@ def run_task(
         _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
 
     try:
-        process = subprocess.Popen(
-            [executable or command, *args],
-            cwd=str(root),
-            shell=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            env=os.environ.copy(),
-        )
-        record["worker_pid"] = process.pid
-        with _state_lock(root):
-            tasks = load_tasks(root)
-            task = next((item for item in tasks if item.get("id") == task_id), None)
-            if task is None or task.get("active_run_id") != run_id:
-                process.terminate()
-                raise AEOError("Task run ownership changed before worker PID was recorded.")
-            for item in task["runs"]:
-                if item.get("run_id") == run_id:
-                    item["worker_pid"] = process.pid
-                    break
-            save_tasks(root, tasks)
-            _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
-        try:
+        run_dir = state_path(root) / "runs"
+        run_dir.mkdir(parents=True, exist_ok=True)
+        # File-backed output avoids communicate() hanging when a surviving descendant
+        # inherits stdout/stderr after the direct worker exits. Output is read back boundedly.
+        with (
+            tempfile.TemporaryFile(mode="w+b", dir=run_dir) as stdout_stream,
+            tempfile.TemporaryFile(mode="w+b", dir=run_dir) as stderr_stream,
+        ):
+            process = subprocess.Popen(
+                [executable or command, *args],
+                cwd=str(root),
+                shell=False,
+                stdout=stdout_stream,
+                stderr=stderr_stream,
+                env=os.environ.copy(),
+            )
+            record["worker_pid"] = process.pid
+            with _state_lock(root):
+                tasks = load_tasks(root)
+                task = next((item for item in tasks if item.get("id") == task_id), None)
+                if task is None or task.get("active_run_id") != run_id:
+                    _stop_direct_child(process)
+                    raise AEOError("Task run ownership changed before worker PID was recorded.")
+                for item in task["runs"]:
+                    if item.get("run_id") == run_id:
+                        item["worker_pid"] = process.pid
+                        break
+                save_tasks(root, tasks)
+                _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
+
             worker_deadline = time.monotonic() + timeout
             cancel_path = state_path(root) / "cancel" / f"{run_id}.json"
             cancelled = False
-            while True:
+            stop_confirmed = True
+            while process.poll() is None:
                 if cancel_path.exists():
                     cancelled = True
-                    process.terminate()
-                    try:
-                        stdout, stderr = process.communicate(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
-                        stdout, stderr = process.communicate()
-                    return_code = process.returncode
-                    status = "cancelled"
+                    stop_confirmed = _stop_direct_child(process)
+                    status = "cancelled" if stop_confirmed else "interrupted"
                     cancel_path.unlink(missing_ok=True)
                     break
                 remaining = worker_deadline - time.monotonic()
                 if remaining <= 0:
-                    raise subprocess.TimeoutExpired(process.args, timeout)
-                try:
-                    stdout, stderr = process.communicate(timeout=min(0.25, remaining))
-                    return_code = process.returncode
-                    status = "awaiting_verification" if return_code == 0 else "failed"
+                    stop_confirmed = _stop_direct_child(process)
+                    status = "failed" if stop_confirmed else "interrupted"
                     break
+                try:
+                    process.wait(timeout=min(0.25, remaining))
                 except subprocess.TimeoutExpired:
                     continue
-            stdout = stdout or ""
-            stderr = stderr or ""
+
+            return_code = process.returncode if stop_confirmed else None
+            if process.poll() is not None and not cancelled and status not in {"failed", "interrupted"}:
+                status = "awaiting_verification" if return_code == 0 else "failed"
+            stdout = _read_output_tail(stdout_stream)
+            stderr = _read_output_tail(stderr_stream)
             if cancelled:
-                stderr += "\\nCancellation requested; direct worker process stopped."
+                detail = (
+                    "Cancellation requested; direct worker process stopped."
+                    if stop_confirmed
+                    else "Cancellation requested; direct worker termination could not be confirmed."
+                )
+                stderr = (stderr + "\\n" + detail)[-MAX_OUTPUT_CHARS:]
+            elif time.monotonic() >= worker_deadline and status in {"failed", "interrupted"}:
+                detail = (
+                    f"Timed out after {timeout} seconds."
+                    if stop_confirmed
+                    else f"Timed out after {timeout} seconds; direct worker termination unconfirmed."
+                )
+                stderr = (stderr + "\\n" + detail)[-MAX_OUTPUT_CHARS:]
+
             if (
-                worker.get("adapter") in {"antigravity", "claude_code", "codex"}
+                status == "awaiting_verification"
+                and worker.get("adapter") in {"antigravity", "claude_code", "codex"}
                 and return_code == 0
             ):
                 from aeo.workers import antigravity, claude_code, codex
@@ -645,20 +690,12 @@ def run_task(
                     record["normalized_result"] = normalized.to_dict()
                     if normalized.status != "success":
                         status = "failed"
-                        stderr += "\\nAntigravity reported FAILED status."
+                        stderr += "\\nWorker reported FAILED status."
                 except AEOError as exc:
                     status = "failed"
                     stderr += f"\\nResult validation failed: {exc}"
             stdout = stdout[-MAX_OUTPUT_CHARS:]
             stderr = stderr[-MAX_OUTPUT_CHARS:]
-        except subprocess.TimeoutExpired:
-            process.kill()
-            stdout, stderr = process.communicate()
-            return_code = None
-            status = "failed"
-            stdout = (stdout or "")[-MAX_OUTPUT_CHARS:]
-            stderr = (stderr or "")[-MAX_OUTPUT_CHARS:]
-            stderr = (stderr + f"\nTimed out after {timeout} seconds.")[-MAX_OUTPUT_CHARS:]
     except OSError as exc:
         status, stdout, stderr, return_code = "failed", "", str(exc), None
 
