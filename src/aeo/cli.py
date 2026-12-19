@@ -309,9 +309,7 @@ def main(argv: list[str] | None = None) -> int:
                     "bounded sequence; each attempt is recorded."
                 )
                 if not sys.stdin.isatty():
-                    raise AEOError(
-                        "Interactive terminal required; bounded execution is blocked."
-                    )
+                    raise AEOError("Interactive terminal required; bounded execution is blocked.")
                 if input("Type EXECUTE to approve this bounded sequence: ").strip() != "EXECUTE":
                     print("Execution cancelled.")
                     return 2
