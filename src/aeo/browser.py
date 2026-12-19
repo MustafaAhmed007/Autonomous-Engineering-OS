@@ -80,14 +80,16 @@ def inspect_url(url: str, *, approved: bool = False, timeout_ms: int = 15000) ->
                     page.route("**/*", guard_route)
                     response = page.goto(target, wait_until="domcontentloaded", timeout=timeout_ms)
                     title = page.title()
-                    body_text = page.locator("body").inner_text(timeout=timeout_ms)
-                    bounded_text = body_text[:MAX_PAGE_TEXT_CHARS]
+                    body_data = page.locator("body").evaluate(
+                        "(element) => ({text: element.innerText.slice(0, 20000), length: element.innerText.length})"
+                    )
+                    bounded_text = body_data["text"]
                     return {
                         "url": page.url,
                         "title": title[:500],
                         "http_status": response.status if response is not None else None,
                         "text": bounded_text,
-                        "text_truncated": len(body_text) > MAX_PAGE_TEXT_CHARS,
+                        "text_truncated": body_data["length"] > MAX_PAGE_TEXT_CHARS,
                         "browser": "chromium",
                         "headless": True,
                         "persistent_profile": False,
