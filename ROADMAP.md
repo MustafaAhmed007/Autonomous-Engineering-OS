@@ -25,7 +25,10 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Document PID reuse and child-process limitations; interrupted work remains review-required. Further hardening remains future work.
 
 ## M2 — Worker adapters
-- [ ] Antigravity adapter verified against installed CLI help/version.
+- [x] Capture Antigravity CLI 1.5.9 version and installed help contract (user-provided).
+- [x] Implement Antigravity print-mode invocation builder with plan-mode default, JSON output default, optional sandbox flag, and no permission bypass.
+- [x] Route AEO Antigravity runs through the dedicated adapter; retain generic worker support.
+- [ ] Validate the actual print-mode invocation and JSON response on the target Windows machine.
 - [ ] Claude Code and Codex adapters.
 - [ ] Worker capability and health contracts.
 - [ ] Structured output parsing and per-worker policies.
