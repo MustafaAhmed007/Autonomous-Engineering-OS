@@ -175,7 +175,11 @@ def recover_interrupted_runs(workspace: Path) -> list[dict[str, str]]:
     if recovered:
         from aeo.audit import record_audit_event
 
-        record_audit_event(root, "runs.recovered", {"count": len(recovered), "task_ids": [item["task_id"] for item in recovered]})
+        record_audit_event(
+            root,
+            "runs.recovered",
+            {"count": len(recovered), "task_ids": [item["task_id"] for item in recovered]},
+        )
     return recovered
 
 
@@ -607,7 +611,11 @@ def run_task(
 
     from aeo.audit import record_audit_event
 
-    record_audit_event(root, "worker.run.approved", {"task_id": task_id, "run_id": run_id, "worker": worker_name})
+    record_audit_event(
+        root,
+        "worker.run.approved",
+        {"task_id": task_id, "run_id": run_id, "worker": worker_name},
+    )
 
     try:
         run_dir = state_path(root) / "runs"
