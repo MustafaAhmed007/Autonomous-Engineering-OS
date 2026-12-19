@@ -410,6 +410,42 @@ def resolve_interrupted_task(workspace: Path, task_id: str, rationale: str) -> d
     raise AEOError(f"Task not found: {task_id}")
 
 
+
+
+def request_task_cancel(workspace: Path, task_id: str) -> dict[str, Any]:
+    """Request cancellation for the currently owned worker; the owning process performs it."""
+    root = workspace.resolve()
+    with _state_lock(root):
+        tasks = load_tasks(root)
+        task = next((item for item in tasks if item.get("id") == task_id), None)
+        if task is None:
+            raise AEOError(f"Task not found: {task_id}")
+        if task.get("status") != "running" or not task.get("active_run_id"):
+            raise AEOError("Task has no active worker run to cancel.")
+        run_id = task["active_run_id"]
+        run = next(
+            (item for item in task.get("runs", []) if item.get("run_id") == run_id),
+            None,
+        )
+        if run is None or run.get("status") != "running":
+            raise AEOError("Active run metadata is missing or inconsistent.")
+        cancel_dir = state_path(root) / "cancel"
+        cancel_dir.mkdir(parents=True, exist_ok=True)
+        request_path = cancel_dir / f"{run_id}.json"
+        _write_json(
+            request_path,
+            {"task_id": task_id, "run_id": run_id, "requested_at": utc_now()},
+        )
+        from aeo.audit import record_audit_event
+
+        record_audit_event(
+            root,
+            "worker.cancel.requested",
+            {"task_id": task_id, "run_id": run_id},
+        )
+        return {"task_id": task_id, "run_id": run_id, "requested": True}
+
+
 def run_task(
     workspace: Path,
     task_id: str,
@@ -565,11 +601,36 @@ def run_task(
             save_tasks(root, tasks)
             _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
         try:
-            stdout, stderr = process.communicate(timeout=timeout)
-            return_code = process.returncode
-            status = "awaiting_verification" if return_code == 0 else "failed"
+            worker_deadline = time.monotonic() + timeout
+            cancel_path = state_path(root) / "cancel" / f"{run_id}.json"
+            cancelled = False
+            while True:
+                if cancel_path.exists():
+                    cancelled = True
+                    process.terminate()
+                    try:
+                        stdout, stderr = process.communicate(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        stdout, stderr = process.communicate()
+                    return_code = process.returncode
+                    status = "cancelled"
+                    cancel_path.unlink(missing_ok=True)
+                    break
+                remaining = worker_deadline - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(process.args, timeout)
+                try:
+                    stdout, stderr = process.communicate(timeout=min(0.25, remaining))
+                    return_code = process.returncode
+                    status = "awaiting_verification" if return_code == 0 else "failed"
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
             stdout = stdout or ""
             stderr = stderr or ""
+            if cancelled:
+                stderr += "\\nCancellation requested; direct worker process stopped."
             if (
                 worker.get("adapter") in {"antigravity", "claude_code", "codex"}
                 and return_code == 0
