@@ -685,7 +685,7 @@ def run_task(
                     if stop_confirmed
                     else "Cancellation requested; direct worker termination could not be confirmed."
                 )
-                stderr = (stderr + "\\n" + detail)[-MAX_OUTPUT_CHARS:]
+                stderr = (stderr + "\n" + detail)[-MAX_OUTPUT_CHARS:]
             elif time.monotonic() >= worker_deadline and status in {"failed", "interrupted"}:
                 detail = (
                     f"Timed out after {timeout} seconds."
@@ -695,7 +695,7 @@ def run_task(
                         "direct worker termination unconfirmed."
                     )
                 )
-                stderr = (stderr + "\\n" + detail)[-MAX_OUTPUT_CHARS:]
+                stderr = (stderr + "\n" + detail)[-MAX_OUTPUT_CHARS:]
 
             if (
                 status == "awaiting_verification"
@@ -714,10 +714,10 @@ def run_task(
                     record["normalized_result"] = normalized.to_dict()
                     if normalized.status != "success":
                         status = "failed"
-                        stderr += "\\nWorker reported FAILED status."
+                        stderr += "\nWorker reported FAILED status."
                 except AEOError as exc:
                     status = "failed"
-                    stderr += f"\\nResult validation failed: {exc}"
+                    stderr += f"\nResult validation failed: {exc}"
             stdout = stdout[-MAX_OUTPUT_CHARS:]
             stderr = stderr[-MAX_OUTPUT_CHARS:]
     except OSError as exc:
@@ -746,7 +746,7 @@ def run_task(
             cancel_path.unlink(missing_ok=True)
             cancel_arrived_after_exit = True
             record["stderr"] = (
-                record["stderr"] + "\\nCancellation request arrived after the worker exited; "
+                record["stderr"] + "\nCancellation request arrived after the worker exited; "
                 "the completed process result was retained."
             )[-MAX_OUTPUT_CHARS:]
         for item in task["runs"]:
