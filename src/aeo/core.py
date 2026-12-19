@@ -724,6 +724,7 @@ def run_task(
         status, stdout, stderr, return_code = "failed", "", str(exc), None
 
     finished = utc_now()
+    cancel_arrived_after_exit = False
     record.update(
         {
             "finished_at": finished,
@@ -740,6 +741,14 @@ def run_task(
             raise AEOError(f"Task disappeared while worker was running: {task_id}")
         if task.get("active_run_id") != run_id:
             raise AEOError(f"Run ownership changed while worker was running: {run_id}")
+        cancel_path = state_path(root) / "cancel" / f"{run_id}.json"
+        if cancel_path.exists() and status not in {"cancelled", "interrupted"}:
+            cancel_path.unlink(missing_ok=True)
+            cancel_arrived_after_exit = True
+            record["stderr"] = (
+                record["stderr"] + "\\nCancellation request arrived after the worker exited; "
+                "the completed process result was retained."
+            )[-MAX_OUTPUT_CHARS:]
         for item in task["runs"]:
             if item.get("run_id") == run_id:
                 item.update(record)
@@ -750,6 +759,12 @@ def run_task(
         _write_json(state_path(root) / "runs" / f"{run_id}.json", record)
     from aeo.audit import record_audit_event
 
+    if cancel_arrived_after_exit:
+        record_audit_event(
+            root,
+            "worker.cancel.too_late",
+            {"task_id": task_id, "run_id": run_id},
+        )
     record_audit_event(
         root,
         "worker.run.finished",
