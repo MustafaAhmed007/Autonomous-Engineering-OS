@@ -111,8 +111,6 @@ def test_worker_run_is_persisted_as_individual_evidence(tmp_path: Path) -> None:
     assert evidence["status"] == "awaiting_verification"
     assert "evidence-ok" in evidence["stdout"]
 
-
-
 def _mark_task_as_running(
     tmp_path: Path, task_id: str, *, owner_pid: int, worker_pid: int | None
 ) -> str:
@@ -196,8 +194,6 @@ def test_recovery_with_unknown_worker_pid_requires_review(
     assert stored["status"] == "interrupted"
     assert "completion is unknown" in stored["recovery_note"]
     assert stored["runs"][-1]["retry_requires_review"] is True
-
-
 
 def test_interrupted_task_retry_requires_human_rationale_and_records_decision(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
