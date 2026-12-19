@@ -116,7 +116,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     "The previous worker may have partially changed files or left child processes."
                 )
-                if input("Type RETRY to record your decision and re-queue this task: ").strip() != "RETRY":
+                confirmation = input(
+                    "Type RETRY to record your decision and re-queue this task: "
+                ).strip()
+                if confirmation != "RETRY":
                     print("Retry cancelled.")
                     return 2
                 task = resolve_interrupted_task(workspace, args.task_id, args.rationale)
