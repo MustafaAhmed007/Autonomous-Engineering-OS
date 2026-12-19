@@ -6,11 +6,12 @@ from pathlib import Path
 import pytest
 
 from aeo.cli import main
-from aeo.core import AEOError, init_workspace, load_tasks
+from aeo.core import AEOError, init_workspace, load_tasks, save_tasks
 from aeo.specifications import (
     build_plan,
     list_specifications,
     load_specification,
+    materialize_specification_tasks,
     save_specification,
 )
 
@@ -118,3 +119,66 @@ def test_cli_rejects_invalid_json_file(tmp_path: Path, capsys):
 
     assert main(["--workspace", str(tmp_path), "spec", "add", str(source)]) == 2
     assert "not valid JSON" in capsys.readouterr().err
+
+
+
+def test_materialize_specification_tasks_preserves_traceability_and_dependencies(
+    tmp_path: Path,
+):
+    init_workspace(tmp_path)
+    save_specification(tmp_path, sample_payload())
+
+    result = materialize_specification_tasks(tmp_path, "spec-demo")
+    tasks = load_tasks(tmp_path)
+    by_spec_task = {task["specification_task_id"]: task for task in tasks}
+
+    assert result["created"] is True
+    assert result["execution_started"] is False
+    assert [item["specification_task_id"] for item in result["tasks"]] == ["T-1", "T-2"]
+    assert len(tasks) == 2
+    assert by_spec_task["T-1"]["specification_id"] == "spec-demo"
+    assert by_spec_task["T-2"]["depends_on"] == [by_spec_task["T-1"]["id"]]
+    assert by_spec_task["T-2"]["acceptance_criteria"] == ["AC-1"]
+    assert "pytest exits zero" in by_spec_task["T-2"]["prompt"]
+
+
+def test_materialize_specification_tasks_is_idempotent(tmp_path: Path):
+    init_workspace(tmp_path)
+    save_specification(tmp_path, sample_payload())
+
+    first = materialize_specification_tasks(tmp_path, "spec-demo")
+    second = materialize_specification_tasks(tmp_path, "spec-demo")
+
+    assert first["created"] is True
+    assert second["created"] is False
+    assert [item["task_id"] for item in first["tasks"]] == [
+        item["task_id"] for item in second["tasks"]
+    ]
+    assert len(load_tasks(tmp_path)) == 2
+
+
+def test_materialize_rejects_partial_existing_graph_without_mutation(tmp_path: Path):
+    init_workspace(tmp_path)
+    save_specification(tmp_path, sample_payload())
+    materialize_specification_tasks(tmp_path, "spec-demo")
+    tasks = load_tasks(tmp_path)
+    save_tasks_path = tmp_path / ".aeo" / "tasks.json"
+    tasks.pop()
+    save_tasks_path.write_text(json.dumps(tasks), encoding="utf-8")
+
+    with pytest.raises(AEOError, match="incomplete or inconsistent"):
+        materialize_specification_tasks(tmp_path, "spec-demo")
+    assert len(load_tasks(tmp_path)) == 1
+
+
+def test_cli_spec_enqueue_adds_pending_tasks_without_execution(tmp_path: Path, capsys):
+    init_workspace(tmp_path)
+    save_specification(tmp_path, sample_payload())
+
+    assert main(["--workspace", str(tmp_path), "spec", "enqueue", "spec-demo"]) == 0
+    result = json.loads(capsys.readouterr().out)
+
+    assert result["created"] is True
+    assert result["execution_started"] is False
+    assert len(load_tasks(tmp_path)) == 2
+    assert all(task["status"] == "pending" for task in load_tasks(tmp_path))
