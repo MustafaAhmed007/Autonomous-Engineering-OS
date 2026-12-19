@@ -12,12 +12,12 @@
 - CLI: commands and interactive approval.
 - Workspace store: versioned config, task ledger, run records and reports.
 - Worker adapters: command construction, health checks, timeout and result normalization.
-- Orchestrator: dependency-aware launch guard and state transitions (partial); scheduling, retries and budgets remain planned.
+- Orchestrator: dependency-aware launch guard plus bounded worker → verifier → repair cycle; attempt and elapsed-time budgets are enforced across worker and verifier command timeouts.
 - Verifier: build/test/security/browser evidence (planned).
 - Integrations: Git, Playwright MCP and Windows UI Automation (planned).
 
 ## Task lifecycle
-pending (dependencies satisfied) -> running -> awaiting_verification -> completed
+pending (dependencies satisfied) -> running -> awaiting_verification -> completed\nawaiting_verification -> failed (verification rejected) -> running (bounded, approved repair)\n\n`aeo task execute` requires one explicit interactive approval for the complete disclosed attempt/time budget. Each worker call also passes the existing execution-enabled and approval gates. A verifier failure is reduced to check names/status/return codes for repair feedback; raw command output is not added to the repair prompt.
 
 A task with dependencies cannot start until every referenced task is completed. A non-zero exit or timeout transitions to failed. A zero exit does not complete a task. Verification evidence is required.
 
@@ -40,7 +40,7 @@ The first implementation is intentionally small and dependency-light. Scheduling
 
 - `aeo task ready` computes runnable, blocked, active and completed task summaries from the ledger. It validates task IDs, dependency references and cycles. It is read-only and never launches workers.
 - `aeo task check <task_id>` runs configured `verification.commands` as argv arrays with `shell=False`, per-command timeouts (1–3600 seconds), bounded output, and a separate interactive `VERIFY` confirmation.
-- All configured checks must exit zero before the verifier calls the task completion transition. A failed or timed-out check writes a report but leaves the task in `awaiting_verification`.
+- All configured checks must exit zero before the verifier calls the task completion transition. A failed or timed-out check writes a report but leaves the task in `awaiting_verification`; the bounded orchestrator records a failed-verification transition before a repair attempt.
 - Verification commands execute with the current user's OS permissions. Configure only trusted commands and use a disposable workspace. Reports may contain command output; inspect them for secrets before sharing.
 
 
@@ -51,4 +51,4 @@ The worktree manager creates one branch and working directory per task under `.a
 
 ## Audit evidence
 
-The audit subsystem appends bounded metadata events to `.aeo/audit.jsonl` using a dedicated cross-process lock, sequence numbers and a SHA-256 previous-hash chain. `aeo audit list` displays recent events and `aeo audit verify` checks sequence continuity and hashes. The initial integration records task creation, manual completion, reviewed retry and worker-run completion. It does not yet claim complete coverage of every CLI or filesystem action. Hash chaining is tamper-evident, not tamper-proof against full-file rewrite by a local user.
+The audit subsystem appends bounded metadata events to `.aeo/audit.jsonl` using a dedicated cross-process lock, sequence numbers and a SHA-256 previous-hash chain. `aeo audit list` displays recent events and `aeo audit verify` checks sequence continuity and hashes. The audit integration records task creation, manual completion, reviewed retry, worker-run completion, verification outcomes and bounded orchestration start/stop/completion. It does not yet claim complete coverage of every CLI or filesystem action. Hash chaining is tamper-evident, not tamper-proof against full-file rewrite by a local user.
