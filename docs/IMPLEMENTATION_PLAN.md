@@ -1,7 +1,7 @@
 # Autonomous Engineering OS — Implementation Plan
 
 **Document status:** Living implementation baseline  
-**Project status:** Foundation under active development; not production-ready  
+**Project status:** M1 foundation accepted on the feature branch; project remains under active development and is not production-ready  
 **Primary target:** Windows 11 local workstation, with portable core where practical  
 **Initial worker:** Google Antigravity CLI, behind a worker adapter  
 **Future workers:** Claude Code, Codex CLI and other compatible coding agents  
@@ -288,12 +288,9 @@ This section is a snapshot and must be updated as new evidence is collected.
 
 ### Evidence currently available
 
-- User-reported local Windows run on the feature branch: editable install succeeded.
-- User-reported local Windows run: `python -m compileall -q src` completed without reported errors.
-- User-reported local Windows run: `python -m pytest` — 8 passed.
-- User-reported local Windows quality gate on commit `d7d2edf`: Ruff format passed (12 files), Ruff lint passed, pytest passed (8 tests), and compileall completed without reported errors.
-- GitHub Actions run `50483454426` for commit `d7d2edf`: 7 of 8 matrix jobs were confirmed successful; Ubuntu/Python 3.12 was still in progress at last inspection.
-- Interrupted-run recovery implementation and three failure/recovery tests have since been committed; the new head requires fresh local Windows validation and a complete CI matrix before M1 acceptance.
+- User-reported local Windows acceptance on commit `46148cd79f24896587d85f08b300f9072a7ccac8`: `python -m ruff format --check .` — 12 files already formatted; `python -m ruff check .` — all checks passed; `python -m pytest` — 12 passed; `python -m compileall -q src` completed without reported errors.
+- GitHub Actions CI run `50484255454` for commit `46148cd79f24896587d85f08b300f9072a7ccac8`: all 8 matrix jobs passed on Windows and Ubuntu across Python 3.11, 3.12, 3.13 and 3.14. Each job passed tests, lint, formatting and compilation.
+- M1 is accepted on the feature branch based on the above local Windows report and complete CI matrix. PR #1 remains open and unmerged.
 
 ### Not yet implemented or accepted
 
@@ -334,8 +331,6 @@ AEO can be considered a release candidate only when:
 
 ## 11. Immediate next actions
 
-1. Run the expanded recovery tests and quality gate on Windows.
-2. Inspect the fresh CI matrix on the recovery commit and resolve platform-specific failures.
-3. Review the process-liveness recovery limitations before treating interrupted runs as safe to retry.
-4. Close M1 only after Windows and CI evidence is green.
-5. Begin M2 by verifying the exact installed Antigravity CLI contract; do not guess flags or behavior.
+1. M1 acceptance evidence is complete on the feature branch; retain the documented PID-reuse and child-process limitations.
+2. Begin M2 by capturing the installed Antigravity CLI version and complete `agy --help` output; do not guess flags or behavior.
+3. Implement and test the Antigravity adapter contract before enabling any live worker execution.
