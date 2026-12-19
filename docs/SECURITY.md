@@ -46,3 +46,8 @@ AEO's `.aeo/audit.jsonl` stores bounded metadata events with a SHA-256 hash chai
 `aeo task execute` requires an interactive `EXECUTE` confirmation that displays the maximum attempts and elapsed-time budget. That approval covers only the disclosed task/worker sequence. Worker execution must still be enabled and the selected worker enabled in local configuration. The orchestrator passes the remaining time to each worker and verification command, stops at the attempt/time budget, and supplies repair feedback derived from failed check names, statuses and return codes—not raw command output.
 
 This is bounded orchestration, not autonomous permission escalation. Every worker and verifier still runs with the current user's OS permissions. A subprocess timeout does not guarantee descendant-process termination; process-tree containment is not claimed. Use disposable worktrees/VMs and trusted verification commands. Browser and desktop automation remain disabled/not implemented in this phase.
+
+
+## Worker cancellation boundary
+
+Cancellation requests are bound to the active task/run ID. The AEO process holding the direct child process handle performs termination; the separate CLI does not kill an arbitrary PID. The owner allows five seconds for graceful exit before killing the direct child. This does not contain or reliably terminate child descendants, detached processes or external effects. Treat cancellation as best-effort; inspect processes, repository changes and external systems before retrying.
