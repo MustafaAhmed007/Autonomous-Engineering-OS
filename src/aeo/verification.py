@@ -42,9 +42,7 @@ def run_verification(
     ):
         raise AEOError("Verification timeout budget must be a positive integer.")
     verification_deadline = (
-        time.monotonic() + timeout_budget_seconds
-        if timeout_budget_seconds is not None
-        else None
+        time.monotonic() + timeout_budget_seconds if timeout_budget_seconds is not None else None
     )
     results: list[dict[str, Any]] = []
     for index, check in enumerate(checks):
