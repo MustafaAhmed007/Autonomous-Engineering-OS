@@ -42,3 +42,8 @@ The first implementation is intentionally small and dependency-light. Scheduling
 - `aeo task check <task_id>` runs configured `verification.commands` as argv arrays with `shell=False`, per-command timeouts (1–3600 seconds), bounded output, and a separate interactive `VERIFY` confirmation.
 - All configured checks must exit zero before the verifier calls the task completion transition. A failed or timed-out check writes a report but leaves the task in `awaiting_verification`.
 - Verification commands execute with the current user's OS permissions. Configure only trusted commands and use a disposable workspace. Reports may contain command output; inspect them for secrets before sharing.
+
+
+## Task worktree isolation
+
+The worktree manager creates one branch and working directory per task under `.aeo/worktrees/<task_id>`. It requires an explicit interactive approval, a clean repository root, a safe task identifier and an unused destination. Removal is non-forced, refuses dirty worktrees and preserves the branch. The manager does not copy credentials or claim process/network/filesystem isolation. Git worktrees isolate checked-out files and branch state only.
