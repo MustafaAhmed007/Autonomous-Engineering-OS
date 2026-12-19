@@ -57,3 +57,10 @@
 - Creation requires interactive approval, a clean Git repository root, a safe task ID and a non-existing destination under ignored `.aeo/worktrees/`. Removal refuses dirty worktrees, never uses force, and preserves the task branch.
 - Added tests for worktree lifecycle, dirty-root refusal, dirty-worktree preservation, approval and safe IDs.
 - Updated README, architecture and security documentation. CI run `50494043745` for this integrated batch was in progress at time of this entry; acceptance is pending. No Windows local result is claimed.
+
+
+## 2026-12-19 — integrated scheduler, verifier and worktree CI acceptance
+
+- GitHub Actions run `50494208377` for head `671bec1508a9255335bce27b69ad5cb259435d84` passed all 8 jobs: Windows/Linux × Python 3.11–3.14. Tests, Ruff lint, Ruff formatting and compile steps all passed. CI executed 85 tests in the matrix.
+- Earlier failures were resolved: `50494043745` identified the pytest tmp_path fixture initialization; `50494134962` identified unused parser variable and CLI line length. Fixes landed before the passing run.
+- CI acceptance covers the scheduler, verifier and worktree implementation. User-local Windows acceptance is still pending and must not be inferred from CI.
