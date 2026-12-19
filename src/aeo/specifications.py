@@ -267,5 +267,5 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
             for item in created
         ],
         "execution_started": False,
-        "note": "Tasks added to the ledger. No worker was launched and no project files were changed.",
+        "note": "Tasks added to the ledger. No worker launched; no project files changed.",
     }
