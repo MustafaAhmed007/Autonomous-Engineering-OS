@@ -185,3 +185,14 @@ Do not implement unattended desktop control, personal browser profile reuse, aut
 ## CI acceptance checkpoint — 2026-12-19
 
 <badge>CI VERIFIED</badge> GitHub Actions run `50494208377` passed all 8 jobs: Windows and Ubuntu, Python 3.11, 3.12, 3.13 and 3.14. The run includes 85 tests plus lint, formatting and compile steps for the integrated scheduler/verifier/worktree batch. The user must still run the consolidated local Windows acceptance because CI does not validate the user's actual machine or CLI environment.
+
+
+## Audit trail batch (2026-12-19)
+
+- [x] Add metadata-only append-only JSONL audit events with dedicated cross-process locking and SHA-256 hash chaining.
+- [x] Record task creation, manual completion, human-reviewed retry and worker-run completion.
+- [x] Add `aeo audit list --limit N` and `aeo audit verify`.
+- [x] Add tests for lifecycle event recording, bounded listing and tamper detection.
+- [ ] Run fresh CI and user Windows validation for this batch.
+- [ ] Expand event coverage to specification, verifier, recovery and worktree actions after the core audit contract is accepted.
+- [ ] Add a signed or remote audit anchor only if the threat model requires protection against full local-log rewrite.
