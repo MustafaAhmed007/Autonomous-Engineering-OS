@@ -417,9 +417,13 @@ def run_task(
                     sandbox=worker.get("sandbox", False) is True,
                 )
             else:
+                invocation_options = (
+                    {"mode": worker.get("mode", "plan")}
+                    if adapter_name == "claude_code"
+                    else {}
+                )
                 invocation = adapter.build_invocation(
-                    task["prompt"], root, command=command,
-                    **({"mode": worker.get("mode", "plan")} if adapter_name == "claude_code" else {}),
+                    task["prompt"], root, command=command, **invocation_options
                 )
             worker_version = adapter.get_version(command)
             worker_capabilities = adapter.get_capabilities(command).to_dict()
@@ -496,7 +500,10 @@ def run_task(
             status = "awaiting_verification" if return_code == 0 else "failed"
             stdout = stdout or ""
             stderr = stderr or ""
-            if worker.get("adapter") in {"antigravity", "claude_code", "codex"} and return_code == 0:
+            if (
+                worker.get("adapter") in {"antigravity", "claude_code", "codex"}
+                and return_code == 0
+            ):
                 from aeo.workers import antigravity, claude_code, codex
 
                 parsers = {
