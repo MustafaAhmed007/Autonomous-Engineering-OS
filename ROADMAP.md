@@ -34,9 +34,10 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Persist normalized Antigravity results; malformed JSON and provider FAILED status fail the run safely.
 - [x] Fix adapter executable resolution bug exposed by GitHub Actions test.
 - [x] Current-head CI run `50486138818`: all 8 Windows/Linux × Python 3.11–3.14 jobs passed tests, lint, formatting and compilation.
-- [ ] Claude Code and Codex adapters.
-- [x] Add provider-neutral worker capability and health data contracts; Antigravity exposes declared capabilities and an executable/version health probe (new code awaiting CI and local acceptance).
-- [ ] Structured output parsing and per-worker policies.
+- [x] Implement Claude Code and Codex CLI adapters with plan/read-only invocation defaults, normalized result parsing, version probes and explicit authentication-status probes.
+- [x] Add provider-neutral worker capability and health data contracts; Antigravity, Claude Code and Codex expose capability declarations and health probes (new code awaiting CI and local acceptance).
+- [x] Add Claude JSON and Codex JSONL parsers; persist normalized result, worker version and capability declarations in run evidence.
+- [ ] Live smoke tests for Claude Code and Codex on the target Windows machine.
 
 ## M3 — Engineering workflow
 - [ ] Specification ingestion and traceability.
