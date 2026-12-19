@@ -390,3 +390,43 @@ AEO is distributed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE)
 ## Live delivery tracker
 
 Use [TRACKER.md](TRACKER.md) as the operational checklist for all remaining work, blockers and acceptance gates. The tracker is updated at each meaningful milestone checkpoint; `MILESTONE_LEDGER.md` remains the evidence record.
+
+
+## Dependency readiness and independent verification
+
+Inspect the dependency scheduler without starting workers:
+
+```powershell
+aeo task ready
+```
+
+It reports runnable tasks, dependency-blocked tasks, active tasks and completed count. The command is read-only and rejects malformed or cyclic task graphs.
+
+To independently verify a task in `awaiting_verification`, configure trusted commands in `.aeo/config.json`:
+
+```json
+{
+  "verification": {
+    "commands": [
+      {
+        "name": "pytest",
+        "command": ["python", "-m", "pytest"],
+        "timeout_seconds": 600
+      },
+      {
+        "name": "ruff",
+        "command": ["python", "-m", "ruff", "check", "."],
+        "timeout_seconds": 120
+      }
+    ]
+  }
+}
+```
+
+Then run:
+
+```powershell
+aeo task check <task_id>
+```
+
+The CLI requires typing `VERIFY`. Checks run as argv arrays without a shell. Every check must pass before AEO records completion; failure leaves the task awaiting verification and saves a report under `.aeo/reports/`. These commands run with the current user's OS permissions and are not sandboxed. Configure only trusted commands and inspect report output for secrets before sharing.
