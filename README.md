@@ -1,55 +1,158 @@
 # Autonomous Engineering OS (AEO)
 
-A modular, safety-first engineering control plane for planning, executing, verifying, and recording software-delivery work across interchangeable AI coding workers.
+<p align="center">
+  <strong>A safety-first control plane for AI-assisted software engineering.</strong>
+  <br />
+  Plan work. Coordinate coding agents. Verify outcomes. Preserve evidence.
+</p>
 
-> **Status: foundation under active development.** This repository is not yet a production-ready autonomous agent. Capabilities are introduced behind explicit acceptance tests and safety gates.
+<p align="center">
+  <a href="https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/workflows/ci.yml/badge.svg?branch=feat%2Fm1-reliable-task-store" /></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB" />
+  <img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue" />
+  <img alt="Status active development" src="https://img.shields.io/badge/status-active%20development-orange" />
+</p>
 
-## Goals
+> **Project status: active development — not production-ready.** The repository has a tested task-control foundation, provider adapters, and the first specification-planning primitives. The complete autonomous engineering lifecycle, secure execution isolation, browser/desktop automation, and release hardening are not yet implemented.
 
-- Keep orchestration independent from any one model or coding agent.
-- Start with Google Antigravity CLI as the first worker integration.
-- Add Claude Code, Codex CLI, and other workers through adapters rather than hard-coded dependencies.
-- Prefer deterministic tools (tests, linters, Git, browser automation) over screenshot-driven interaction when possible.
-- Make every task traceable from requirement to evidence.
-- Default to human approval for agent execution and all consequential operations.
-- Run locally on Windows first, with portability considered in the architecture.
+---
 
-## Current foundation
+## What is AEO?
 
-The initial release establishes a Python standard-library control plane with:
+Autonomous Engineering OS (AEO) is a local-first orchestration layer intended to make AI-assisted software delivery more controlled, observable, and verifiable.
 
-- Workspace initialization and health checks.
-- A durable JSON task ledger.
-- Configurable worker command adapters, including an Antigravity CLI adapter (1.5.9 contract supplied by the target user).
-- Explicit execution enablement and interactive approval.
-- Timeouts, bounded output, and structured run records.
-- Unit tests and CI.
+Instead of trusting a coding agent to plan, change files, run tests, and declare success, AEO is being built around a stricter lifecycle:
 
-The Antigravity adapter defaults to print mode, JSON output and plan mode. Edit-capable modes must be explicitly selected in local worker configuration; AEO execution enablement and per-run approval remain separate gates. The adapter never adds Antigravity's permission-bypass option. The optional Antigravity sandbox flag is not treated as proof of secure isolation.
+1. Capture an engineering request and its constraints.
+2. Convert the request into traceable specifications and tasks.
+3. Route approved work to a compatible coding worker.
+4. Record the worker invocation, output, and execution metadata.
+5. Run independent checks against explicit acceptance criteria.
+6. Preserve evidence and require human review for consequential decisions.
 
-The initial release does **not** claim to provide a secure OS sandbox. A coding worker may have the permissions of the account running it. Use a disposable project clone, a dedicated Windows account or VM, and least-privilege credentials for untrusted tasks.
+The goal is **not another coding chatbot**. It is a control plane around coding agents and deterministic engineering tools.
+
+## Design principles
+
+- **Worker-agnostic:** orchestration should not depend on one model vendor or CLI.
+- **Human-controlled:** execution is disabled by default and each task run requires explicit interactive approval.
+- **Evidence-first:** a worker's claim is not proof that a task is complete.
+- **Recoverable:** interrupted work is recorded for review, never silently retried.
+- **Deterministic where possible:** prefer tests, linters, Git and structured command output over visual guesswork.
+- **Local-first:** project state and task records are stored in the selected workspace.
+- **Incremental and testable:** capabilities are introduced behind focused tests and milestone acceptance gates.
+
+## Current capabilities
+
+| Area | Current state |
+|---|---|
+| Workspace control plane | Implemented |
+| JSON task ledger | Implemented with atomic writes and cross-process locking |
+| Run evidence | Structured run records, bounded output, timestamps and worker metadata |
+| Interrupted-run recovery | Detects inactive runs and marks them for human review; no automatic retry |
+| Human approvals | Execution disabled by default; interactive `RUN` confirmation per task |
+| Worker adapters | Antigravity CLI, Claude Code and Codex CLI adapters implemented |
+| Normalized worker results | Provider-neutral result and capability contracts implemented |
+| Specification intake | Initial validated specification and acceptance-criterion models implemented |
+| Dependency planning | Dependency validation, cycle rejection and deterministic topological ordering implemented |
+| Persistent planning workflow | Not yet integrated into the CLI/orchestrator |
+| Independent verification pipeline | Basic manual evidence-based task verification exists; automated verification pipeline is pending |
+| Git worktree isolation | Planned |
+| Browser and desktop automation | Planned |
+| Production security hardening | Not complete |
+
+### Worker integration status
+
+- **Google Antigravity CLI:** adapter implemented; a harmless JSON/plan-mode smoke test has been reported successful on the target machine.
+- **Codex CLI:** adapter implemented; a harmless read-only JSON smoke test has been reported successful on Codex CLI 0.172.0.
+- **Claude Code:** adapter implemented; live smoke testing remains blocked until the local CLI is authenticated.
+
+A successful harmless smoke test confirms basic CLI invocation and response parsing for that environment. It does not prove that every provider capability, edit mode, or long-running workflow is production-ready.
+
+## Architecture at a glance
+
+```text
+Engineering request
+        |
+        v
+Specification intake
+        |
+        v
+Task graph and acceptance criteria
+        |
+        v
+AEO control plane
+  |      |       |
+  |      |       +--> Durable task and run records
+  |      +----------> Human approval and recovery controls
+  +-----------------> Worker adapter interface
+                           |
+             +-------------+-------------+
+             |             |             |
+        Antigravity    Claude Code     Codex CLI
+             |             |             |
+             +-------------+-------------+
+                           |
+                           v
+                 Worker result contract
+                           |
+                           v
+             Independent verification layer
+                 (under development)
+                           |
+                           v
+                 Evidence and human review
+```
+
+The architecture is deliberately staged. The current implementation does not yet provide every box in this diagram as an integrated end-to-end workflow.
 
 ## Requirements
 
-- Python 3.11 or newer.
+- Windows 11, Linux, or macOS for development; Windows is the initial target environment.
+- Python **3.11 or newer**.
 - Git.
-- A supported coding worker CLI for actual agent execution (optional for the foundation).
+- A supported coding-agent CLI only if you intend to execute an external worker.
+- Internet access for installing development dependencies and provider CLIs.
+
+The core package currently has no mandatory third-party runtime dependencies. Development tools are installed through the `dev` extra.
 
 ## Quick start
 
-From the repository root:
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/MustafaAhmed007/Autonomous-Engineering-OS.git
+cd Autonomous-Engineering-OS
+```
+
+### 2. Create the development environment
 
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
+```
+
+If PowerShell blocks virtual-environment activation, use an approved local execution-policy approach for your machine, or invoke the environment's Python directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```
+
+### 3. Initialize an AEO workspace
+
+Choose a project directory where you want AEO's local state to live. From that directory, run:
+
+```powershell
 aeo init
 aeo doctor
 aeo status
 ```
 
-Without installing the package:
+AEO creates a `.aeo\` directory containing configuration, the task ledger, run records, and report storage. Initialization refuses to overwrite existing AEO state.
+
+You can also run the CLI from the source checkout without installing the console command:
 
 ```powershell
 python -m aeo init
@@ -57,26 +160,182 @@ python -m aeo doctor
 python -m aeo status
 ```
 
-## Safety model
+> Run initialization in the intended project workspace, not in a directory containing unrelated or valuable data. Back up important work before experimenting with external coding agents.
 
-- Worker execution is disabled by default.
-- Enabling execution requires an explicit local configuration change.
-- Each run requires an interactive approval; unattended approval is not implemented in this foundation.
-- Commands are launched with argument arrays (never through a shell).
-- Worker working directories are restricted to the initialized workspace.
-- Timeouts and output limits are enforced.
-- Do not store API keys, browser profiles, cookies, tokens, or private project data in this public repository.
+## Basic task workflow
 
-These controls reduce accidental execution risk; they do not replace OS-level sandboxing.
+The current CLI supports a deliberately small workflow.
 
-## Project status
+### Add a task
 
-See [ROADMAP.md](ROADMAP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md), and [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md).
+```powershell
+aeo task add --title "Add input validation" --prompt "Inspect the existing implementation and propose a minimal input-validation change. Do not modify files."
+```
+
+### Inspect tasks
+
+```powershell
+aeo task list
+aeo status
+```
+
+### Inspect prerequisites and configured workers
+
+```powershell
+aeo doctor
+```
+
+### Run an enabled worker
+
+Worker execution is disabled in a newly initialized workspace. Review `.aeo\config.json` and the worker's CLI documentation before changing any configuration.
+
+When execution is enabled, AEO requires an interactive confirmation. The command below is illustrative; replace `<task-id>` with an actual task ID and select a worker configured in your workspace:
+
+```powershell
+aeo task run <task-id> --worker antigravity
+```
+
+A successful worker process does **not** automatically complete the task. The task moves to `awaiting_verification` so that evidence can be reviewed.
+
+### Record verification evidence
+
+After independently reviewing the change and its test evidence:
+
+```powershell
+aeo task verify <task-id> --evidence "Reviewed diff and test report: <reference-to-evidence>"
+```
+
+The current command records supplied evidence; it does not itself prove that the evidence is truthful or that a test was run. Automated verification is a planned capability.
+
+### Recover interrupted runs
+
+```powershell
+aeo recover
+```
+
+Recovery marks eligible inactive runs as interrupted. It does not restart, kill, or mark them successful.
+
+A retry requires a recorded rationale and an interactive confirmation:
+
+```powershell
+aeo task retry <task-id> --rationale "Reviewed the interrupted run and confirmed the workspace is safe to retry."
+```
+
+The user must type `RETRY` at the prompt. A subsequent execution still requires the separate `RUN` approval.
+
+## Safety model and limitations
+
+AEO adds workflow-level safeguards, but **it is not currently a secure sandbox**.
+
+Current safeguards include:
+
+- Worker execution disabled by default.
+- Separate explicit configuration and per-run interactive approval.
+- Shell-free subprocess invocation using argument arrays.
+- Workspace working-directory selection.
+- Configurable timeouts and bounded captured output.
+- Atomic JSON state writes and cross-process state locking.
+- Interrupted-run recovery that requires human review before retry.
+- Conservative worker result parsing; a zero process exit code alone does not complete a task.
+
+Important limitations:
+
+- A worker process may inherit the operating-system permissions of the account running AEO.
+- A working-directory restriction is not filesystem isolation.
+- A CLI's own read-only or sandbox option is not proof that the entire AEO process tree is contained.
+- PID checks can be affected by process races and PID reuse; descendant-process containment is not yet guaranteed.
+- The current task verification command records human-supplied evidence; it is not an independent test runner.
+- Browser profiles, cookies, credentials, API keys, and private project data must never be committed to this repository.
+
+For experiments with untrusted prompts or code, use a disposable clone, a dedicated low-privilege account, or a properly configured virtual machine/container with independently validated isolation. Do not use production credentials or valuable working directories.
+
+See [docs/SECURITY.md](docs/SECURITY.md) for the security model and known limitations.
+
+## Development and quality checks
+
+Install the development dependencies:
+
+```powershell
+python -m pip install -e ".[dev]"
+```
+
+Run the project checks from the repository root:
+
+```powershell
+python -m compileall -q src
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+```
+
+The CI workflow runs the quality gate across Windows and Linux with Python 3.11, 3.12, 3.13 and 3.14.
+
+### Latest recorded validation
+
+At commit `7f3735f`, the project owner reported the following Windows 11 results:
+
+| Check | Result |
+|---|---:|
+| `python -m compileall -q src` | Passed |
+| `python -m pytest` | 59 passed |
+| `python -m ruff check .` | Passed |
+| `python -m ruff format --check .` | 22 files already formatted |
+| `git status --short` | Clean |
+
+GitHub Actions CI run [#104](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/runs/50488592464) completed successfully for the same commit across all eight OS/Python matrix jobs.
+
+These are point-in-time results for the recorded commit, not a guarantee about later changes or every supported worker configuration.
+
+## Repository map
+
+```text
+.
+├── src/
+│   └── aeo/
+│       ├── cli.py              # Command-line interface
+│       ├── core.py             # Workspace, task ledger and run control
+│       ├── planning.py         # Specification and dependency primitives
+│       └── workers/            # Provider adapters and result contracts
+├── tests/                      # Unit and integration tests
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   └── SECURITY.md
+├── .github/workflows/          # Cross-platform CI
+├── MILESTONE_LEDGER.md         # Evidence-backed milestone record
+├── ROADMAP.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
+```
+
+## Roadmap
+
+The work is tracked in [ROADMAP.md](ROADMAP.md) and [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md).
+
+| Milestone | Focus | Status |
+|---|---|---|
+| M0 | Repository, environment and engineering baseline | In progress / audit items remain |
+| M1 | Durable task store and safe control plane | Complete |
+| M2 | Worker adapters and normalized results | In progress; Claude live authentication test remains |
+| M3 | Specification intake, task graphs, scheduling, worktrees and verification | In progress |
+| M4 | Browser and desktop automation with bounded controls | Planned |
+| M5 | Recovery, security testing, auditability and end-to-end release gates | Planned |
+
+A milestone is complete only when its documented acceptance evidence exists. Source code or a passing unit test alone does not establish production readiness.
+
+## Contributing
+
+Contributions are welcome, especially focused changes with:
+
+1. A clear problem statement and scope.
+2. Tests covering normal behavior and failure modes.
+3. Explicit safety and rollback considerations where relevant.
+4. Updated documentation and milestone evidence.
+5. No committed credentials, personal data, or generated secrets.
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security-sensitive findings, follow [SECURITY.md](SECURITY.md).
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
-## Contributions
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting changes.
+AEO is distributed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution notices.
