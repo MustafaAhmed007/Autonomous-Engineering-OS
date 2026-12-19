@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +23,7 @@ class AEOError(Exception):
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _read_json(path: Path, default: Any) -> Any:
@@ -95,36 +95,50 @@ def init_workspace(workspace: Path) -> Path:
 
 
 def doctor(workspace: Path) -> list[dict[str, str]]:
-    checks = [{
-        "name": "python",
-        "status": "ok" if sys.version_info >= (3, 11) else "fail",
-        "detail": sys.version.split()[0],
-    }]
+    checks = [
+        {
+            "name": "python",
+            "status": "ok" if sys.version_info >= (3, 11) else "fail",
+            "detail": sys.version.split()[0],
+        }
+    ]
     git = shutil.which("git")
-    checks.append({
-        "name": "git",
-        "status": "ok" if git else "missing",
-        "detail": git or "Git was not found on PATH.",
-    })
+    checks.append(
+        {
+            "name": "git",
+            "status": "ok" if git else "missing",
+            "detail": git or "Git was not found on PATH.",
+        }
+    )
     try:
         config = load_config(workspace)
     except AEOError as exc:
         checks.append({"name": "workspace", "status": "fail", "detail": str(exc)})
         return checks
-    checks.append({"name": "workspace", "status": "ok", "detail": str(workspace.resolve())})
+    checks.append(
+        {"name": "workspace", "status": "ok", "detail": str(workspace.resolve())}
+    )
     for name, worker in config.get("workers", {}).items():
         command = str(worker.get("command", "")).strip()
         found = shutil.which(command) if command else None
-        checks.append({
-            "name": f"worker:{name}",
-            "status": "ok" if found else "missing",
-            "detail": found or f"{command or 'No command configured'} not found on PATH.",
-        })
-    checks.append({
-        "name": "execution",
-        "status": "disabled" if not config.get("execution", {}).get("enabled") else "enabled",
-        "detail": "Execution is disabled by default.",
-    })
+        checks.append(
+            {
+                "name": f"worker:{name}",
+                "status": "ok" if found else "missing",
+                "detail": found or f"{command or 'No command configured'} not found on PATH.",
+            }
+        )
+    checks.append(
+        {
+            "name": "execution",
+            "status": (
+                "disabled"
+                if not config.get("execution", {}).get("enabled")
+                else "enabled"
+            ),
+            "detail": "Execution is disabled by default.",
+        }
+    )
     return checks
 
 
@@ -171,11 +185,19 @@ def verify_task(workspace: Path, task_id: str, evidence: str) -> dict[str, Any]:
     raise AEOError(f"Task not found: {task_id}")
 
 
-def run_task(workspace: Path, task_id: str, worker_name: str, *, approved: bool = False) -> dict[str, Any]:
+def run_task(
+    workspace: Path,
+    task_id: str,
+    worker_name: str,
+    *,
+    approved: bool = False,
+) -> dict[str, Any]:
     root = workspace.resolve()
     config = load_config(root)
     if config.get("execution", {}).get("enabled") is not True:
-        raise AEOError("Execution is disabled. Explicitly enable it in .aeo/config.json first.")
+        raise AEOError(
+            "Execution is disabled. Explicitly enable it in .aeo/config.json first."
+        )
     if not approved:
         raise AEOError("Interactive approval is required before worker execution.")
     worker = config.get("workers", {}).get(worker_name)
@@ -192,11 +214,18 @@ def run_task(workspace: Path, task_id: str, worker_name: str, *, approved: bool 
     if task.get("status") not in {"pending", "failed"}:
         raise AEOError(f"Task cannot run from status: {task.get('status')}")
     raw_args = worker.get("args", [])
-    if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
+    if not isinstance(raw_args, list) or not all(
+        isinstance(arg, str) for arg in raw_args
+    ):
         raise AEOError("Worker args must be a list of strings.")
-    values = {"{prompt}": task["prompt"], "{task_id}": task["id"], "{workspace}": str(root)}
+    values = {
+        "{prompt}": task["prompt"],
+        "{task_id}": task["id"],
+        "{workspace}": str(root),
+    }
     args = [values.get(arg, arg) for arg in raw_args]
-    timeout = int(worker.get("timeout_seconds", config["execution"].get("default_timeout_seconds", 1800)))
+    default_timeout = config["execution"].get("default_timeout_seconds", 1800)
+    timeout = int(worker.get("timeout_seconds", default_timeout))
     if not 1 <= timeout <= 86400:
         raise AEOError("Worker timeout must be between 1 and 86400 seconds.")
     run_id, started = uuid.uuid4().hex[:12], utc_now()
@@ -204,19 +233,37 @@ def run_task(workspace: Path, task_id: str, worker_name: str, *, approved: bool 
     save_tasks(root, tasks)
     try:
         result = subprocess.run(
-            [executable, *args], cwd=str(root), shell=False, capture_output=True,
-            text=True, timeout=timeout, check=False, env=os.environ.copy(),
+            [executable, *args],
+            cwd=str(root),
+            shell=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            check=False,
+            env=os.environ.copy(),
         )
         status = "awaiting_verification" if result.returncode == 0 else "failed"
-        stdout, stderr, return_code = (result.stdout or "")[-MAX_OUTPUT_CHARS:], (result.stderr or "")[-MAX_OUTPUT_CHARS:], result.returncode
+        stdout = (result.stdout or "")[-MAX_OUTPUT_CHARS:]
+        stderr = (result.stderr or "")[-MAX_OUTPUT_CHARS:]
+        return_code = result.returncode
     except subprocess.TimeoutExpired as exc:
-        status, stdout, stderr, return_code = "failed", str(exc.stdout or "")[-MAX_OUTPUT_CHARS:], f"Timed out after {timeout} seconds.", None
+        status = "failed"
+        stdout = str(exc.stdout or "")[-MAX_OUTPUT_CHARS:]
+        stderr = f"Timed out after {timeout} seconds."
+        return_code = None
     except OSError as exc:
         status, stdout, stderr, return_code = "failed", "", str(exc), None
     record = {
-        "run_id": run_id, "worker": worker_name, "started_at": started,
-        "finished_at": utc_now(), "status": status, "return_code": return_code,
-        "stdout": stdout, "stderr": stderr,
+        "run_id": run_id,
+        "worker": worker_name,
+        "started_at": started,
+        "finished_at": utc_now(),
+        "status": status,
+        "return_code": return_code,
+        "stdout": stdout,
+        "stderr": stderr,
     }
     task["runs"].append(record)
     task["status"], task["updated_at"] = status, utc_now()
