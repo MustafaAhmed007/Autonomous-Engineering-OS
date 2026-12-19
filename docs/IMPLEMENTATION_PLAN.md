@@ -1,7 +1,7 @@
 # Autonomous Engineering OS — Implementation Plan
 
 **Document status:** Living implementation baseline  
-**Project status:** M1 foundation accepted; M2 adapters and contracts implemented; Windows acceptance and all 8 CI matrix jobs passed on `4e5fa51`; live Claude Code/Codex smoke tests remain outstanding; project is not production-ready  
+**Project status:** M1 foundation accepted; M2 adapters and contracts implemented; current head `a26fd50` passed user-reported Windows quality checks and all 8 CI matrix jobs; Antigravity and Codex harmless smoke tests passed; Claude Code live smoke is blocked by missing authentication; project is not production-ready  
 **Primary target:** Windows 11 local workstation, with portable core where practical  
 **Initial worker:** Google Antigravity CLI, behind a worker adapter  
 **Future workers:** Claude Code, Codex CLI and other compatible coding agents  
@@ -158,7 +158,7 @@ Container or VM isolation must be verified against actual filesystem, process, n
 
 ### M2 — Worker adapter framework
 
-**Implementation status:** Antigravity 1.5.9, Claude Code and Codex adapters are implemented with provider-neutral contracts and normalized result parsing. The Antigravity CLI has a user-confirmed harmless live smoke test. On commit `4e5fa51`, user-reported Windows acceptance passed compileall, 53 pytest tests, Ruff lint, Ruff format (20 files), and clean working tree. GitHub Actions run `50487778347` passed all 8 Windows/Linux × Python 3.11–3.14 jobs, including tests, lint, format and compile. Live Claude Code and Codex smoke tests on the target machine remain outstanding.
+**Implementation status:** Antigravity 1.5.9, Claude Code and Codex adapters are implemented with provider-neutral contracts and normalized result parsing. Antigravity and Codex have user-confirmed harmless live smoke tests. At current head `a26fd50`, user-reported Windows acceptance passed compileall, 53 pytest tests, Ruff lint, Ruff format (20 files), and clean working tree. GitHub Actions run `50488124393` passed all 8 Windows/Linux × Python 3.11–3.14 jobs. Claude Code 2.1.346 is installed, but the user-reported auth probe returned `loggedIn: false` and the harmless plan-only smoke returned `no_credential`; Claude remains unavailable until normal login. The project is not production-ready.
 
 **Deliverables**
 - Formal worker protocol and capability model.
@@ -172,7 +172,7 @@ Container or VM isolation must be verified against actual filesystem, process, n
 - Credential handling guidance that avoids storing secrets in the repository.
 
 **Acceptance**
-- Each adapter has command-construction unit tests and a harmless smoke test.
+- Each adapter has command-construction unit tests. Antigravity and Codex have passed harmless live smoke tests; Claude's live smoke remains blocked until authentication is completed.
 - [x] Antigravity JSON responses are parsed into a versioned normalized result contract; malformed, oversized, and unexpected payloads fail safely.
 - [x] Worker version and capability declarations are persisted in per-run evidence.
 - Missing executable and version-probe failures are represented by explicit health states; authentication is not claimed by the current probe.
