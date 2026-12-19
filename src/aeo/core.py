@@ -315,9 +315,7 @@ def verify_task(workspace: Path, task_id: str, evidence: str) -> dict[str, Any]:
     raise AEOError(f"Task not found: {task_id}")
 
 
-def resolve_interrupted_task(
-    workspace: Path, task_id: str, rationale: str
-) -> dict[str, Any]:
+def resolve_interrupted_task(workspace: Path, task_id: str, rationale: str) -> dict[str, Any]:
     """Record a human-reviewed retry decision and return the task to pending."""
     if not rationale.strip():
         raise AEOError("A non-empty human review rationale is required.")
