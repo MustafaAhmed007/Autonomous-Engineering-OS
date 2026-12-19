@@ -78,7 +78,8 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] Independent argv-only verifier with explicit VERIFY approval, timeouts, reports and pass-only completion.
 - [x] Bounded worker → verifier → repair orchestration with attempt/time budgets.
 - [x] Cooperative cancellation request tied to active task/run ID.
-- [x] Final process-I/O/cancellation regression tests and current-head CI passed (run 50505307306).\n- [ ] User-local Windows acceptance for process I/O and cancellation.
+- [x] Final process-I/O/cancellation regression tests and current-head CI passed (run 50505307306).
+- [ ] User-local Windows acceptance for process I/O and cancellation.
 - [x] Cancellation is explicitly not process-tree containment.
 
 ## M6 — Isolation, audit and security
@@ -86,7 +87,8 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] Git worktree create/list/remove with approval, clean-root/clean-removal guards and branch preservation.
 - [x] Metadata-only hash-chained audit log and integrity verification.
 - [x] Audit events for task lifecycle, worker approval/run, verification, orchestration, specification save/enqueue, recovery, cancellation and worktree operations.
-- [x] Verify expanded audit coverage and tamper handling in current-head CI (run 50505307306).\n- [ ] User-local Windows audit exercise with a non-empty event log.
+- [x] Verify expanded audit coverage and tamper handling in current-head CI (run 50505307306).
+- [ ] User-local Windows audit exercise with a non-empty event log.
 - [ ] Final threat-model review, including process descendants, disk output, DNS rebinding, user permissions and GET side effects.
 - [ ] No secure-sandbox claim; OS-level containment remains outside this MVP.
 
