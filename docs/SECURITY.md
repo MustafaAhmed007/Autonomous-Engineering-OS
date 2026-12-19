@@ -56,3 +56,8 @@ Cancellation requests are bound to the active task/run ID. The AEO process holdi
 ## Browser inspection boundary
 
 The optional `aeo browser inspect` command requires interactive `BROWSER` approval and launches headless Chromium in a new, non-persistent context. It does not load the user's profile, store browser state, expose click/form/download actions, or intentionally reuse credentials. URL checks allow HTTP/HTTPS only and reject embedded credentials, localhost and non-public IP resolutions; each routed request is checked again. DNS can change between validation and the browser's own connection, so this is not an SSRF-proof boundary or a network sandbox. Navigation can trigger server-side effects even for GET requests. Inspect only trusted public URLs. Browser support is not a secure isolation mechanism.
+
+
+## Release review references
+
+The scoped static review and its conditional supervised-MVP decision are recorded in [SECURITY_REVIEW.md](SECURITY_REVIEW.md). The remaining Windows acceptance procedure and release decision criteria are in [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md). Neither document claims OS-level isolation or a penetration test.
