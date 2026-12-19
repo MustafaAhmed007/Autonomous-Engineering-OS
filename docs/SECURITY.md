@@ -29,3 +29,8 @@ Do not publish exploit details or secrets in a public issue. Contact the reposit
 The verifier runs only commands explicitly configured under `.aeo/config.json` → `verification.commands`. Each command is an argument array (not a shell string), has a bounded timeout, and requires an interactive `VERIFY` confirmation through the CLI. Every check must exit zero before the task can be marked completed. Failure or timeout records a local report and leaves the task awaiting verification.
 
 This is not a sandbox: verification commands run with the current user's operating-system permissions and can modify files or access the network. Configure only trusted checks (for example, project test/lint commands), use a disposable worktree, and inspect report output before sharing because it may contain secrets.
+
+
+## Git worktree boundary
+
+AEO's task worktrees provide source-tree separation, not a security boundary. Workers and verifier commands still run as the current OS user. Creation refuses a dirty repository; removal refuses dirty worktrees and does not use force. Review untracked files and branch contents before any cleanup. Use a disposable VM or low-privilege account for untrusted code.
