@@ -24,6 +24,7 @@ from aeo.specifications import (
     build_plan,
     list_specifications,
     load_specification,
+    materialize_specification_tasks,
     save_specification,
 )
 
@@ -78,6 +79,10 @@ def build_parser() -> argparse.ArgumentParser:
         "plan", help="Print dependency-ordered plan; does not execute."
     )
     spec_plan.add_argument("spec_id")
+    spec_enqueue = spec_commands.add_parser(
+        "enqueue", help="Create pending task-ledger entries; does not execute."
+    )
+    spec_enqueue.add_argument("spec_id")
     return parser
 
 
@@ -171,6 +176,10 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.spec_command == "plan":
                 print(json.dumps(build_plan(workspace, args.spec_id), indent=2))
+                return 0
+            if args.spec_command == "enqueue":
+                result = materialize_specification_tasks(workspace, args.spec_id)
+                print(json.dumps(result, indent=2))
                 return 0
 
         if args.command == "task":
