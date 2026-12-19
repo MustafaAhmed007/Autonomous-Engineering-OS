@@ -1,109 +1,187 @@
-# Autonomous Engineering OS (AEO)
+# AEO — Autonomous Engineering OS
 
-<p align="center">
-  <strong>A safety-first control plane for AI-assisted software engineering.</strong><br />
-  Plan work. Coordinate coding agents. Verify outcomes. Preserve evidence.
-</p>
+**A local-first engineering control plane for planning, orchestrating, verifying, and delivering software with AI coding agents.**
 
-<p align="center">
-  <a href="https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/workflows/ci.yml/badge.svg?branch=feat%2Fm1-reliable-task-store" /></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB" />
-  <img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue" />
-  <img alt="Status supervised MVP development" src="https://img.shields.io/badge/status-supervised%20MVP%20development-orange" />
-</p>
+AEO is being developed to turn a software request into a controlled, traceable engineering workflow. It combines durable project state, explicit approvals, coding-agent adapters, managed task workspaces, independent verification, bounded repair, and evidence-backed delivery.
 
-> **Status: supervised MVP candidate; not production-ready and not a secure sandbox.** Core planning, worker orchestration, independent verification, bounded repair, managed Git worktrees, audit events and read-only browser inspection are implemented. The user's Windows 113-test suite and one-event audit smoke are reported passed. CI also passed after the first documentation reconciliation; subsequent commits were documentation-only. Final release acceptance depends on local inventory review and an owner decision. Native desktop automation and automatic prerequisite-branch integration are intentionally outside this MVP.
+> **Development status:** AEO is an actively evolving supervised MVP and platform build. It is **not production-ready**, is **not a secure sandbox**, and is **not yet the complete 20-module platform**. The capabilities below distinguish implemented behavior from planned expansion. A roadmap item is not an available feature.
 
-## What AEO does
+[Repository](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS) · [Development PR](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/pull/2) · [Tracker](TRACKER.md) · [Milestone ledger](MILESTONE_LEDGER.md)
 
-AEO is a local-first orchestration control plane around coding agents and deterministic engineering tools. It aims to make AI-assisted software delivery observable, bounded and independently verifiable.
+---
 
-1. Capture an engineering request, constraints and acceptance criteria.
-2. Store a versioned specification and dependency-aware task graph.
-3. Require explicit approval before invoking an enabled worker.
-4. Run the worker in a per-task Git worktree.
-5. Run configured independent verification in that same worktree.
-6. Permit only bounded, approved repair attempts after failed checks.
-7. Preserve task/run records, verification reports and metadata-only audit events for human review.
+## 1. Why AEO exists
 
-A worker's claim or zero exit code is not sufficient to complete a task. The configured verifier must pass.
+AI coding agents can generate code quickly, but speed alone does not provide reliable software delivery. Engineering work still needs clear requirements, controlled execution, reproducible checks, independent review, safe recovery, and evidence that the result meets its acceptance criteria.
 
-## Current capability and acceptance status
+AEO is designed to provide that control plane.
 
-| Area | Implementation | Acceptance / boundary |
+**An agent's statement that work is complete is not proof. Completion must be supported by configured verification and review evidence.**
+
+AEO aims to make engineering work:
+- **Observable:** tasks, runs, decisions, reports, and audit events are inspectable.
+- **Bounded:** execution has explicit approvals, timeouts, and retry limits.
+- **Verifiable:** configured checks run independently of the worker.
+- **Recoverable:** interrupted work is surfaced for human review rather than silently retried.
+- **Traceable:** requests and requirements can be linked to implementation and test evidence.
+- **Human-governed:** sensitive, destructive, paid, and production actions remain behind explicit gates.
+
+## 2. Current implementation
+
+The current repository contains a supervised MVP foundation. The table describes the implementation state recorded in project documentation; it is not a claim that every capability has been independently re-tested on this branch.
+
+| Capability | Current state | Important boundary |
 |---|---|---|
-| Workspace and task store | Implemented; atomic JSON writes and cross-process locks | M1 accepted |
-| Human approval | Execution disabled by default; interactive RUN / EXECUTE / VERIFY / BROWSER / CANCEL gates | Automated tests and Windows CLI checks passed |
-| Worker adapters | Antigravity, Claude Code and Codex adapters; normalized results and health contracts | Antigravity and Codex harmless live smoke tests reported; Claude live smoke deferred because local CLI authentication is unavailable |
-| Specification planning | Versioned specification intake, criteria traceability, dependency validation, deterministic planning and idempotent enqueue | Unit/integration tests and earlier Windows CLI smoke reported |
-| Dependency execution | Readiness scheduler and incomplete-dependency guard | Implemented; prerequisite worktree branches are not auto-merged |
-| Independent verification | Configured argv-only commands, explicit approval, bounded timeouts, reports and pass-only completion | Automated tests passed |
-| Bounded orchestration | Worker → verifier → repair with attempt and elapsed-time budgets | Automated success, failed-check repair and budget tests passed |
-| Managed Git worktrees | Worker and verifier share a registered task worktree; control state stays in the control workspace | Git-backed integration tests passed; worktree is source-tree separation, not OS isolation |
-| Cancellation and recovery | Cooperative direct-child cancellation; interrupted runs require human review | Automated tests and the user's Windows full-suite run passed; descendant-process termination is not guaranteed. A real provider task smoke remains recommended before enabling routine use |
-| Audit | Metadata-only JSONL events with sequence numbers and SHA-256 hash chain | Tamper-detection tests passed; Windows smoke produced and verified one real event |
-| Browser inspection | Optional Playwright, fresh headless context, bounded text extraction, URL/route checks | Windows smoke against example.com reported HTTP 200; no clicks, form submissions, downloads or personal browser profile |
-| Native desktop automation | Not implemented | Explicitly deferred from this MVP |
-| OS-level isolation | Not implemented | Use a disposable VM or low-privilege account for higher-risk work |
+| Workspace and task state | Implemented | Local durable state; workspace initialization must be deliberate |
+| Specification intake and planning | Implemented foundation | Structured JSON specifications, criteria references, dependency validation and task enqueue |
+| Task scheduling | Implemented foundation | Dependency readiness is tracked; prerequisite worktree changes are not automatically integrated |
+| Worker adapters | Antigravity, Claude Code and Codex adapter implementations | Provider-specific live acceptance differs; see tracker and milestone evidence |
+| Human approvals | Implemented | Execution and verification require explicit interactive approval and configuration |
+| Worker execution | Implemented foundation | Runs in a managed Git worktree under the current OS user's permissions |
+| Independent verification | Implemented | Configured argument-array commands; passing checks are required for task completion |
+| Bounded repair | Implemented foundation | Repair attempts and elapsed time are bounded; inspect reports and changes |
+| Recovery and cancellation | Implemented with limitations | Recovery requires human review; cancellation is cooperative and does not guarantee descendant-process termination |
+| Audit events | Implemented foundation | Metadata-only, hash-chained local events; tamper-evident, not tamper-proof |
+| Browser inspection | Optional, limited implementation | Headless read-only inspection; not a general browser automation or safe web-browsing sandbox |
+| OS-level sandboxing | Not implemented | Use a disposable VM or dedicated low-privilege environment for untrusted code |
+| Native desktop automation | Not implemented | Deferred |
+| Full AEO Ω 20-module platform | In progress / planned | Not complete; see roadmap and tracker |
 
-### Worker integration notes
+### Provider notes
 
-- **Google Antigravity CLI:** adapter implemented; harmless JSON/plan smoke reported successful.
-- **Codex CLI:** adapter implemented; harmless read-only smoke reported successful on the user's installed CLI.
-- **Claude Code:** adapter and auth-status probe implemented; a live plan-mode smoke has not been accepted because the local CLI did not confirm authentication. This provider-specific smoke is deferred, not silently marked passed.
+- **Google Antigravity:** adapter exists; live capability and authentication must be checked on the target machine before use.
+- **Codex CLI:** adapter exists; live capability and authentication must be checked on the target machine before use.
+- **Claude Code:** adapter exists; provider-specific live acceptance has previously been deferred because authentication was not confirmed.
 
-Provider adapters do not bypass AEO's execution approval. Provider-level sandbox flags, where supported, do not make the whole AEO process tree a secure sandbox.
+An adapter being present does not prove that a provider is installed, authenticated, available, or accepted on a particular machine. AEO must not bypass its own approval gates because a provider offers a sandbox or permission mode.
 
-## Architecture
+## 3. Product direction: AEO Ω
+
+The broader target is a local-first web dashboard plus CLI, backed by shared application services and persistent project state.
+
+The planned 20-module scope is:
+
+1. Project Intake
+2. Client Interview
+3. Requirements and Specification
+4. Architecture and ADRs
+5. Technology Selection
+6. Project Planning
+7. Repository Management
+8. Agent Orchestration
+9. Agent Provider Adapters
+10. Command Execution Management
+11. Environment and Sandbox Management
+12. Software Construction
+13. Independent Code Review
+14. Quality Assurance
+15. Debugging and Repair
+16. Integration Hub
+17. Security and Permissions
+18. Monitoring and Intelligence
+19. Release and Deployment
+20. Delivery and Evolution
+
+The intended workflow is:
 
 ```text
-Request → Specification → Dependency graph → AEO control plane
-                                             |
-                        +--------------------+------------------+
-                        |                    |                  |
-                    Task store          Approval gates      Audit log
-                        |                    |
-                   Worker adapter → Task Git worktree
-                                           |
-                                 Independent verifier
-                                           |
-                                  Bounded repair loop
-                                           |
-                                   Evidence / review
+Brief and source material
+        |
+        v
+Intake and client interview
+        |
+        v
+Requirements, acceptance criteria and decisions
+        |
+        v
+Architecture, technology choices and project plan
+        |
+        v
+Approved tasks and bounded agent execution
+        |
+        v
+Independent review, tests and bounded repair
+        |
+        v
+Release gates, packaging and evidence-backed delivery
 ```
 
-AEO's control-plane state, run records, reports and audit events remain in the control workspace. The worker and verifier use the task worktree. Worktrees and branches are retained for review; AEO does not automatically merge, delete, deploy or publish changes.
+The full module definitions, dependencies, acceptance requirements, and implementation sequence are documented in the roadmap, implementation plan, and tracker.
 
-Each task worktree starts from the control repository's current HEAD. A dependency being marked completed does not automatically transfer its branch changes to another task. The owner must review and explicitly integrate prerequisite work into the control branch before creating a dependent worktree that needs it.
+## 4. Architecture principles
 
-## Requirements
+AEO is being built around these principles:
 
-- Windows 11, Linux or macOS; Windows is the initial target.
+- **Local-first control plane:** project state and engineering evidence remain in the user's workspace.
+- **Shared application logic:** CLI and dashboard should call the same domain and application services.
+- **Replaceable providers:** coding-agent integrations are adapters, not the source of policy or truth.
+- **Separate model routing from coding-agent execution:** model/API routing must not be confused with the lifecycle of an external coding agent.
+- **Explicit state transitions:** workers cannot independently mark work as verified or delivered.
+- **Evidence traceability:** request → requirement → task → change → review/test → delivery evidence.
+- **Idempotency and recovery:** repeated intake/enqueue operations should not create uncontrolled duplicates; interrupted work must be reviewable.
+- **Least privilege:** no production credentials or broad host permissions should be exposed to untrusted work.
+- **Bounded automation research:** experiments require a hypothesis, baseline, isolated candidate, fixed evaluation, resource budget, and regression/security gates. No self-granted permissions or automatic production promotion.
+
+### Current high-level execution model
+
+```text
+AEO CLI / future dashboard
+          |
+   Shared application services
+          |
+  Project and task state store
+          |
+ Approval and policy checks
+          |
+   Provider adapter
+          |
+  Managed task Git worktree
+          |
+ Independent verification
+          |
+ Bounded repair / human review
+          |
+ Reports, audit events and artifacts
+```
+
+The current MVP's managed Git worktree is a source-control boundary, **not an operating-system security boundary**.
+
+## 5. Requirements
+
+Current baseline requirements:
+
+- Windows 11, Linux, or macOS; Windows is the initial target.
 - Python 3.11 or newer.
 - Git.
-- A supported coding-agent CLI only when executing an external worker.
-- Internet access only for dependency and provider installation, or tasks that explicitly require it.
+- A supported coding-agent CLI only when invoking an external worker.
+- Internet access only when installing dependencies, contacting a provider, or performing a task that explicitly requires it.
 
-The core package has no mandatory third-party runtime dependencies. Development tools are in the `dev` extra; Playwright is optional.
+The core package is designed to have no mandatory third-party runtime dependencies. Development tooling is provided through the dev extra; Playwright is optional.
 
-## Quick start
+## 6. Quick start
+
+### Windows PowerShell
 
 ```powershell
 git clone https://github.com/MustafaAhmed007/Autonomous-Engineering-OS.git
 Set-Location Autonomous-Engineering-OS
+
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 ```
 
-If activation is restricted, call the environment's Python directly:
+If PowerShell blocks environment activation, use the virtual environment's interpreter directly:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
-Initialize AEO in the intended project repository root:
+### Initialize a workspace
+
+Run these commands from the root of the project repository that AEO is intended to manage:
 
 ```powershell
 aeo init
@@ -111,34 +189,50 @@ aeo doctor
 aeo status
 ```
 
-Initialization refuses to overwrite existing AEO state. Do not initialize in a directory containing unrelated or valuable data. Back up important work before experimenting with external coding agents.
+**Important:** initialize only in the intended workspace. Initialization refuses to overwrite existing AEO state, but it still creates control files in the selected directory. Do not experiment in a directory containing unrelated or irreplaceable data. Back up important work first.
 
-## Planning workflow
+## 7. Basic workflow
 
-Create a JSON specification containing an `id`, `title`, `objective`, `constraints`, `acceptance_criteria` and `tasks`. Tasks may include `depends_on` and acceptance-criterion references.
+### 7.1 Prepare a specification
+
+Create a JSON specification with these fields:
+- id
+- title
+- objective
+- constraints
+- acceptance_criteria
+- tasks
+
+Tasks may include depends_on and acceptance-criterion references.
+
+### 7.2 Add and plan the specification
 
 ```powershell
 aeo spec add .\specification.json
 aeo spec list
-aeo spec show sample-feature
-aeo spec plan sample-feature
-aeo spec enqueue sample-feature
+aeo spec show <specification-id>
+aeo spec plan <specification-id>
+aeo spec enqueue <specification-id>
 aeo task ready
 ```
 
-Specifications are stored under `.aeo\specifications\`. Enqueue creates pending task records only; it does not execute workers or modify source files. Repeated enqueue is idempotent. Invalid, duplicate or cyclic dependencies are rejected.
+Specifications are stored under .aeo\specifications\. Enqueue creates pending task records; it does not execute workers or modify source files. Repeated enqueue is designed to be idempotent. Invalid, duplicate, or cyclic dependencies are rejected.
 
-## Approved execution and verification
+### 7.3 Execute only after reviewing the safety configuration
 
-Worker execution is disabled in a new workspace. Review `.aeo\config.json`, the worker CLI's own documentation and the task worktree before enabling a worker. Use only trusted workers and verifier commands.
+Worker execution is disabled by default in a new workspace. Review .aeo\config.json, the worker CLI's documentation, the task scope, and the task worktree before enabling a worker.
 
 ```powershell
 aeo task execute <task-id> --worker antigravity
 ```
 
-The CLI displays the attempt/time budget and requires typing `EXECUTE`. The workspace execution flag and worker-enabled setting must also be true. AEO creates or reuses the task worktree only after preflight and approval. The worker does not mark its own task complete.
+Execution requires the workspace execution flag, an enabled worker, preflight checks, and the interactive confirmation requested by the CLI. Do not enable execution for untrusted code on your normal user account.
 
-Configure trusted verification commands in `.aeo\config.json` under `verification.commands` as argument arrays, for example:
+### 7.4 Configure independent verification
+
+Configure trusted verification commands in .aeo\config.json under verification.commands. Commands are argument arrays rather than shell command strings.
+
+Example:
 
 ```json
 {
@@ -159,9 +253,13 @@ Configure trusted verification commands in `.aeo\config.json` under `verificatio
 }
 ```
 
-The verifier requires a separate interactive `VERIFY` approval when used directly. All configured checks must pass before completion. Failures and timeouts produce reports under `.aeo/reports/`; reports may contain command output, so inspect them for secrets before sharing. Verification commands run with the current user's OS permissions.
+Verification requires its own approval when invoked directly. All configured checks must pass before automated task completion. Failures and timeouts produce reports under .aeo/reports/. Reports can contain command output; inspect and redact secrets before sharing them.
 
-## Recovery, cancellation and worktrees
+Verification commands run with the current user's operating-system permissions.
+
+## 8. Recovery, cancellation, worktrees and audit
+
+Useful commands:
 
 ```powershell
 aeo recover
@@ -171,15 +269,17 @@ aeo audit list --limit 50
 aeo audit verify
 ```
 
-Recovery marks eligible inactive runs as interrupted; it never retries or completes them. Retry requires review rationale and a separate `RETRY` confirmation, followed by a separate `RUN` or `EXECUTE` approval.
+- Recovery marks eligible inactive runs as interrupted. It does not silently retry or complete them.
+- Retrying requires a review rationale and confirmation, followed by a separate execution approval.
+- Cancellation is cooperative and stops only the worker's direct child process. Descendants, detached processes, and external side effects may continue.
+- Worktree removal requires approval and refuses dirty worktrees. The associated branch is preserved.
+- Audit hash chaining can reveal certain modifications but is not tamper-proof against an actor who can rewrite the complete local history.
 
-Cancellation is cooperative and stops only the worker's direct child process. Descendants, detached processes and external side effects may continue. Inspect processes, files and external systems before retrying.
+A task worktree starts from the control repository's current HEAD. A completed dependency does not automatically transfer its branch changes into another task's worktree. Review and explicitly integrate prerequisite changes before creating dependent work that requires them.
 
-Worktree removal requires approval and refuses dirty worktrees. It preserves the branch. Never use force cleanup to discard work.
+## 9. Optional browser inspection
 
-## Browser inspection
-
-Install the optional extra and browser runtime:
+Install the optional browser extra and Chromium runtime:
 
 ```powershell
 python -m pip install -e ".[browser,dev]"
@@ -187,69 +287,118 @@ python -m playwright install chromium
 aeo browser inspect https://example.com
 ```
 
-The command requires typing `BROWSER`. It uses a fresh headless context without the personal browser profile, disables downloads, applies HTTP/HTTPS and destination checks, and returns bounded page text. It exposes no click, form-submit, upload or download API. DNS rebinding and GET-triggered side effects remain possible. Inspect only trusted public URLs.
+The command requires explicit confirmation and uses a fresh headless context rather than the personal browser profile. It is intentionally limited; it is not a general browser agent. DNS rebinding and GET-triggered external side effects remain possible. Inspect only trusted public URLs.
 
-## Safety model and limitations
+## 10. Security model — read before enabling workers
 
-**AEO is not a secure sandbox.** Workers and verifier commands run with the current operating-system user's permissions.
+**AEO is not currently a secure sandbox.** Workers and verification commands execute with the permissions of the operating-system user running AEO.
 
-Current safeguards:
-- Execution disabled by default and explicit interactive approvals.
-- Shell-free subprocess invocation with argument arrays.
+### Safeguards in the current MVP
+
+- Worker execution disabled by default.
+- Explicit interactive approvals for execution and verification.
+- Shell-free subprocess invocation using argument arrays.
 - Configurable timeouts and bounded captured output.
 - Atomic state writes and cross-process locking.
-- Human-reviewed interrupted-run recovery; no automatic retry.
+- Human-reviewed recovery; no automatic retry after interruption.
 - Independent verification before automated completion.
-- Per-task Git worktrees and metadata-only hash-chained audit events.
+- Managed per-task Git worktrees.
+- Metadata-only, hash-chained local audit events.
 
-Residual risks:
-- No OS-level process, filesystem, credential or network isolation.
-- No guaranteed descendant-process termination or hard quota on temporary worker-output spool files.
+### Known limitations and residual risks
+
+- No proven OS-level process, filesystem, credential, or network isolation.
+- Descendant-process termination is not guaranteed.
+- Temporary worker-output storage does not yet provide a hard OS-enforced quota.
 - PID liveness checks can be affected by process races and PID reuse.
-- Local audit hash chaining is tamper-evident, not tamper-proof against full-file rewrite.
-- Browser DNS rebinding and GET-triggered external effects are not fully prevented.
-- No automatic dependency branch handoff, native desktop automation or unattended production execution.
+- Local audit chaining is tamper-evident, not tamper-proof.
+- Browser inspection does not fully prevent DNS rebinding or GET-triggered side effects.
+- No automatic dependency-branch handoff, native desktop automation, or unattended production execution.
 
-For untrusted repositories or code, use a disposable VM or dedicated low-privilege account with minimal credentials and restricted network access. Do not use production credentials or valuable working directories. See [docs/SECURITY.md](docs/SECURITY.md) and [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
+**Safe operating practice:** for untrusted repositories or generated code, use a disposable VM or dedicated low-privilege account with minimal credentials and restricted network access. Never expose production secrets or valuable working directories to an untrusted worker.
 
-## Development and validation
+Read the security documentation, security review, and release acceptance criteria before expanding execution permissions.
+
+## 11. Development and validation
+
+Install development dependencies:
 
 ```powershell
 python -m pip install -e ".[dev]"
+```
+
+Run the local checks:
+
+```powershell
 python -m compileall -q src tests
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
 ```
 
-CI runs Windows and Ubuntu with Python 3.11, 3.12, 3.13 and 3.14.
+The CI configuration targets Windows and Ubuntu across Python 3.11–3.14. A green historical CI run is evidence for the exact commit tested, not proof that later commits or every local provider environment pass.
 
-### Verified evidence
+### Evidence and status discipline
 
-- GitHub Actions run [#50520509413](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/runs/50520509413), code commit `76e34ab3d6d8629ae61d39b455c4cae3963356ec`: all 8 matrix jobs passed; each ran 113 tests, Ruff lint, format check and compilation.
-- User-reported Windows 11 acceptance at `7d348a8341f0793b7705bda48def498f3fa7e74f`: editable install, compileall, 113 tests, Ruff lint and Ruff format passed. `aeo doctor` was initially invoked from an uninitialized project root and correctly failed; the separate disposable workspace initialized and passed doctor/status checks. The latest disposable-workspace audit smoke verified an empty chain (0 events); a non-empty local audit event is still required for this acceptance session. Earlier one-event audit evidence remains recorded in the milestone ledger.
-- User-reported Playwright 1.66.1 / Chromium 161.0.8219.4 smoke: `https://example.com` returned HTTP 200 with bounded text, headless mode and no persistent profile.
-- The CI run is on the code commit shown above; later changes to the branch were documentation-only. User-local Windows evidence is user-reported, not independently rerun in this session.
+The milestone ledger records dated implementation and acceptance evidence. The tracker records current module status and blockers. User-reported local results are identified as such; they are not represented as independently reproduced results.
 
-See [TRACKER.md](TRACKER.md), [ROADMAP.md](ROADMAP.md), [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md) and [docs/RELEASE_ACCEPTANCE.md](docs/RELEASE_ACCEPTANCE.md) for the exact remaining release gates.
+Before calling a release ready, require:
+1. CI passing on the exact release candidate commit.
+2. Target Windows acceptance on that same code state.
+3. Provider-specific live smoke tests for every provider enabled for release.
+4. Security review and OS-isolation evidence appropriate to the threat model.
+5. Backup/restore and rollback exercises.
+6. A complete end-to-end project delivery with traceable evidence.
 
-## Repository layout
+## 12. Repository map
 
 ```text
-src/aeo/                 CLI, core state, orchestration, planning, verification, browser, audit
-src/aeo/workers/         Antigravity, Claude Code, Codex adapters and contracts
-tests/                   Unit, integration and Git-backed end-to-end tests
-docs/                    Architecture, implementation plan, security and release acceptance
-.github/workflows/       Cross-platform CI
-MILESTONE_LEDGER.md      Evidence-backed milestone history
-TRACKER.md               Operational delivery queue
-ROADMAP.md               Milestone scope and acceptance criteria
+src/aeo/                 Core package, CLI, state and orchestration
+src/aeo/workers/         Coding-agent provider adapters and contracts
+tests/                   Unit, integration and Git-backed tests
+docs/                    Architecture, security, implementation and release docs
+.github/workflows/       Continuous integration workflows
+TRACKER.md               Current operational status and blockers
+MILESTONE_LEDGER.md      Chronological milestone and evidence history
+ROADMAP.md               Product scope and planned implementation sequence
 ```
 
-## Contributing
+## 13. Contributing and responsible disclosure
 
-Focused contributions are welcome. Include a problem statement, tests for normal and failure behavior, safety/rollback notes, updated documentation and evidence. Never commit credentials, personal data, private source code or raw logs containing secrets. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Contribution guidance is in CONTRIBUTING.md. Before proposing a change:
+- Check the tracker for existing work and known constraints.
+- Keep changes focused and avoid duplicating existing modules or state stores.
+- Include tests for success, failure, boundary, and security-relevant behavior.
+- Document permission changes, rollback behavior, and residual risks.
+- Never commit API keys, credentials, private customer data, or unredacted logs.
 
-## License
+Do not report a security issue in a public issue if doing so would expose an exploitable vulnerability or sensitive information. Use a private disclosure channel with the repository owner.
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+## 14. Project status and roadmap
+
+AEO is under active development. The 20-module platform is the target architecture, not a statement of current completion. Module status must be backed by implementation and acceptance evidence.
+
+- [Current tracker](TRACKER.md)
+- [Milestone and evidence ledger](MILESTONE_LEDGER.md)
+- [Roadmap](ROADMAP.md)
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+- [Security documentation](docs/SECURITY.md)
+- [Release acceptance](docs/RELEASE_ACCEPTANCE.md)
+
+---
+
+## 15. Copyright and permissions
+
+**Proprietary — All Rights Reserved.**
+
+Copyright © 2026 Mustafa Ahmed, to the extent of rights owned by the repository owner. All rights reserved.
+
+No license is granted to use, copy, modify, adapt, distribute, sublicense, publish, or create derivative works from the project except where a separate written permission or applicable law allows it. Contributions and third-party components may be subject to separate ownership and license terms. See LICENSE.
+
+This repository may be publicly viewable on GitHub. Public visibility is not a grant of permission to reuse the software. GitHub's platform terms may still permit viewing and forking within GitHub; changing the repository to private is necessary if you also want to restrict public access to the source. Existing copies, forks, and permissions granted under earlier licenses cannot be assumed to disappear when the repository's license changes.
+
+For commercial, enterprise, evaluation, or other licensing inquiries, contact the repository owner through the GitHub repository.
+
+---
+
+*Documentation describes the intended and currently recorded behavior. Always inspect the code, configuration, security documentation, and acceptance evidence for the exact commit you use.*
