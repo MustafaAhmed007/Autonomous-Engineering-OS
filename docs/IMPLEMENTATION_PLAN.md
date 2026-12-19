@@ -1,7 +1,7 @@
 # Autonomous Engineering OS — Implementation Plan
 
 **Document status:** Living implementation baseline  
-**Project status:** M1 foundation accepted; Antigravity smoke-tested; current-head CI and Windows quality gates passed on `36daed5`; provider-neutral capability/health contracts and Antigravity availability probe are implemented after that validation point and await fresh acceptance; M2 remains in progress; project is not production-ready  
+**Project status:** M1 foundation accepted; Antigravity smoke-tested; current-head CI and Windows quality gates passed on `36daed5`; Claude Code and Codex adapters plus provider-neutral capability/health contracts are implemented, but latest CI and Windows acceptance are still pending; M2 remains in progress; project is not production-ready  
 **Primary target:** Windows 11 local workstation, with portable core where practical  
 **Initial worker:** Google Antigravity CLI, behind a worker adapter  
 **Future workers:** Claude Code, Codex CLI and other compatible coding agents  
@@ -167,14 +167,14 @@ Container or VM isolation must be verified against actual filesystem, process, n
 - Claude Code adapter.
 - Codex CLI adapter.
 - [x] Versioned provider-neutral WorkerResult contract and Antigravity JSON normalization with bounded input, typed metadata validation and explicit provider failure mapping.
-- [x] Provider-neutral capability and health data contracts; Antigravity capability declaration and executable/version availability probe (authentication is not inferred).
+- [x] Provider-neutral capability and health data contracts; Antigravity, Claude Code and Codex capability declarations and health/authentication probes. Authentication status is only asserted when the provider CLI explicitly confirms it.
 - [ ] Timeout behavior and remaining provider-specific policies.
 - Credential handling guidance that avoids storing secrets in the repository.
 
 **Acceptance**
 - Each adapter has command-construction unit tests and a harmless smoke test.
 - [x] Antigravity JSON responses are parsed into a versioned normalized result contract; malformed, oversized, and unexpected payloads fail safely.
-- [ ] Worker version and capabilities are recorded in persisted run evidence (contract and Antigravity probes exist; orchestration integration remains pending).
+- [x] Worker version and capability declarations are persisted in per-run evidence.
 - Missing executable and version-probe failures are represented by explicit health states; authentication is not claimed by the current probe.
 - Unsupported flags and non-zero exits fail safely.
 - No adapter bypasses approval or execution policy.
@@ -303,6 +303,7 @@ This section is a snapshot and must be updated as new evidence is collected.
 - Recovery currently uses process liveness and a conservative review-required state; process-tree containment and PID-reuse-resistant process identity are not yet guaranteed. A live but hung worker is not auto-killed or declared interrupted; a human must inspect it.
 - [x] Live Antigravity print-mode smoke test and normalized JSON response schema; live smoke is user-reported and parser behavior is unit-tested.
 - [x] Current-head CI run `50486138818` after correcting the adapter executable pre-check regression (8/8 matrix jobs passed on `36daed5`).
+- [ ] Latest CI for Claude Code/Codex adapters and capability/health contracts (run `50487441938` pending at time of update).
 - Claude Code and Codex adapters.
 - Specification ingestion and task dependency graph.
 - Autonomous scheduler and bounded repair loop.
@@ -339,6 +340,6 @@ AEO can be considered a release candidate only when:
 ## 11. Immediate next actions
 
 1. M1 acceptance evidence is complete on the feature branch; retain the documented PID-reuse and child-process limitations.
-2. Finish Claude Code and Codex adapters after verifying their installed CLI help contracts; do not guess flags.
-3. Integrate worker capability/health metadata into run evidence and add provider-specific policy tests.
-4. Re-run full CI matrix and local Windows quality gate for the capability/health contract changes.
+2. Complete latest CI and Windows acceptance for Claude Code/Codex adapters and worker capability/health contracts.
+3. Run harmless live print-mode smoke tests on the installed Claude Code and Codex CLIs; confirm auth probes without exposing credentials.
+4. Add cancellation and timeout policy tests, then begin M3 specification intake and dependency-aware scheduling.
