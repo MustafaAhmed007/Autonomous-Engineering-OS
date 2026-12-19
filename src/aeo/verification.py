@@ -1,0 +1,117 @@
+"""Independent, configured command verification with bounded execution."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import uuid
+from pathlib import Path
+from typing import Any
+
+from aeo.core import AEOError, load_config, state_path, utc_now, verify_task
+
+MAX_OUTPUT_CHARS = 8_000
+
+
+def run_verification(
+    workspace: Path, task_id: str, *, approved: bool = False
+) -> dict[str, Any]:
+    """Run configured argv-only checks; task completion requires every check to pass."""
+    if approved is not True:
+        raise AEOError("Explicit interactive approval is required before verification.")
+    root = workspace.resolve()
+    config = load_config(root)
+    from aeo.core import get_task
+
+    task = get_task(root, task_id)
+    if task.get("status") != "awaiting_verification":
+        raise AEOError("Only tasks awaiting verification can be independently checked.")
+    checks = config.get("verification", {}).get("commands", [])
+    if not isinstance(checks, list) or not checks:
+        raise AEOError("No verification.commands are configured in .aeo/config.json.")
+
+    results: list[dict[str, Any]] = []
+    for index, check in enumerate(checks):
+        if not isinstance(check, dict):
+            raise AEOError(f"Verification command {index} must be an object.")
+        name = check.get("name")
+        command = check.get("command")
+        timeout = check.get("timeout_seconds", 300)
+        if not isinstance(name, str) or not name.strip():
+            raise AEOError(f"Verification command {index} needs a name.")
+        if (
+            not isinstance(command, list)
+            or not command
+            or not all(isinstance(part, str) and part for part in command)
+        ):
+            raise AEOError(f"Verification command {name} must be a non-empty argv string list.")
+        if isinstance(timeout, bool) or not isinstance(timeout, int) or not 1 <= timeout <= 3600:
+            raise AEOError(f"Verification command {name} timeout must be 1-3600 seconds.")
+        try:
+            completed = subprocess.run(
+                command,
+                cwd=root,
+                shell=False,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout,
+                check=False,
+            )
+            results.append(
+                {
+                    "name": name,
+                    "command": command,
+                    "return_code": completed.returncode,
+                    "status": "passed" if completed.returncode == 0 else "failed",
+                    "stdout": (completed.stdout or "")[-MAX_OUTPUT_CHARS:],
+                    "stderr": (completed.stderr or "")[-MAX_OUTPUT_CHARS:],
+                }
+            )
+        except subprocess.TimeoutExpired as exc:
+            results.append(
+                {
+                    "name": name,
+                    "command": command,
+                    "return_code": None,
+                    "status": "timeout",
+                    "stdout": str(exc.stdout or "")[-MAX_OUTPUT_CHARS:],
+                    "stderr": str(exc.stderr or "")[-MAX_OUTPUT_CHARS:],
+                }
+            )
+        except OSError as exc:
+            results.append(
+                {
+                    "name": name,
+                    "command": command,
+                    "return_code": None,
+                    "status": "error",
+                    "stdout": "",
+                    "stderr": str(exc)[-MAX_OUTPUT_CHARS:],
+                }
+            )
+
+    passed = all(item["status"] == "passed" for item in results)
+    report = {
+        "report_id": uuid.uuid4().hex[:12],
+        "task_id": task_id,
+        "created_at": utc_now(),
+        "status": "passed" if passed else "failed",
+        "checks": results,
+        "task_completed": False,
+    }
+    report_dir = state_path(root) / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"verification-{report['report_id']}.json"
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    report["report_path"] = str(report_path)
+    if passed:
+        evidence = (
+            f"Independent command verification passed. Report: "
+            f"{report_path.relative_to(root)}"
+        )
+        verify_task(root, task_id, evidence)
+        report["task_completed"] = True
+        report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
