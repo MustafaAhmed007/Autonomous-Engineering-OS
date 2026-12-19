@@ -108,3 +108,18 @@
 - GitHub Actions run `50503242620` on commit `e604ed7756960c510e9f32d5c3710de369e32333`: all 8 Windows/Linux × Python 3.11–3.14 jobs passed; each ran 97 tests and passed lint, formatting and compilation.
 - Cancellation is not process-tree containment: descendants, detached processes and external side effects may continue.
 - The user's Windows acceptance at `74bd233` predates this cancellation change; local acceptance of this latest head remains outstanding.
+
+
+## 2026-12-19 — worker I/O hardening, browser inspection and audit coverage expansion
+
+- Replaced worker stdout/stderr pipes plus repeated `communicate()` calls with temporary file-backed streams. The run owner polls the direct child and uses bounded terminate/kill waits. This prevents a surviving descendant that inherited output handles from keeping the owner blocked in pipe EOF collection.
+- Added bounded tail reads for persisted stdout/stderr. Temporary spool disk usage is not hard quota-limited and must be monitored; this is not a sandbox or process-tree containment.
+- Added a regression test where the direct worker exits while a descendant retains inherited output handles. The test cleans up the descendant after asserting the owner returns promptly.
+- Updated provider adapter test doubles for the file-backed output contract.
+- Added optional Playwright dependency and `aeo browser inspect <url>`. It uses fresh headless Chromium contexts, no persistent profile, downloads disabled, explicit `BROWSER` approval, HTTP/HTTPS-only URL validation, credential/localhost/non-public-IP rejection and per-request route checks. No click/form-submit/download interface is exposed.
+- Browser text is extracted with a bounded in-page slice. DNS rebinding and GET-triggered external effects remain residual risks; browser inspection is not a network sandbox.
+- Expanded metadata audit events for worker approval, recovery, specification save/enqueue and worktree create/remove. Added assertions for specification and worktree audit events.
+- Updated README, architecture, security policy, roadmap and delivery tracker.
+- CI on intermediate commits exposed outdated FakeProcess mocks after switching from `communicate()` to `poll()/wait()`, and Ruff import/line-length findings. Those were corrected in subsequent commits. Earlier failures are not acceptance evidence.
+- Latest implementation commits at this ledger update include process I/O hardening, browser adapter/CLI/tests, audit coverage, and documentation reconciliation. Current-head CI and user-local Windows acceptance are pending; no passing result is claimed for this batch.
+- Native Windows desktop control remains deferred from the MVP until an allowlisted, action-level approval and rollback contract can be tested on the target Windows environment.
