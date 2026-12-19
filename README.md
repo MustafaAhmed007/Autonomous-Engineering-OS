@@ -317,20 +317,11 @@ The CI workflow runs the quality gate across Windows and Linux with Python 3.11,
 
 ### Latest recorded validation
 
-At commit `7f3735f`, the project owner reported the following Windows 11 results:
+GitHub Actions run [#50505307306](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/runs/50505307306) on commit `469b0b87ca63fdc3ff4766a27d9af544a1b5acc2` passed all eight Windows/Linux × Python 3.11–3.14 jobs. Each job ran **111 tests**, Ruff lint, Ruff formatting and Python compilation successfully.
 
-| Check | Result |
-|---|---:|
-| `python -m compileall -q src` | Passed |
-| `python -m pytest` | 59 passed |
-| `python -m ruff check .` | Passed |
-| `python -m ruff format --check .` | 22 files already formatted |
-| `git status --short` | Clean |
+The latest user-reported Windows 11 acceptance remains at earlier commit `3a86801`: 97 tests passed, compilation passed, Ruff lint/format passed, CLI help checks passed, and the working tree was clean. That local result predates the newer worker I/O, Playwright, audit and end-to-end changes. Current-head Windows acceptance is still required.
 
-GitHub Actions CI run [#104](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/runs/50488592464) completed successfully for the same commit across all eight OS/Python matrix jobs.
-
-These are point-in-time results for the recorded commit, not a guarantee about later changes or every supported worker configuration.
-
+The browser adapter's deterministic tests use a fake Playwright API to verify approval, route guarding, ephemeral context cleanup and bounded text handling. A real local Playwright/Chromium runtime smoke on the user's Windows machine remains pending.
 ## Repository map
 
 ```text
