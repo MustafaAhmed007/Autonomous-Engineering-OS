@@ -4,13 +4,54 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import time
+from contextlib import contextmanager
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from aeo.core import AEOError, _state_lock, state_path, utc_now
+from aeo.core import AEOError, state_path, utc_now
 
 AUDIT_FILE = "audit.jsonl"
 GENESIS = "0" * 64
+
+
+@contextmanager
+def _audit_lock(workspace: Path) -> Iterator[None]:
+    lock_path = state_path(workspace) / ".audit.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+b") as stream:
+        deadline = time.monotonic() + 10
+        acquired = False
+        while not acquired:
+            try:
+                stream.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired = True
+            except (BlockingIOError, OSError):
+                if time.monotonic() >= deadline:
+                    raise AEOError("Timed out waiting for the audit log lock.") from None
+                time.sleep(0.05)
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            if os.name == "nt":
+                import msvcrt
+
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def _event_hash(event: dict[str, Any]) -> str:
@@ -30,7 +71,7 @@ def record_audit_event(workspace: Path, event_type: str, details: dict[str, Any]
         raise AEOError("Audit event details exceed the 2000-character limit.")
     root = workspace.resolve()
     path = state_path(root) / AUDIT_FILE
-    with _state_lock(root):
+    with _audit_lock(root):
         previous = GENESIS
         if path.exists():
             lines = path.read_text(encoding="utf-8").splitlines()
