@@ -13,9 +13,7 @@ from aeo.core import AEOError, load_config, state_path, utc_now, verify_task
 MAX_OUTPUT_CHARS = 8_000
 
 
-def run_verification(
-    workspace: Path, task_id: str, *, approved: bool = False
-) -> dict[str, Any]:
+def run_verification(workspace: Path, task_id: str, *, approved: bool = False) -> dict[str, Any]:
     """Run configured argv-only checks; task completion requires every check to pass."""
     if approved is not True:
         raise AEOError("Explicit interactive approval is required before verification.")
@@ -108,8 +106,7 @@ def run_verification(
     report["report_path"] = str(report_path)
     if passed:
         evidence = (
-            f"Independent command verification passed. Report: "
-            f"{report_path.relative_to(root)}"
+            f"Independent command verification passed. Report: {report_path.relative_to(root)}"
         )
         verify_task(root, task_id, evidence)
         report["task_completed"] = True
