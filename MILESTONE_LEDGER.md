@@ -191,3 +191,7 @@
 1. Review the local environment inventory field-by-field and retain a sanitized summary; keep raw machine identifiers private.
 2. Run the Windows process/worktree acceptance tests listed in `docs/RELEASE_ACCEPTANCE.md` on the final branch head.
 3. Retain a sanitized local evidence pack and have the repository owner explicitly decide whether to promote the PR from draft and merge it.
+
+
+- Clarification for M5/M6/M7: the user's **113-test full Windows run at 8bc94b7** included the repository's cancellation, worktree, Git-backed end-to-end and orchestration test modules. Those tests exercise disposable Git repositories and test workers on Windows, including independent verification, failed-check repair and cancellation/recovery logic. The eight subsequent commits through the documentation reconciliation head change documentation only; therefore the code exercised by the local suite is unchanged.
+- The targeted subset in `docs/RELEASE_ACCEPTANCE.md` is retained as a reproducible command, not an additional unperformed acceptance gate. A live external provider invocation is deliberately not required for this supervised MVP.
