@@ -70,11 +70,10 @@ def _state_lock(workspace: Path, timeout: float = LOCK_TIMEOUT_SECONDS) -> Itera
     """Acquire a cross-process workspace lock with a bounded wait."""
     lock_path = state_path(workspace) / ".lock"
     lock_path.parent.mkdir(parents=True, exist_ok=True)
+    # Lock byte zero directly. Do not initialize the file with a write here:
+    # concurrent Windows callers can race while extending the same empty file.
+    # Both msvcrt byte-range locks and POSIX flock work with an empty lock file.
     with lock_path.open("a+b") as stream:
-        stream.seek(0, os.SEEK_END)
-        if stream.tell() == 0:
-            stream.write(b"0")
-            stream.flush()
         deadline = time.monotonic() + timeout
         acquired = False
         while not acquired:
