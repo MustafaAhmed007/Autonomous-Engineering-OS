@@ -46,7 +46,7 @@ The first implementation is intentionally small and dependency-light. Scheduling
 
 ## Task worktree isolation
 
-The worktree manager creates one branch and working directory per task under `.aeo/worktrees/<task_id>`. It requires an explicit interactive approval, a clean repository root, a safe task identifier and an unused destination. Removal is non-forced, refuses dirty worktrees and preserves the branch. The manager does not copy credentials or claim process/network/filesystem isolation. Git worktrees isolate checked-out files and branch state only.
+The worktree manager creates one branch and working directory per task under `.aeo/worktrees/<task_id>`. The approved `aeo task execute` lifecycle creates or reuses this worktree before starting a worker. Both provider adapters and independent verification commands receive that same execution directory; task state, run records, reports and audit events remain in the control workspace. The worktree path is validated against Git's registered worktree list, and there is no fallback to the control workspace in the orchestrated path. Creation requires a clean repository root, a safe task identifier and an unused destination. Removal is non-forced, refuses dirty worktrees and preserves the branch. Worktrees are retained for review. The manager does not copy credentials or claim process/network/filesystem isolation. Git worktrees isolate checked-out files and branch state only.
 
 
 ## Audit evidence
