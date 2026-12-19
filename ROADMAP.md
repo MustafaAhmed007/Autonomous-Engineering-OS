@@ -7,7 +7,7 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Add Apache-2.0 license and governance baseline.
 - [ ] Audit Windows, PowerShell, CPU, RAM, GPU/VRAM, storage, Git, Python, Node, Antigravity, browser, WSL and Docker.
 - [ ] Clone repository into the designated local project directory.
-- [ ] Run tests and CI on the target Windows environment.
+- [ ] Run tests and CI on the target Windows environment (M1 feature-branch Windows gate is now evidenced; broader M0 machine audit remains open).
 
 ## M1 — Local control-plane foundation
 - [x] Python package and CLI foundation.
@@ -20,9 +20,9 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Verify baseline checks on Windows and supported Python versions (user-reported d7d2edf; 8 tests).
 - [x] Add conservative interrupted-run recovery and explicit `aeo recover` command.
 - [x] Add interactive human-reviewed retry with rationale and a separate execution approval.
-- [ ] Validate recovery tests and full quality gate on Windows.
-- [ ] Confirm complete CI matrix on recovery commit.
-- [ ] Review PID reuse and child-process limitations; interrupted work remains review-required.
+- [x] Validate recovery tests and full quality gate on Windows (user-reported: 12 passed; Ruff format/lint and compileall passed on `46148cd`).
+- [x] Confirm complete CI matrix on recovery commit (GitHub Actions run `50484255454`: 8/8 Windows/Linux jobs across Python 3.11–3.14 passed).
+- [x] Document PID reuse and child-process limitations; interrupted work remains review-required. Further hardening remains future work.
 
 ## M2 — Worker adapters
 - [ ] Antigravity adapter verified against installed CLI help/version.
