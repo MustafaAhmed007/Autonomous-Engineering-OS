@@ -17,7 +17,7 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 | M3 — Specification and task graph | Implemented; current-head CI and Windows quality gate passed | Full disposable Git workflow |
 | M4 — Browser and desktop automation | Playwright inspection accepted on Windows; desktop control deferred | None for browser-inspection MVP |
 | M5 — Verification and orchestration | Implemented; 111-test Windows acceptance passed | Disposable workflow and final process lifecycle review |
-| M6 — Isolation, audit and security | Worktrees and expanded hash-chain audit implemented; CI passed | Windows acceptance and final threat-model review; no secure-sandbox claim |
+| M6 — Isolation, audit and security | Worktrees and expanded hash-chain audit implemented; CI and Windows quality gate passed | Non-empty Windows audit exercise and final threat-model review; no secure-sandbox claim |
 | M7 — End-to-end and release | Not accepted | Disposable end-to-end run, evidence pack, docs review, final acceptance and release decision |
 
 ## Active execution queue
