@@ -25,3 +25,11 @@
 
 - Provider CLI behavior is grounded in official CLI references inspected 2026-12-19: Claude Code print mode, JSON output, permission modes and `auth status`; Codex `exec --json`, `--sandbox read-only`, `--ask-for-approval on-request`, and `login status`. No live Claude Code or Codex execution has yet been claimed.
 - Feature-branch code commit `4e5fa51` passed user-reported Windows quality acceptance and the complete 8-job CI matrix; later planning code commit `7f3735f` also passed user-reported Windows acceptance (59 tests) and CI run `50488592464` (8/8). README and milestone documentation were pulled by the user through `2d858b6`; M3 specification persistence/CLI code is now on the branch; latest user Windows validation and lint correction are recorded in the M3 row above. Live Antigravity and Codex harmless smoke tests passed; Claude is installed but unauthenticated, so M2 remains in progress. A read-only Codex sandbox is not an AEO security boundary; AEO still does not claim secure sandboxing.
+
+
+## 2026-12-19 — task graph acceptance follow-up
+
+- User-reported Windows run on head `9430b0d`: compileall passed and pytest reported 74 passed. Ruff lint failed on import ordering, an unused import and an overlong line; Ruff format check identified three files requiring formatting. The disposable CLI smoke then exposed a Windows PowerShell 5.1 UTF-8 BOM incompatibility: `Set-Content -Encoding UTF8` generated a BOM and `aeo spec add` rejected it. The subsequent plan/enqueue errors were downstream of the failed add; no graph was created.
+- GitHub Actions run `50492288368` for the prior task-graph head completed with test steps passing but lint failing across the matrix. This is not a passing CI result.
+- Follow-up commits `c8ac31c`, `44d9bea` and `d3d2add` update CLI input to use `utf-8-sig`, apply import/format cleanup, remove the unused test import and add a BOM regression test. These changes are awaiting fresh CI and user Windows acceptance; no pass is claimed.
+- Added `TRACKER.md` as the operational checklist for remaining work. The tracker must be updated alongside this ledger at meaningful acceptance checkpoints.
