@@ -16,7 +16,7 @@ from aeo.core import AEOError
 
 SUPPORTED_OUTPUT_FORMATS = {"text", "json", "stream-json"}
 SUPPORTED_MODES = {"plan", "accept-edits", "auto"}
-VERSION_PATTERN = re.compile(r"(?<!\\d)(\\d+)\\.(\\d+)\\.(\\d+)(?!\\d)")
+VERSION_PATTERN = re.compile(r"(?<!\d)(\d+)\.(\d+)\.(\d+)(?!\d)")
 
 
 @dataclass(frozen=True)
