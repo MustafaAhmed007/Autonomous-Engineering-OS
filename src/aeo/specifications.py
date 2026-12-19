@@ -80,7 +80,11 @@ def save_specification(workspace: Path, payload: dict[str, Any]) -> Specificatio
         _write_json(path, record)
     from aeo.audit import record_audit_event
 
-    record_audit_event(workspace, "specification.saved", {"specification_id": spec.id, "task_count": len(spec.tasks)})
+    record_audit_event(
+        workspace,
+        "specification.saved",
+        {"specification_id": spec.id, "task_count": len(spec.tasks)},
+    )
     return spec
 
 
@@ -258,7 +262,11 @@ def materialize_specification_tasks(workspace: Path, spec_id: str) -> dict[str, 
 
     from aeo.audit import record_audit_event
 
-    record_audit_event(workspace, "specification.tasks.enqueued", {"specification_id": spec.id, "task_count": len(created)})
+    record_audit_event(
+        workspace,
+        "specification.tasks.enqueued",
+        {"specification_id": spec.id, "task_count": len(created)},
+    )
     return {
         "specification_id": spec.id,
         "created": True,
