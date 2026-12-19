@@ -17,7 +17,7 @@ from aeo.workers import claude_code, codex
         (
             codex,
             "codex",
-            ("exec", "--json", "--sandbox", "read-only", "--ask-for-approval", "on-request"),
+            ("exec", "--json", "--sandbox", "read-only"),
         ),
     ],
 )
