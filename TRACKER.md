@@ -17,7 +17,7 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 | M3 — Specification and task graph | Implemented; current-head CI and Windows quality gate passed | Full disposable Git workflow |
 | M4 — Browser and desktop automation | Playwright inspection accepted on Windows; desktop control deferred | None for browser-inspection MVP |
 | M5 — Verification and orchestration | Implemented; 111-test Windows acceptance passed | Disposable workflow and final process lifecycle review |
-| M6 — Isolation, audit and security | Worktrees and expanded hash-chain audit implemented; CI and Windows quality gate passed | Non-empty Windows audit exercise and final threat-model review; no secure-sandbox claim |
+| M6 — Isolation, audit and security | Managed worktree execution integrated in code; acceptance pending | CI, Windows-local lifecycle test, non-empty audit exercise and final threat-model review; no secure-sandbox claim |
 | M7 — End-to-end and release | Not accepted | Disposable end-to-end run, evidence pack, docs review, final acceptance and release decision |
 
 ## Active execution queue
@@ -28,6 +28,7 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] **AEO-044 — Verify real browser runtime on Windows.** User ran Playwright 1.66.1 + Chromium headless against https://example.com after typing BROWSER; HTTP 200, title/text extracted, fresh context, persistent_profile=false.
 - [x] **AEO-045 — Complete current-head Windows quality acceptance.** User pulled 539067d; compileall, 111 pytest tests, Ruff lint, Ruff format, CLI help, browser help, audit verify and clean Git status all passed. Audit log was empty (0 events), so non-empty event exercise remains open.
 - [x] **AEO-046 — Add integrated specification-to-verification acceptance test.** CI verifies spec save → enqueue → approved worker → independent verifier → completed task and non-empty valid audit chain. A full Git-repository scenario and user-local recovery smoke remain release gates.
+- [ ] **AEO-049 — Bind worker and verifier execution to managed task worktrees.** Orchestration creates/reuses a registered worktree, provider adapters and generic workers execute there, and independent checks use the same directory. Git-backed end-to-end regression asserts the artifact is absent from the control checkout. CI and current-head Windows acceptance pending.
 - [ ] **AEO-047 — Security and release review.** Check approval boundaries, output storage, audit limitations, worktree safety, URL routing and external side effects.
 - [ ] **AEO-048 — Final documentation/ledger reconciliation and release candidate.** Keep PR draft/unmerged until all acceptance evidence exists and the owner explicitly authorizes merge.
 
