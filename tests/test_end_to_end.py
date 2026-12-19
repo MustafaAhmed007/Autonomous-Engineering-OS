@@ -20,7 +20,12 @@ def test_specification_to_isolated_worker_to_independent_verification(tmp_path: 
         ["git", "config", "user.email", "aeo-tests@example.invalid"], cwd=tmp_path, check=True
     )
     subprocess.run(["git", "add", ".gitignore", "README.md"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "commit", "-m", "fixture"], cwd=tmp_path, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "commit", "-m", "fixture"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+    )
     init_workspace(tmp_path)
     config_path = tmp_path / ".aeo" / "config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
