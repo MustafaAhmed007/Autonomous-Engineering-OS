@@ -183,3 +183,15 @@ This tracker separates implementation, CI acceptance, user-local acceptance and 
 - Live Antigravity/Claude/Codex execution and auth cannot be inferred from adapter unit tests.
 - AEO currently has no demonstrated OS-level filesystem/network/credential sandbox; this is a release-blocking gap for untrusted projects or unattended execution.
 - Do not report all 20 modules complete until every row has implementation and evidence linked in the ledger.
+
+
+### P1 progress — local artifact intake slice
+
+- [x] Implement local file intake service with suffix and size allowlists.
+- [x] Store artifacts content-addressed and record SHA-256 provenance metadata.
+- [x] Deduplicate identical content and verify hash on read.
+- [x] Add tests for round-trip, duplicate, invalid type, size, tampering and symlink behavior.
+- [ ] Execute new tests and full current-head CI on Windows/Ubuntu matrix.
+- [ ] Add CLI commands and dashboard upload workflow.
+- [ ] Add PDF/image extraction, URL/repository intake with SSRF and archive-bomb defenses.
+- **Status:** Module 1 partial; implementation authored, test execution pending.
