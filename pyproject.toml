@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "A safety-first, worker-agnostic engineering orchestration control plane."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 authors = [{ name = "Mustafa Ahmed" }]
 dependencies = []
 
