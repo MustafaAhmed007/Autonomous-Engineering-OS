@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from aeo.core import AEOError, _read_json, _state_lock, _write_json, load_config, state_path
-from aeo.planning import Specification, ingest_specification, topological_order
+from aeo.planning import PlanningError, Specification, ingest_specification, topological_order
 
 SPEC_SCHEMA_VERSION = 1
 _SPEC_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -52,7 +52,10 @@ def save_specification(workspace: Path, payload: dict[str, Any]) -> Specificatio
         load_config(workspace)
     except AEOError:
         raise
-    spec = ingest_specification(payload)
+    try:
+        spec = ingest_specification(payload)
+    except PlanningError as exc:
+        raise AEOError(f"Invalid specification: {exc}") from exc
     path = _spec_path(workspace, spec.id)
     with _state_lock(workspace.resolve()):
         if path.exists():
@@ -68,6 +71,7 @@ def save_specification(workspace: Path, payload: dict[str, Any]) -> Specificatio
 
 def load_specification(workspace: Path, spec_id: str) -> Specification:
     """Load and revalidate a persisted specification."""
+    load_config(workspace)
     path = _spec_path(workspace, spec_id)
     record = _read_json(path, None)
     if not isinstance(record, dict):
@@ -86,6 +90,7 @@ def load_specification(workspace: Path, spec_id: str) -> Specification:
 def list_specifications(workspace: Path) -> list[dict[str, str]]:
     """Return stable metadata for stored specifications."""
     directory = state_path(workspace) / "specifications"
+    load_config(workspace)
     if not directory.exists():
         return []
     results: list[dict[str, str]] = []
@@ -96,7 +101,10 @@ def list_specifications(workspace: Path) -> list[dict[str, str]]:
         payload = record.get("specification")
         if not isinstance(payload, dict):
             raise AEOError(f"Invalid specification payload: {path.name}")
-        spec = ingest_specification(payload)
+        try:
+            spec = ingest_specification(payload)
+        except PlanningError as exc:
+            raise AEOError(f"Stored specification failed validation: {exc}") from exc
         results.append(
             {
                 "id": spec.id,
