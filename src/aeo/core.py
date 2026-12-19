@@ -216,8 +216,11 @@ def init_workspace(workspace: Path) -> Path:
         "execution": {"enabled": False, "default_timeout_seconds": 1800},
         "workers": {
             "antigravity": {
+                "adapter": "antigravity",
                 "command": "agy",
-                "args": ["-p", "{prompt}"],
+                "mode": "plan",
+                "output_format": "json",
+                "sandbox": False,
                 "enabled": False,
                 "timeout_seconds": 1800,
             }
@@ -383,15 +386,29 @@ def run_task(
             raise AEOError(f"Task not found: {task_id}")
         if task.get("status") not in {"pending", "failed"}:
             raise AEOError(f"Task cannot run from status: {task.get('status')}")
-        raw_args = worker.get("args", [])
-        if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
-            raise AEOError("Worker args must be a list of strings.")
-        values = {
-            "{prompt}": task["prompt"],
-            "{task_id}": task["id"],
-            "{workspace}": str(root),
-        }
-        args = [values.get(arg, arg) for arg in raw_args]
+        if worker.get("adapter") == "antigravity":
+            from aeo.workers.antigravity import build_invocation
+
+            invocation = build_invocation(
+                task["prompt"],
+                root,
+                command=command,
+                mode=worker.get("mode", "plan"),
+                output_format=worker.get("output_format", "json"),
+                sandbox=worker.get("sandbox", False) is True,
+            )
+            executable = invocation.executable
+            args = list(invocation.args)
+        else:
+            raw_args = worker.get("args", [])
+            if not isinstance(raw_args, list) or not all(isinstance(arg, str) for arg in raw_args):
+                raise AEOError("Worker args must be a list of strings.")
+            values = {
+                "{prompt}": task["prompt"],
+                "{task_id}": task["id"],
+                "{workspace}": str(root),
+            }
+            args = [values.get(arg, arg) for arg in raw_args]
         default_timeout = config["execution"].get("default_timeout_seconds", 1800)
         timeout = int(worker.get("timeout_seconds", default_timeout))
         if not 1 <= timeout <= 86400:
