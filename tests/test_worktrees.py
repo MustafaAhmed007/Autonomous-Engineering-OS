@@ -46,7 +46,10 @@ def test_worktree_create_list_and_remove_preserves_branch(tmp_path: Path):
     removed = remove_task_worktree(tmp_path, "task-1", approved=True)
 
     assert removed["removed"] is True
-    assert git(tmp_path, "branch", "--list", "aeo/task/task-1") == "aeo/task/task-1"\n    events = [item["event_type"] for item in list_audit_events(tmp_path)]\n    assert "worktree.created" in events\n    assert "worktree.removed" in events
+    assert git(tmp_path, "branch", "--list", "aeo/task/task-1") == "aeo/task/task-1"
+    events = [item["event_type"] for item in list_audit_events(tmp_path)]
+    assert "worktree.created" in events
+    assert "worktree.removed" in events
 
 
 def test_worktree_refuses_dirty_root_and_dirty_worktree(tmp_path: Path):
