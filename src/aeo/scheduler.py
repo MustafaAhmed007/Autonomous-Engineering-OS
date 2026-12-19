@@ -14,6 +14,7 @@ TASK_STATES = {
     "completed",
     "failed",
     "interrupted",
+    "cancelled",
 }
 
 
