@@ -21,6 +21,7 @@ from aeo.core import (
     verify_task,
 )
 from aeo.scheduler import build_schedule
+from aeo.verification import run_verification
 from aeo.specifications import (
     build_plan,
     list_specifications,
@@ -55,6 +56,8 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser.add_argument("--prompt", required=True)
     task_commands.add_parser("list", help="List tasks.")
     task_commands.add_parser("ready", help="Show runnable and dependency-blocked tasks; does not execute.")
+    check_parser = task_commands.add_parser("check", help="Run configured independent verification checks.")
+    check_parser.add_argument("task_id")
 
     run_parser = task_commands.add_parser("run", help="Run a task with an enabled worker.")
     run_parser.add_argument("task_id")
@@ -195,6 +198,16 @@ def main(argv: list[str] | None = None) -> int:
             if args.task_command == "ready":
                 print(json.dumps(build_schedule(load_tasks(workspace)), indent=2))
                 return 0
+            if args.task_command == "check":
+                if not sys.stdin.isatty():
+                    raise AEOError("Interactive terminal required; verification is blocked.")
+                print("Configured verification commands run with your current OS permissions.")
+                if input("Type VERIFY to approve these checks: ").strip() != "VERIFY":
+                    print("Verification cancelled.")
+                    return 2
+                report = run_verification(workspace, args.task_id, approved=True)
+                print(json.dumps(report, indent=2))
+                return 0 if report["status"] == "passed" else 1
             if args.task_command == "retry":
                 if not sys.stdin.isatty():
                     raise AEOError(
