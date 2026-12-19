@@ -31,10 +31,9 @@ def validate_browser_url(url: str) -> str:
             addresses = [ipaddress.ip_address(host)]
         except ValueError:
             try:
-                addresses = [
-                    ipaddress.ip_address(item[4][0])
-                    for item in socket.getaddrinfo(host, parsed.port or (80 if parsed.scheme.lower() == "http" else 443), type=socket.SOCK_STREAM)
-                ]
+                port = parsed.port or (80 if parsed.scheme.lower() == "http" else 443)
+                resolved = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+                addresses = [ipaddress.ip_address(item[4][0]) for item in resolved]
             except OSError as exc:
                 raise AEOError(f"Could not safely resolve browser destination: {exc}") from exc
         if not addresses or any(not address.is_global for address in addresses):
@@ -48,7 +47,11 @@ def inspect_url(url: str, *, approved: bool = False, timeout_ms: int = 15000) ->
     """Open one public URL in a fresh headless context and return bounded page text."""
     if approved is not True:
         raise AEOError("Explicit interactive approval is required before browser navigation.")
-    if isinstance(timeout_ms, bool) or not isinstance(timeout_ms, int) or not 1000 <= timeout_ms <= 60000:
+    if (
+        isinstance(timeout_ms, bool)
+        or not isinstance(timeout_ms, int)
+        or not 1000 <= timeout_ms <= 60000
+    ):
         raise AEOError("Browser timeout must be between 1000 and 60000 milliseconds.")
     target = validate_browser_url(url)
     try:
