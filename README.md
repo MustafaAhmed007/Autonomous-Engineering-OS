@@ -40,7 +40,7 @@ A worker's claim or zero exit code is not sufficient to complete a task. The con
 | Independent verification | Configured argv-only commands, explicit approval, bounded timeouts, reports and pass-only completion | Automated tests passed |
 | Bounded orchestration | Worker → verifier → repair with attempt and elapsed-time budgets | Automated success, failed-check repair and budget tests passed |
 | Managed Git worktrees | Worker and verifier share a registered task worktree; control state stays in the control workspace | Git-backed integration tests passed; worktree is source-tree separation, not OS isolation |
-| Cancellation and recovery | Cooperative direct-child cancellation; interrupted runs require human review | Automated tests passed; descendant-process termination is not guaranteed; target-machine lifecycle smoke remains a release gate |
+| Cancellation and recovery | Cooperative direct-child cancellation; interrupted runs require human review | Automated tests and the user's Windows full-suite run passed; descendant-process termination is not guaranteed. A real provider task smoke remains recommended before enabling routine use |
 | Audit | Metadata-only JSONL events with sequence numbers and SHA-256 hash chain | Tamper-detection tests passed; Windows smoke produced and verified one real event |
 | Browser inspection | Optional Playwright, fresh headless context, bounded text extraction, URL/route checks | Windows smoke against example.com reported HTTP 200; no clicks, form submissions, downloads or personal browser profile |
 | Native desktop automation | Not implemented | Explicitly deferred from this MVP |
@@ -227,7 +227,7 @@ CI runs Windows and Ubuntu with Python 3.11, 3.12, 3.13 and 3.14.
 ### Verified evidence
 
 - GitHub Actions run [#50520509413](https://github.com/MustafaAhmed007/Autonomous-Engineering-OS/actions/runs/50520509413), code commit `76e34ab3d6d8629ae61d39b455c4cae3963356ec`: all 8 matrix jobs passed; each ran 113 tests, Ruff lint, format check and compilation.
-- User-reported Windows 11 acceptance at `8bc94b7b603ea22fcca6a7ec5db09a3b0da5d3f9`: editable install, compileall, 113 tests, Ruff lint, Ruff format, CLI help checks and clean Git status passed. A separate audit smoke created one event and verified a valid one-event chain.
+- User-reported Windows 11 acceptance at `7d348a8341f0793b7705bda48def498f3fa7e74f`: editable install, compileall, 113 tests, Ruff lint and Ruff format passed. `aeo doctor` was initially invoked from an uninitialized project root and correctly failed; the separate disposable workspace initialized and passed doctor/status checks. The latest disposable-workspace audit smoke verified an empty chain (0 events); a non-empty local audit event is still required for this acceptance session. Earlier one-event audit evidence remains recorded in the milestone ledger.
 - User-reported Playwright 1.66.1 / Chromium 161.0.8219.4 smoke: `https://example.com` returned HTTP 200 with bounded text, headless mode and no persistent profile.
 - The CI run is on the code commit shown above; later changes to the branch were documentation-only. User-local Windows evidence is user-reported, not independently rerun in this session.
 
