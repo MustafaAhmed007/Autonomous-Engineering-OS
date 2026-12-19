@@ -12,6 +12,7 @@ from aeo.core import (
     load_config,
     load_tasks,
     run_task,
+    save_tasks,
     verify_task,
 )
 
@@ -70,18 +71,12 @@ def test_worker_execution_requires_enablement_and_approval(tmp_path: Path) -> No
     completed = verify_task(tmp_path, task["id"], "Unit test run returned 0.")
     assert completed["status"] == "completed"
 
-
-
 def test_task_execution_is_blocked_until_dependencies_are_completed(tmp_path: Path) -> None:
     init_workspace(tmp_path)
     dependency = add_task(tmp_path, "Dependency", "complete this first")
     task = add_task(tmp_path, "Dependent", "must wait")
     tasks = load_tasks(tmp_path)
-    next(item for item in tasks if item["id"] == task["id"])["depends_on"] = [
-        dependency["id"]
-    ]
-    from aeo.core import save_tasks
-
+    next(item for item in tasks if item["id"] == task["id"])["depends_on"] = [dependency["id"]]
     save_tasks(tmp_path, tasks)
     config_path = tmp_path / ".aeo" / "config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -98,8 +93,6 @@ def test_task_execution_is_blocked_until_dependencies_are_completed(tmp_path: Pa
         run_task(tmp_path, task["id"], "test", approved=True)
 
     assert load_tasks(tmp_path)[1]["status"] == "pending"
-
-
 
 def test_task_rejects_blank_fields(tmp_path: Path) -> None:
     init_workspace(tmp_path)
