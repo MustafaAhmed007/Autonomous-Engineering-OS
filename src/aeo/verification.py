@@ -20,11 +20,19 @@ def run_verification(
     *,
     approved: bool = False,
     timeout_budget_seconds: int | None = None,
+    execution_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Run configured argv-only checks; task completion requires every check to pass."""
+    """Run configured argv-only checks in the task worktree when one is supplied."""
     if approved is not True:
         raise AEOError("Explicit interactive approval is required before verification.")
     root = workspace.resolve()
+    execution_dir = root
+    if execution_root is not None:
+        from aeo.worktrees import get_task_worktree
+
+        execution_dir = Path(execution_root).resolve()
+        if execution_dir != get_task_worktree(root, task_id):
+            raise AEOError("Verification directory must be the registered task worktree.")
     config = load_config(root)
     from aeo.core import get_task
 
@@ -79,7 +87,7 @@ def run_verification(
         try:
             completed = subprocess.run(
                 command,
-                cwd=root,
+                cwd=execution_dir,
                 shell=False,
                 capture_output=True,
                 text=True,
