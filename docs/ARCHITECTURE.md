@@ -47,3 +47,8 @@ The first implementation is intentionally small and dependency-light. Scheduling
 ## Task worktree isolation
 
 The worktree manager creates one branch and working directory per task under `.aeo/worktrees/<task_id>`. It requires an explicit interactive approval, a clean repository root, a safe task identifier and an unused destination. Removal is non-forced, refuses dirty worktrees and preserves the branch. The manager does not copy credentials or claim process/network/filesystem isolation. Git worktrees isolate checked-out files and branch state only.
+
+
+## Audit evidence
+
+The audit subsystem appends bounded metadata events to `.aeo/audit.jsonl` using a dedicated cross-process lock, sequence numbers and a SHA-256 previous-hash chain. `aeo audit list` displays recent events and `aeo audit verify` checks sequence continuity and hashes. The initial integration records task creation, manual completion, reviewed retry and worker-run completion. It does not yet claim complete coverage of every CLI or filesystem action. Hash chaining is tamper-evident, not tamper-proof against full-file rewrite by a local user.
