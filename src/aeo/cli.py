@@ -35,7 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser("init", help="Initialize a new AEO workspace.")
     commands.add_parser("doctor", help="Check prerequisites and configured workers.")
     commands.add_parser("status", help="Show task ledger summary.")
-    commands.add_parser("recover", help="Mark inactive worker runs interrupted; never retries them.")
+    commands.add_parser(
+        "recover", help="Mark inactive worker runs interrupted; never retries them."
+    )
 
     task_parser = commands.add_parser("task", help="Manage engineering tasks.")
     task_commands = task_parser.add_subparsers(dest="task_command", required=True)
