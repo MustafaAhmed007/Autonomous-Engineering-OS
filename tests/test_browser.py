@@ -44,7 +44,9 @@ def test_browser_inspection_requires_explicit_approval():
         inspect_url("https://8.8.8.8/", approved=False)
 
 
-def test_browser_inspection_uses_fresh_context_and_bounds_page_text(monkeypatch: pytest.MonkeyPatch):
+def test_browser_inspection_uses_fresh_context_and_bounds_page_text(
+    monkeypatch: pytest.MonkeyPatch,
+):
     import sys
     from types import ModuleType, SimpleNamespace
 
@@ -54,7 +56,13 @@ def test_browser_inspection_uses_fresh_context_and_bounds_page_text(monkeypatch:
         browser_module.socket,
         "getaddrinfo",
         lambda *args, **kwargs: [
-            (browser_module.socket.AF_INET, browser_module.socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))
+            (
+                browser_module.socket.AF_INET,
+                browser_module.socket.SOCK_STREAM,
+                6,
+                "",
+                ("8.8.8.8", 443),
+            )
         ],
     )
     state = {"context_closed": False, "browser_closed": False, "route_continued": False}
