@@ -124,9 +124,7 @@ def get_task_worktree(workspace: Path, task_id: str) -> Path:
     raise AEOError(f"Managed task worktree not found: {task_id}")
 
 
-def ensure_task_worktree(
-    workspace: Path, task_id: str, *, approved: bool = False
-) -> Path:
+def ensure_task_worktree(workspace: Path, task_id: str, *, approved: bool = False) -> Path:
     """Reuse a registered task worktree or create one after explicit approval."""
     root = _repository_root(workspace)
     target = state_path(root) / "worktrees" / task_id
