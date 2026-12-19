@@ -277,16 +277,19 @@ def test_antigravity_adapter_is_used_by_run_task(
         pid = 424242
         returncode = 0
 
-        def communicate(self, timeout: int) -> tuple[str, str]:
-            return (
-                '{"status":"SUCCESS","response":"planned","conversation_id":"test-conv",'
-                '"duration_seconds":1.2,"num_turns":1}',
-                "",
-            )
+        def poll(self) -> int:
+            return self.returncode
+
+        def wait(self, timeout: float | None = None) -> int:
+            return self.returncode
 
     def fake_popen(command: list[str], **kwargs: object) -> FakeProcess:
         captured["command"] = command
         captured.update(kwargs)
+        kwargs["stdout"].write(
+            b'{"status":"SUCCESS","response":"planned","conversation_id":"test-conv",'
+            b'"duration_seconds":1.2,"num_turns":1}'
+        )
         return FakeProcess()
 
     monkeypatch.setattr(core.subprocess, "Popen", fake_popen)
@@ -354,10 +357,17 @@ def test_provider_adapters_integrate_with_orchestrator(
         pid = 424243
         returncode = 0
 
-        def communicate(self, timeout: int) -> tuple[str, str]:
-            return stdout, ""
+        def poll(self) -> int:
+            return self.returncode
 
-    monkeypatch.setattr(core.subprocess, "Popen", lambda command, **kwargs: FakeProcess())
+        def wait(self, timeout: float | None = None) -> int:
+            return self.returncode
+
+    def fake_popen(command: list[str], **kwargs: object) -> FakeProcess:
+        kwargs["stdout"].write(stdout.encode("utf-8"))
+        return FakeProcess()
+
+    monkeypatch.setattr(core.subprocess, "Popen", fake_popen)
     result = run_task(tmp_path, task["id"], worker_name, approved=True)
 
     assert result["status"] == "awaiting_verification"
