@@ -21,9 +21,9 @@ from aeo.core import (
     run_task,
     verify_task,
 )
-from aeo.scheduler import build_schedule
 from aeo.orchestration import execute_task
 from aeo.planning import RetryPolicy
+from aeo.scheduler import build_schedule
 from aeo.specifications import (
     build_plan,
     list_specifications,
