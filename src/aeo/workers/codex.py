@@ -44,8 +44,6 @@ def build_invocation(prompt: str, workspace: Path, *, command: str = "codex") ->
             "--json",
             "--sandbox",
             "read-only",
-            "--ask-for-approval",
-            "on-request",
             "--cd",
             str(root),
             prompt,
