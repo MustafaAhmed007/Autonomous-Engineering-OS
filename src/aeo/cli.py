@@ -17,6 +17,7 @@ from aeo.core import (
     init_workspace,
     load_tasks,
     recover_interrupted_runs,
+    request_task_cancel,
     resolve_interrupted_task,
     run_task,
     verify_task,
@@ -64,6 +65,8 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser.add_argument("--title", required=True)
     add_parser.add_argument("--prompt", required=True)
     task_commands.add_parser("list", help="List tasks.")
+    cancel_parser = task_commands.add_parser("cancel", help="Request cancellation of an active worker.")
+    cancel_parser.add_argument("task_id")
     task_commands.add_parser(
         "ready", help="Show runnable and dependency-blocked tasks; does not execute."
     )
@@ -257,6 +260,16 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.task_command == "list":
                 print(json.dumps(load_tasks(workspace), indent=2))
+                return 0
+            if args.task_command == "cancel":
+                if not sys.stdin.isatty():
+                    raise AEOError("Interactive terminal required; cancellation request is blocked.")
+                print("The AEO run owner will stop its direct worker process. Descendant processes may remain.")
+                if input("Type CANCEL to request cancellation: ").strip() != "CANCEL":
+                    print("Cancellation request aborted.")
+                    return 2
+                result = request_task_cancel(workspace, args.task_id)
+                print(json.dumps(result, indent=2))
                 return 0
             if args.task_command == "ready":
                 print(json.dumps(build_schedule(load_tasks(workspace)), indent=2))
