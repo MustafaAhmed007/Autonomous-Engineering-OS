@@ -34,3 +34,11 @@ Before enabling a worker:
 
 ## Planned evolution
 The first implementation is intentionally small and dependency-light. Scheduling, MCP transport, model routing, GUI control and background execution follow only after contracts and acceptance tests exist.
+
+
+## Dependency scheduler and verifier
+
+- `aeo task ready` computes runnable, blocked, active and completed task summaries from the ledger. It validates task IDs, dependency references and cycles. It is read-only and never launches workers.
+- `aeo task check <task_id>` runs configured `verification.commands` as argv arrays with `shell=False`, per-command timeouts (1–3600 seconds), bounded output, and a separate interactive `VERIFY` confirmation.
+- All configured checks must exit zero before the verifier calls the task completion transition. A failed or timed-out check writes a report but leaves the task in `awaiting_verification`.
+- Verification commands execute with the current user's OS permissions. Configure only trusted commands and use a disposable workspace. Reports may contain command output; inspect them for secrets before sharing.
