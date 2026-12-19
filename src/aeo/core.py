@@ -222,7 +222,19 @@ def init_workspace(workspace: Path) -> Path:
                 "sandbox": False,
                 "enabled": False,
                 "timeout_seconds": 1800,
-            }
+            },
+            "claude_code": {
+                "adapter": "claude_code",
+                "command": "claude",
+                "enabled": False,
+                "timeout_seconds": 1800,
+            },
+            "codex": {
+                "adapter": "codex",
+                "command": "codex",
+                "enabled": False,
+                "timeout_seconds": 1800,
+            },
         },
     }
     _write_json(config_file, config)
@@ -383,17 +395,27 @@ def run_task(
             raise AEOError(f"Task not found: {task_id}")
         if task.get("status") not in {"pending", "failed"}:
             raise AEOError(f"Task cannot run from status: {task.get('status')}")
-        if worker.get("adapter") == "antigravity":
-            from aeo.workers.antigravity import build_invocation
+        adapter_name = worker.get("adapter")
+        if adapter_name in {"antigravity", "claude_code", "codex"}:
+            from aeo.workers import antigravity, claude_code, codex
 
-            invocation = build_invocation(
-                task["prompt"],
-                root,
-                command=command,
-                mode=worker.get("mode", "plan"),
-                output_format=worker.get("output_format", "json"),
-                sandbox=worker.get("sandbox", False) is True,
-            )
+            adapters = {
+                "antigravity": antigravity,
+                "claude_code": claude_code,
+                "codex": codex,
+            }
+            adapter = adapters[adapter_name]
+            if adapter_name == "antigravity":
+                invocation = adapter.build_invocation(
+                    task["prompt"],
+                    root,
+                    command=command,
+                    mode=worker.get("mode", "plan"),
+                    output_format=worker.get("output_format", "json"),
+                    sandbox=worker.get("sandbox", False) is True,
+                )
+            else:
+                invocation = adapter.build_invocation(task["prompt"], root, command=command)
             executable = invocation.executable
             args = list(invocation.args)
         else:
@@ -465,11 +487,16 @@ def run_task(
             status = "awaiting_verification" if return_code == 0 else "failed"
             stdout = stdout or ""
             stderr = stderr or ""
-            if worker.get("adapter") == "antigravity" and return_code == 0:
-                from aeo.workers.antigravity import parse_result
+            if worker.get("adapter") in {"antigravity", "claude_code", "codex"} and return_code == 0:
+                from aeo.workers import antigravity, claude_code, codex
 
+                parsers = {
+                    "antigravity": antigravity.parse_result,
+                    "claude_code": claude_code.parse_result,
+                    "codex": codex.parse_result,
+                }
                 try:
-                    normalized = parse_result(stdout)
+                    normalized = parsers[worker["adapter"]](stdout)
                     record["normalized_result"] = normalized.to_dict()
                     if normalized.status != "success":
                         status = "failed"
