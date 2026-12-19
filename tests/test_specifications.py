@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from aeo.cli import main
 from aeo.audit import list_audit_events
+from aeo.cli import main
 from aeo.core import AEOError, init_workspace, load_tasks
 from aeo.specifications import (
     build_plan,
