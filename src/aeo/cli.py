@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from aeo import __version__
+from aeo.audit import list_audit_events, verify_audit_log
 from aeo.core import (
     AEOError,
     add_task,
@@ -49,6 +50,11 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "recover", help="Mark inactive worker runs interrupted; never retries them."
     )
+    audit_parser = commands.add_parser("audit", help="Inspect the append-only workspace audit log.")
+    audit_commands = audit_parser.add_subparsers(dest="audit_command", required=True)
+    audit_list = audit_commands.add_parser("list", help="Show recent audit events.")
+    audit_list.add_argument("--limit", type=int, default=100)
+    audit_commands.add_parser("verify", help="Verify audit sequence and hash chain.")
 
     task_parser = commands.add_parser("task", help="Manage engineering tasks.")
     task_commands = task_parser.add_subparsers(dest="task_command", required=True)
@@ -123,6 +129,14 @@ def main(argv: list[str] | None = None) -> int:
             for item in results:
                 print(f"[{item['status'].upper():8}] {item['name']}: {item['detail']}")
             return 1 if any(item["status"] == "fail" for item in results) else 0
+
+        if args.command == "audit":
+            if args.audit_command == "list":
+                print(json.dumps(list_audit_events(workspace, args.limit), indent=2))
+                return 0
+            result = verify_audit_log(workspace)
+            print(json.dumps(result, indent=2))
+            return 0 if result["valid"] else 1
 
         if args.command == "recover":
             recovered = recover_interrupted_runs(workspace)
