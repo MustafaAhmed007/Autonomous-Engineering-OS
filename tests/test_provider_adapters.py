@@ -9,12 +9,24 @@ from aeo.workers import claude_code, codex
 @pytest.mark.parametrize(
     ("module", "command", "expected"),
     [
-        (claude_code, "claude", ("--print", "inspect safely", "--permission-mode", "plan", "--output-format", "json")),
-        (codex, "codex", ("exec", "--json", "--sandbox", "read-only", "--ask-for-approval", "on-request")),
+        (
+            claude_code,
+            "claude",
+            ("--print", "inspect safely", "--permission-mode", "plan", "--output-format", "json"),
+        ),
+        (
+            codex,
+            "codex",
+            ("exec", "--json", "--sandbox", "read-only", "--ask-for-approval", "on-request"),
+        ),
     ],
 )
 def test_worker_invocations_are_noninteractive_and_conservative(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, module: object, command: str, expected: tuple[str, ...]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    module: object,
+    command: str,
+    expected: tuple[str, ...],
 ) -> None:
     monkeypatch.setattr(module, "resolve_executable", lambda value: f"C:/tools/{command}.exe")
     invocation = module.build_invocation("inspect safely", tmp_path)
