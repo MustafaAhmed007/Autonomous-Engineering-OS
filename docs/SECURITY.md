@@ -39,3 +39,10 @@ AEO's task worktrees provide source-tree separation, not a security boundary. Wo
 ## Local audit log
 
 AEO's `.aeo/audit.jsonl` stores bounded metadata events with a SHA-256 hash chain. The verifier detects changed, reordered or removed entries when the chain is checked against its current contents. It does not provide remote anchoring, signatures, immutable storage or protection against an actor who can rewrite the complete log and recompute hashes. Treat it as local tamper evidence, not a security boundary. Event payloads must not contain prompts, tokens, credentials or raw worker output.
+
+
+## Bounded execution and repair
+
+`aeo task execute` requires an interactive `EXECUTE` confirmation that displays the maximum attempts and elapsed-time budget. That approval covers only the disclosed task/worker sequence. Worker execution must still be enabled and the selected worker enabled in local configuration. The orchestrator passes the remaining time to each worker and verification command, stops at the attempt/time budget, and supplies repair feedback derived from failed check names, statuses and return codes—not raw command output.
+
+This is bounded orchestration, not autonomous permission escalation. Every worker and verifier still runs with the current user's OS permissions. A subprocess timeout does not guarantee descendant-process termination; process-tree containment is not claimed. Use disposable worktrees/VMs and trusted verification commands. Browser and desktop automation remain disabled/not implemented in this phase.
