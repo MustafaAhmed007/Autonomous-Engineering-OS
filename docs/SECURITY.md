@@ -8,7 +8,7 @@ AEO coordinates external coding agents and local tools. Those agents may read, w
 - Interactive approval is required for each run.
 - Non-interactive sessions cannot approve execution.
 - Commands use argument arrays with shell=False.
-- Working directory is the AEO workspace.
+- Control-plane state stays in the AEO workspace; task workers and verifiers use the registered task worktree when invoked through the managed execution path.
 - Timeouts and bounded stdout/stderr are enforced.
 - Local state is excluded from Git by default.
 
