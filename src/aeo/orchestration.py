@@ -34,6 +34,9 @@ def execute_task(
     if task.get("status") not in {"pending", "failed"}:
         raise AEOError(f"Task cannot be orchestrated from status: {task.get('status')}")
 
+    from aeo.worktrees import ensure_task_worktree
+
+    execution_root = ensure_task_worktree(root, task_id, approved=True)
     started = time.monotonic()
     deadline = started + retry_policy.max_elapsed_seconds
     original_prompt = task["prompt"]
@@ -67,6 +70,7 @@ def execute_task(
             approved=True,
             prompt_override=prompt,
             timeout_override=max(1, int(remaining)),
+            execution_root=execution_root,
         )
         attempt: dict[str, Any] = {
             "attempt": attempt_number,
@@ -82,6 +86,7 @@ def execute_task(
                 "task_id": task_id,
                 "attempts": attempts,
                 "elapsed_seconds": round(time.monotonic() - started, 3),
+                "worktree_path": str(execution_root),
             }
             record_audit_event(
                 root,
@@ -107,6 +112,7 @@ def execute_task(
             task_id,
             approved=True,
             timeout_budget_seconds=max(1, int(remaining)),
+            execution_root=execution_root,
         )
         attempt["verification"] = {
             "report_id": report["report_id"],
@@ -119,6 +125,7 @@ def execute_task(
                 "task_id": task_id,
                 "attempts": attempts,
                 "elapsed_seconds": round(time.monotonic() - started, 3),
+                "worktree_path": str(execution_root),
             }
             record_audit_event(
                 root,
@@ -148,6 +155,7 @@ def execute_task(
         "elapsed_seconds": round(time.monotonic() - started, 3),
         "max_attempts": retry_policy.max_attempts,
         "max_elapsed_seconds": retry_policy.max_elapsed_seconds,
+        "worktree_path": str(execution_root),
     }
     record_audit_event(
         root,
