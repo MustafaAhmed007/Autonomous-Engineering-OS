@@ -457,3 +457,14 @@ aeo audit verify
 ```
 
 The hash chain detects accidental or unauthorized edits to existing entries, but it is not a tamper-proof security boundary: a party able to rewrite the entire local log can recompute the chain. Prompts, credentials and worker output are intentionally excluded from emitted task events. Keep the local audit log private.
+
+
+## Worker cancellation
+
+A running worker can receive a cooperative cancellation request from a second terminal:
+
+```powershell
+aeo task cancel <task_id>
+```
+
+The command requires typing `CANCEL`. The AEO process that launched the worker observes the request, terminates its own direct child process, waits up to five seconds, and then kills that direct child if necessary. The task is marked `cancelled` and the request is recorded in the metadata audit log. This does **not** guarantee termination of descendants, detached processes or external side effects; inspect the workspace and process state before retrying.
