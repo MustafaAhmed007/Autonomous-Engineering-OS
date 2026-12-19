@@ -107,9 +107,7 @@ def list_audit_events(workspace: Path, limit: int = 100) -> list[dict[str, Any]]
         return []
     try:
         events = [
-            json.loads(line)
-            for line in path.read_text(encoding="utf-8").splitlines()
-            if line
+            json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line
         ]
     except (OSError, json.JSONDecodeError) as exc:
         raise AEOError(f"Cannot read audit log: {exc}") from exc
