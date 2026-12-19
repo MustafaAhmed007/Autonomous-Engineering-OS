@@ -20,10 +20,12 @@ The initial release establishes a Python standard-library control plane with:
 
 - Workspace initialization and health checks.
 - A durable JSON task ledger.
-- Configurable worker command adapters.
+- Configurable worker command adapters, including an Antigravity CLI adapter (1.5.9 contract supplied by the target user).
 - Explicit execution enablement and interactive approval.
 - Timeouts, bounded output, and structured run records.
 - Unit tests and CI.
+
+The Antigravity adapter defaults to print mode, JSON output and plan mode. Edit-capable modes must be explicitly selected in local worker configuration; AEO execution enablement and per-run approval remain separate gates. The adapter never adds Antigravity's permission-bypass option. The optional Antigravity sandbox flag is not treated as proof of secure isolation.
 
 The initial release does **not** claim to provide a secure OS sandbox. A coding worker may have the permissions of the account running it. Use a disposable project clone, a dedicated Windows account or VM, and least-privilege credentials for untrusted tasks.
 
