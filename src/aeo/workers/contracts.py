@@ -8,6 +8,56 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 MAX_RESULT_CHARS = 200_000
+HEALTH_STATES = {"ready", "missing_executable", "unauthenticated", "unavailable", "unknown"}
+
+
+@dataclass(frozen=True)
+class WorkerCapabilities:
+    """Declared worker features; declarations are not proof of enforcement."""
+
+    provider: str
+    version: str | None = None
+    modes: tuple[str, ...] = ()
+    output_formats: tuple[str, ...] = ()
+    supports_sandbox: bool = False
+    supports_cancellation: bool = False
+    reports_usage: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.provider.strip():
+            raise ValueError("Worker capability provider must not be empty.")
+        if self.version is not None and len(self.version) > 128:
+            raise ValueError("Worker capability version exceeds 128 characters.")
+        if any(not item.strip() for item in (*self.modes, *self.output_formats)):
+            raise ValueError("Worker modes and output formats must not contain empty values.")
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class WorkerHealth:
+    """Point-in-time adapter health; it does not imply execution is authorized."""
+
+    provider: str
+    status: str
+    checked_at: str
+    executable: str | None = None
+    version: str | None = None
+    detail: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.provider.strip():
+            raise ValueError("Worker health provider must not be empty.")
+        if self.status not in HEALTH_STATES:
+            raise ValueError(f"Unsupported worker health status: {self.status}")
+        if not self.checked_at.strip():
+            raise ValueError("Worker health checked_at must not be empty.")
+        if len(self.detail) > 2_000:
+            raise ValueError("Worker health detail exceeds 2000 characters.")
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
 
 
 @dataclass(frozen=True)
