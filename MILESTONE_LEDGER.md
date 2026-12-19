@@ -99,3 +99,12 @@
 - Verified from supplied PowerShell output: `compileall` passed; `pytest` reported 95 passed in 11.79s; Ruff lint passed; 35 files already formatted; CLI version and execute/check/ready/worktree help succeeded; Git working tree was clean.
 - `aeo audit verify` returned `valid: true`, `events: 0`. This confirms the empty log is valid, not that real audit events have been exercised in that workspace.
 - This is user-reported local execution evidence; the current cancellation work is newer and requires its own CI and Windows acceptance.
+
+
+## 2026-12-19 — cooperative cancellation CI acceptance
+
+- Added active-run cancellation requests bound to task/run IDs. The requesting CLI writes a request; the process owning the worker handle performs direct-child termination after polling.
+- Added a five-second graceful wait and direct-child kill fallback, a threaded cancellation test, audit metadata, CLI approval gate, and scheduler recognition of the `cancelled` terminal state.
+- GitHub Actions run `50503242620` on commit `e604ed7756960c510e9f32d5c3710de369e32333`: all 8 Windows/Linux × Python 3.11–3.14 jobs passed; each ran 97 tests and passed lint, formatting and compilation.
+- Cancellation is not process-tree containment: descendants, detached processes and external side effects may continue.
+- The user's Windows acceptance at `74bd233` predates this cancellation change; local acceptance of this latest head remains outstanding.
