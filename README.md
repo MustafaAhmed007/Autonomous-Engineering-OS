@@ -58,7 +58,9 @@ The goal is **not another coding chatbot**. It is a control plane around coding 
 | Dependency planning | Read-only dependency-ordered plans with cycle rejection and deterministic ordering |
 | Persistent planning workflow | CLI commands implemented; Windows/CI acceptance pending |
 | Independent verification pipeline | Configured argv-only checks, bounded timeouts, persisted reports and pass-only completion |
-| Bounded orchestration | `aeo task execute` runs a disclosed, approval-gated worker → verifier → repair sequence with attempt and elapsed-time budgets |\n| Git worktree isolation | Implemented; source-tree separation only, not a security boundary |
+| Bounded orchestration | `aeo task execute` runs an approval-gated worker → verifier → repair sequence with attempt and elapsed-time budgets |
+| Managed task execution | Creates/reuses a per-task Git worktree; worker and verifier run there; changes are retained for review |
+| Git worktree isolation | Source-tree separation only; not an OS security boundary |
 | Browser and desktop automation | Planned |
 | Production security hardening | Not complete |
 
@@ -105,7 +107,7 @@ AEO control plane
                  Evidence and human review
 ```
 
-The architecture is deliberately staged. The integrated `aeo task execute` path now runs a bounded worker → independent verifier → repair cycle. Browser and desktop automation, secure isolation, and full release hardening remain outside the current implementation.
+The architecture is deliberately staged. The integrated `aeo task execute` path creates or reuses `.aeo/worktrees/<task-id>`, then runs the worker and independent verifier in that same task worktree. AEO state, run records, reports and audit events remain in the control workspace. The worktree and its branch are retained for human review; AEO does not automatically merge or delete them. Browser inspection is read-only, native desktop automation is deferred, and Git worktrees are not a secure OS sandbox.
 
 ## Requirements
 
