@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "spec":
             if args.spec_command == "add":
                 try:
-                    payload = json.loads(args.file.read_text(encoding="utf-8"))
+                    payload = json.loads(args.file.read_text(encoding="utf-8-sig"))
                 except json.JSONDecodeError as exc:
                     raise AEOError(f"Specification file is not valid JSON: {exc}") from exc
                 except OSError as exc:
