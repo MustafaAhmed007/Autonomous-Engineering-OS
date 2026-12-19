@@ -37,7 +37,9 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [x] Implement Claude Code and Codex CLI adapters with plan/read-only invocation defaults, normalized result parsing, version probes and explicit authentication-status probes.
 - [x] Add provider-neutral worker capability and health data contracts; Antigravity, Claude Code and Codex expose capability declarations and health probes (new code awaiting CI and local acceptance).
 - [x] Add Claude JSON and Codex JSONL parsers; persist normalized result, worker version and capability declarations in run evidence.
-- [ ] Live harmless smoke tests for Claude Code and Codex on the target Windows machine (remaining M2 acceptance).
+- [x] Live harmless Codex smoke on Windows: Codex CLI 0.172.0 returned exact `AEO_CODEX_SMOKE_OK` using `codex exec --json --sandbox read-only --cd .`; confirmed supported flags with `codex exec --help`.
+- [x] Current head `a26fd50`: user-reported Windows compileall, 53 pytest tests, Ruff lint, Ruff format and clean working tree; GitHub Actions run `50488124393` passed all 8 Windows/Linux × Python 3.11–3.14 jobs.
+- [ ] Live harmless Claude Code smoke: CLI 2.1.346 is installed, but `claude auth status` returned `loggedIn: false` and plan-only print returned `no_credential`; blocked pending normal user login. Never share credentials.
 
 ## M3 — Engineering workflow
 - [ ] Specification ingestion and traceability.
