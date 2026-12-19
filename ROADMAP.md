@@ -42,8 +42,11 @@ Milestones are evidence-driven. Files existing or an agent reporting success do 
 - [ ] Live harmless Claude Code smoke: CLI 2.1.346 is installed, but `claude auth status` returned `loggedIn: false` and plan-only print returned `no_credential`; blocked pending normal user login. Never share credentials.
 
 ## M3 — Engineering workflow
-- [ ] Specification ingestion and traceability.
-- [ ] Task dependency graph and bounded retries.
+- [x] Add validated specification intake with acceptance-criterion traceability (`src/aeo/planning.py`).
+- [x] Add dependency graph validation, deterministic topological ordering and cycle rejection.
+- [x] Add bounded retry-policy contract (1–5 attempts; elapsed-time ceiling).
+- [ ] Add CLI/orchestrator integration and persistent spec/task graph state.
+- [ ] Execute new planning tests on Windows and CI; current implementation is committed but not yet validated.
 - [ ] Git branch/worktree isolation.
 - [ ] Build, lint, typecheck, test and independent review runners.
 
