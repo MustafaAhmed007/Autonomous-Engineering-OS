@@ -25,11 +25,11 @@ This is the operational source of truth for remaining work. A checkbox is comple
 
 - [ ] **AEO-031 — Confirm latest CI matrix.** CI run 50492730203 was queued for the latest code head when this tracker was written. Confirm all Windows/Linux × Python 3.11–3.14 jobs complete successfully; investigate any failure before proceeding.
 - [ ] **AEO-032 — Pull latest fixes on Windows.** Pull branch head after the latest commits; rerun compileall, pytest, Ruff lint and Ruff format check.
-- [ ] **AEO-033 — Verify BOM-compatible specification intake.** Add a JSON specification saved by Windows PowerShell 5.1 `Set-Content -Encoding UTF8`; `aeo spec add` must accept its UTF-8 BOM.
-- [ ] **AEO-034 — Verify specification graph enqueue.** In a new disposable workspace, add a two-task spec where T-2 depends on T-1; enqueue it; confirm both tasks are pending and dependency links point to the generated T-1 task ID.
-- [ ] **AEO-035 — Verify enqueue idempotence.** Enqueue the same specification again; confirm `created: false`, task IDs unchanged, and no duplicate ledger records.
-- [ ] **AEO-036 — Verify execution gate.** Confirm a dependent task cannot launch until every dependency is completed. Do not enable real provider workers for this smoke test.
-- [ ] **AEO-037 — Record M3 acceptance.** Update `MILESTONE_LEDGER.md` and this tracker only after CI and Windows evidence are inspected.
+- [x] **AEO-033 — Verify BOM-compatible specification intake.** USER-REPORTED: Windows PowerShell 5.1 `Set-Content -Encoding UTF8` JSON imported successfully after the `utf-8-sig` fix.
+- [x] **AEO-034 — Verify specification graph enqueue.** USER-REPORTED: two tasks materialized as pending and T-2 references T-1's generated ID.
+- [x] **AEO-035 — Verify enqueue idempotence.** USER-REPORTED: second enqueue returned `created: false` and retained the same task IDs.
+- [ ] **AEO-036 — Verify execution gate.** Unit test exists; run fresh CI and local Windows quality gate. No live worker was enabled.
+- [ ] **AEO-037 — Record M3 acceptance.** Await latest 8-job CI and Windows formatting acceptance.
 
 ## M0 — Environment baseline
 
@@ -138,3 +138,14 @@ Acceptance: no critical/high unresolved findings; rollback and recovery demonstr
 4. Never claim tests passed without captured output or inspected CI results.
 5. Keep workers disabled by default; all live runs require the existing per-run approval.
 6. Update this tracker and `MILESTONE_LEDGER.md` at every meaningful acceptance checkpoint.
+
+
+## Acceleration plan (2026-12-19)
+
+To reduce cycle time, implement the remaining MVP as three integrated delivery batches rather than many micro-milestones:
+
+1. **Core workflow batch:** task lifecycle validation, serial dependency scheduler, independent command-based verification, bounded repair limits and evidence reports.
+2. **Workspace safety batch:** Git worktree creation/status/cleanup, preserve user changes, process timeout/cancellation, audit events and recovery tests. No claim of secure sandboxing.
+3. **Automation and release batch:** Playwright browser automation in isolated contexts, optional Windows UI automation behind approvals, end-to-end disposable repository, docs/security review and release candidate.
+
+Do not implement unattended desktop control, personal browser profile reuse, automatic production deployment, or unrestricted worker permissions as MVP features. Keep Claude Code live smoke as a provider-authentication follow-up; it must not block provider-neutral features.
