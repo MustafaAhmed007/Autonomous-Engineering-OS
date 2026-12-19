@@ -27,7 +27,7 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] **AEO-043 — Pass browser policy tests.** URL scheme, embedded credentials, localhost/private IP, DNS resolution, route guard, approval and ephemeral context lifecycle are covered by tests.
 - [ ] **AEO-044 — Verify real browser runtime on Windows.** Install the optional Playwright extra and Chromium, then perform an explicitly approved smoke against a trusted URL; CI currently tests the adapter with a fake Playwright API.
 - [ ] **AEO-045 — Complete current-head Windows acceptance.** User must run compileall, pytest, Ruff, CLI help, browser policy tests and audit verification after pulling the final code.
-- [ ] **AEO-046 — End-to-end disposable repository acceptance.** Intake → plan → enqueue → approved worker → independent verification → bounded repair; separately exercise cancellation and recovery.
+- [x] **AEO-046 — Add integrated specification-to-verification acceptance test.** CI verifies spec save → enqueue → approved worker → independent verifier → completed task and non-empty valid audit chain. A full Git-repository scenario and user-local recovery smoke remain release gates.
 - [ ] **AEO-047 — Security and release review.** Check approval boundaries, output storage, audit limitations, worktree safety, URL routing and external side effects.
 - [ ] **AEO-048 — Final documentation/ledger reconciliation and release candidate.** Keep PR draft/unmerged until all acceptance evidence exists and the owner explicitly authorizes merge.
 
@@ -69,7 +69,7 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] Fresh headless context, downloads disabled, no persistent user profile.
 - [x] HTTP/HTTPS-only URL policy; reject credentials, localhost and non-public IPs; recheck routed requests.
 - [x] Explicit BROWSER approval; no click/form-submit/download operations.
-- [ ] Current-head CI and deterministic browser runtime acceptance.
+- [x] Current-head CI and deterministic browser policy/adapter lifecycle tests passed (run 50505307306, 8/8).
 - [ ] Native Windows desktop automation: deferred from this release unless a safe, testable allowlisted contract is justified.
 
 ## M5 — Verification and orchestration
@@ -78,7 +78,7 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] Independent argv-only verifier with explicit VERIFY approval, timeouts, reports and pass-only completion.
 - [x] Bounded worker → verifier → repair orchestration with attempt/time budgets.
 - [x] Cooperative cancellation request tied to active task/run ID.
-- [ ] Final process-I/O/cancellation tests and current-head CI/Windows acceptance.
+- [x] Final process-I/O/cancellation regression tests and current-head CI passed (run 50505307306).\n- [ ] User-local Windows acceptance for process I/O and cancellation.
 - [x] Cancellation is explicitly not process-tree containment.
 
 ## M6 — Isolation, audit and security
@@ -86,13 +86,13 @@ This tracker separates implementation from acceptance. CI evidence and user-loca
 - [x] Git worktree create/list/remove with approval, clean-root/clean-removal guards and branch preservation.
 - [x] Metadata-only hash-chained audit log and integrity verification.
 - [x] Audit events for task lifecycle, worker approval/run, verification, orchestration, specification save/enqueue, recovery, cancellation and worktree operations.
-- [ ] Verify expanded audit coverage and tamper handling on current CI/Windows.
+- [x] Verify expanded audit coverage and tamper handling in current-head CI (run 50505307306).\n- [ ] User-local Windows audit exercise with a non-empty event log.
 - [ ] Final threat-model review, including process descendants, disk output, DNS rebinding, user permissions and GET side effects.
 - [ ] No secure-sandbox claim; OS-level containment remains outside this MVP.
 
 ## M7 — End-to-end and release
 
-- [ ] Run a disposable repository through the full specification-to-verification workflow.
+- [ ] Run a disposable Git repository through the full specification-to-verification workflow; the CI temp-workspace integration test already covers the spec → worker → verifier path.
 - [ ] Demonstrate failed verification → bounded repair → re-verification.
 - [ ] Demonstrate cancellation and interrupted-run recovery without automatic retry.
 - [ ] Produce an evidence report and non-empty audit log, then verify its chain.
