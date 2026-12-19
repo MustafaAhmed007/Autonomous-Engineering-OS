@@ -33,7 +33,7 @@ def validate_browser_url(url: str) -> str:
             try:
                 addresses = [
                     ipaddress.ip_address(item[4][0])
-                    for item in socket.getaddrinfo(host, parsed.port or 443, type=socket.SOCK_STREAM)
+                    for item in socket.getaddrinfo(host, parsed.port or (80 if parsed.scheme.lower() == "http" else 443), type=socket.SOCK_STREAM)
                 ]
             except OSError as exc:
                 raise AEOError(f"Could not safely resolve browser destination: {exc}") from exc
