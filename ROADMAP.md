@@ -53,6 +53,7 @@ AEO is an evidence-driven, local-first engineering orchestration control plane. 
 ## M6 — Workspaces, audit and security
 - [x] Git task worktree create/list/remove with approval, clean-root and clean-removal safeguards.
 - [x] Orchestrated execution creates/reuses the registered per-task worktree; workers and independent verification run in that worktree while AEO state remains in the control workspace. Changes are retained for review.
+- [x] Current-head CI run `50520509413` passed all 8 Windows/Linux × Python 3.11–3.14 jobs (113 tests per job, Ruff lint, formatting and compilation). User-local Windows acceptance remains a separate gate.
 - [x] Metadata-only append log with cross-process lock, sequence numbers and SHA-256 hash chain.
 - [x] Audit task lifecycle, worker approval/run, verification, orchestration, specification, recovery, cancellation and worktree events.
 - [x] Verify expanded event coverage and audit integrity tests in current-head CI: run 50505307306. User-local Windows audit exercise remains open.
